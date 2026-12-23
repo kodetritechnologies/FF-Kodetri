@@ -1,0 +1,8 @@
+<svg width="210" height="56" viewBox="0 0 210 56" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Finvoy Global">
+  <!-- Light background variant -->
+  <rect x="2" y="7" width="42" height="42" rx="11" fill="#FF7A1A"/>
+  <path d="M14 28L25 24.5L20.5 19H23.8L29.5 24.5H36C37.1 24.5 38 25.4 38 26.5C38 27.6 37.1 28.5 36 28.5H29.5L23.8 34H20.5L25 28.5L14 28Z" fill="#FFFFFF"/>
+  <text x="53" y="31" fill="#113D48" font-family="Manrope, Inter, Arial, sans-serif" font-size="22" font-weight="800" letter-spacing="-0.4">Finvoy</text>
+  <text x="128" y="31" fill="#FF7A1A" font-family="Manrope, Inter, Arial, sans-serif" font-size="20" font-weight="700" letter-spacing="-0.2">global</text>
+  <text x="54" y="45" fill="#1CA8CB" font-family="Inter, Arial, sans-serif" font-size="10.5" font-weight="600" letter-spacing="1.4">EXPLORE WITH TRUST</text>
+</svg>

@@ -1,0 +1,119 @@
+<section data-category="Top of page" data-icon="search" data-section="Destination finder" id="destinations">
+<section class="finder">
+<div class="card">
+<h2 data-edit="title">Where do you want to go?</h2>
+<p class="sub" data-edit="text">Choose a location and we’ll plan airfare, stay, local transport, sightseeing and meals.</p>
+<div class="fields">
+<div class="field">
+<label data-edit="text_2" for="fromButton">Flying from</label>
+<div class="csel">
+<input id="from" type="hidden" value="Kozhikode (CCJ)">
+<button aria-controls="fromList" aria-expanded="false" aria-haspopup="listbox" class="csel-btn" id="fromButton" type="button">Kozhikode (CCJ)</button>
+<ul aria-labelledby="fromButton" class="csel-list" data-lenis-prevent="" id="fromList" role="listbox" tabindex="-1">
+<li aria-selected="true" data-value="Kozhikode (CCJ)" id="fromOption1" role="option">Kozhikode (CCJ)</li>
+<li aria-selected="false" data-value="Kochi (COK)" id="fromOption2" role="option">Kochi (COK)</li>
+<li aria-selected="false" data-value="Bengaluru (BLR)" id="fromOption3" role="option">Bengaluru (BLR)</li>
+<li aria-selected="false" data-value="Mumbai (BOM)" id="fromOption4" role="option">Mumbai (BOM)</li>
+<li aria-selected="false" data-value="Delhi (DEL)" id="fromOption5" role="option">Delhi (DEL)</li>
+</ul>
+</div>
+</div>
+<div class="field" id="fDest">
+<label data-edit="text_3">Going to</label>
+<button aria-expanded="false" aria-haspopup="listbox" class="fbtn" id="destBtn" type="button"><span class="ph" id="destVal">Select location</span></button>
+<div class="pop" data-lenis-prevent="">
+<input aria-label="Search location" autocomplete="off" id="q" placeholder="Search location" type="search">
+<div aria-label="Locations" class="list" id="list" role="listbox">
+<div class="list-group">
+<h4>International</h4>
+<div style="display:contents" data-filter="finder_group=international" data-sort="order" data-source="module:destinations:30">
+<button data-attr-data-place="title" data-field="title" data-place="Georgia" role="option" type="button">Georgia<small data-field="finder_cities">Tbilisi · Kazbegi</small></button>
+</div>
+</div>
+<div class="list-group">
+<h4>Domestic</h4>
+<div style="display:contents" data-filter="finder_group=domestic" data-sort="order" data-source="module:destinations:30">
+<button data-attr-data-place="title" data-field="title" data-place="Kashmir" role="option" type="button">Kashmir<small data-field="finder_cities">Srinagar · Gulmarg</small></button>
+</div>
+</div>
+<div class="none" hidden="" id="noPlace">No location found. Try another name.</div>
+</div>
+</div>
+</div>
+<div class="field">
+<label data-edit="text_4" for="monthButton">Travel month</label>
+<div class="csel">
+<input id="month" type="hidden" value="">
+<button aria-controls="monthList" aria-expanded="false" aria-haspopup="listbox" class="csel-btn" id="monthButton" type="button">Any month</button>
+<ul aria-labelledby="monthButton" class="csel-list" data-lenis-prevent="" id="monthList" role="listbox" tabindex="-1">
+<li aria-selected="true" data-value="" id="monthOption1" role="option">Any month</li>
+<li aria-selected="false" data-value="January" id="monthOption2" role="option">January</li>
+<li aria-selected="false" data-value="February" id="monthOption3" role="option">February</li>
+<li aria-selected="false" data-value="March" id="monthOption4" role="option">March</li>
+<li aria-selected="false" data-value="April" id="monthOption5" role="option">April</li>
+<li aria-selected="false" data-value="May" id="monthOption6" role="option">May</li>
+<li aria-selected="false" data-value="June" id="monthOption7" role="option">June</li>
+<li aria-selected="false" data-value="July" id="monthOption8" role="option">July</li>
+<li aria-selected="false" data-value="August" id="monthOption9" role="option">August</li>
+<li aria-selected="false" data-value="September" id="monthOption10" role="option">September</li>
+<li aria-selected="false" data-value="October" id="monthOption11" role="option">October</li>
+<li aria-selected="false" data-value="November" id="monthOption12" role="option">November</li>
+<li aria-selected="false" data-value="December" id="monthOption13" role="option">December</li>
+</ul>
+</div>
+</div>
+<div class="field">
+<label data-edit="text_5" for="paxButton">Travellers</label>
+<div class="csel">
+<input id="pax" type="hidden" value="2">
+<button aria-controls="paxList" aria-expanded="false" aria-haspopup="listbox" class="csel-btn" id="paxButton" type="button">2 Travellers</button>
+<ul aria-labelledby="paxButton" class="csel-list" data-lenis-prevent="" id="paxList" role="listbox" tabindex="-1">
+<li aria-selected="false" data-value="1" id="paxOption1" role="option">1 Traveller</li>
+<li aria-selected="true" data-value="2" id="paxOption2" role="option">2 Travellers</li>
+<li aria-selected="false" data-value="3" id="paxOption3" role="option">3 Travellers</li>
+<li aria-selected="false" data-value="4" id="paxOption4" role="option">4 Travellers</li>
+<li aria-selected="false" data-value="5" id="paxOption5" role="option">5 Travellers</li>
+<li aria-selected="false" data-value="6" id="paxOption6" role="option">6 Travellers</li>
+<li aria-selected="false" data-value="7" id="paxOption7" role="option">7 Travellers</li>
+<li aria-selected="false" data-value="8" id="paxOption8" role="option">8 Travellers</li>
+<li aria-selected="false" data-value="9" id="paxOption9" role="option">9 Travellers</li>
+<li aria-selected="false" data-value="10" id="paxOption10" role="option">10 Travellers</li>
+</ul>
+</div>
+</div>
+<button class="go" id="go" type="button">Find tours
+            <svg viewBox="0 0 24 24">
+<path d="M5 12h14M13 6l6 6-6 6"></path>
+</svg></button>
+</div>
+<div aria-live="polite" class="status" id="status" role="status"></div>
+</div>
+</section>
+<section class="reco" id="recommended">
+<div class="head">
+<h3 data-edit="title_2">Recommended Destination</h3>
+<div class="arrows">
+<button aria-label="Previous" class="arr" id="prev"><svg viewBox="0 0 24 24">
+<path d="M15 5l-7 7 7 7"></path>
+</svg></button>
+<button aria-label="Next" class="arr" id="next"><svg viewBox="0 0 24 24">
+<path d="M9 5l7 7-7 7"></path>
+</svg></button>
+</div>
+</div>
+<div class="rail" data-sort="order" data-source="module:recommended-destinations:24" id="rail">
+<article class="rcard">
+<div class="rimg" data-tint="1" style="--tint-start:#2f6b3a;--tint-end:#0f2a17">
+<div class="pic" data-field="image" style="background-image:url(assets/images/georgia-bg.jpg);background-position:center 30%"></div>
+<div class="flag"><img alt="" data-field="flag_url" loading="lazy" onerror="this.remove()" src="https://flagcdn.com/w40/ge.png"><span data-field="country">Georgia</span></div>
+<div class="rate" data-field="rating"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.7 1.3 6.7-6-3.4-6 3.4 1.3-6.7-5-4.7 6.8-.8z"></path></svg>4.8</div>
+</div>
+<div class="rbody">
+<h4 data-field="title">Kazbegi Mountain Escape</h4>
+<p data-field="description">Green Caucasus valleys, a day in the mountains and a feast of wine and local dishes.</p>
+</div>
+<button class="rfoot" data-attr-data-place="place" data-place="Georgia" type="button">Booking Now <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+</article>
+</div>
+</section>
+</section>

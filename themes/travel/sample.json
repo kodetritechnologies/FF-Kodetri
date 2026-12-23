@@ -1,0 +1,183 @@
+{
+  "pages": [
+    {
+      "name": "Home",
+      "slug": "home",
+      "homepage": true,
+      "sections": [
+        "hero-slider",
+        "booking-search",
+        "tour-categories",
+        "popular-destinations",
+        "about",
+        "tours-slider",
+        "gallery-grid",
+        "counters",
+        "tour-guides",
+        "testimonials",
+        "brands",
+        "latest-posts"
+      ]
+    },
+    {
+      "name": "About Us",
+      "slug": "about-us",
+      "sections": [
+        "page-banner",
+        "about-2",
+        "service-cards",
+        "team",
+        "testimonials-2",
+        "brands-2",
+        "instagram-gallery"
+      ]
+    },
+    {
+      "name": "Destination",
+      "slug": "destination",
+      "sections": [
+        "page-banner",
+        "destination-listing"
+      ]
+    },
+    {
+      "name": "Services",
+      "slug": "service",
+      "sections": [
+        "page-banner",
+        "service-cards-2",
+        "tours-grid",
+        "pricing-plans"
+      ]
+    },
+    {
+      "name": "Tours",
+      "slug": "tour",
+      "sections": [
+        "page-banner",
+        "tour-listing"
+      ]
+    },
+    {
+      "name": "Tour Details",
+      "slug": "tour-details",
+      "sections": [
+        "page-banner",
+        "map"
+      ]
+    },
+    {
+      "name": "Blog",
+      "slug": "blog",
+      "sections": [
+        "page-banner",
+        "blog-list"
+      ]
+    },
+    {
+      "name": "Blog Details",
+      "slug": "blog-details",
+      "sections": [
+        "page-banner",
+        "blog-list-2"
+      ]
+    },
+    {
+      "name": "Gallery",
+      "slug": "gallery",
+      "sections": [
+        "page-banner",
+        "gallery-grid-2"
+      ]
+    },
+    {
+      "name": "FAQ",
+      "slug": "faq",
+      "sections": [
+        "page-banner",
+        "faq-accordion",
+        "question-form"
+      ]
+    },
+    {
+      "name": "Pricing",
+      "slug": "price",
+      "sections": [
+        "page-banner",
+        "pricing-plans-2",
+        "cta",
+        "faq"
+      ]
+    },
+    {
+      "name": "Contact Us",
+      "slug": "contact-us",
+      "sections": [
+        "page-banner",
+        "contact-info",
+        "contact-form",
+        "map-2"
+      ]
+    }
+  ],
+  "menus": [
+    {
+      "location": "header-menu",
+      "items": [
+        {
+          "text": "Home",
+          "link": "/"
+        },
+        {
+          "text": "About Us",
+          "link": "/about-us"
+        },
+        {
+          "text": "Destination",
+          "link": "/destination"
+        },
+        {
+          "text": "Services",
+          "link": "/service"
+        },
+        {
+          "text": "Tours",
+          "link": "/tour"
+        },
+        {
+          "text": "Blog",
+          "link": "/blog"
+        },
+        {
+          "text": "Contact Us",
+          "link": "/contact-us"
+        }
+      ]
+    },
+    {
+      "location": "footer-menu",
+      "items": [
+        {
+          "text": "Home",
+          "link": "/"
+        },
+        {
+          "text": "About Us",
+          "link": "/about-us"
+        },
+        {
+          "text": "Services",
+          "link": "/service"
+        },
+        {
+          "text": "Tours",
+          "link": "/tour"
+        },
+        {
+          "text": "Contact Us",
+          "link": "/contact-us"
+        }
+      ]
+    }
+  ]
+}

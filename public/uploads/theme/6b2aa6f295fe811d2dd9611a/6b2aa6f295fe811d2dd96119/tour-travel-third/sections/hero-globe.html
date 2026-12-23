@@ -1,0 +1,44 @@
+<section data-section="Hero 3D Globe" data-hero="" data-category="Top of page" data-icon="globe2">
+<div class="fly" id="fly">
+    <section class="banner" id="banner" aria-roledescription="carousel" aria-label="Travel packages">
+      <div class="layer sky"></div>
+      <div class="layer tint"></div>
+      <div class="cloud" style="left:30cqw;top:16cqw;width:7cqw;height:2.2cqw;animation-duration:22s"></div>
+      <div class="cloud" style="left:62cqw;top:5cqw;width:9cqw;height:2.6cqw;animation-duration:30s;opacity:.9"></div>
+      <div class="cloud" style="left:84cqw;top:29cqw;width:8cqw;height:2.4cqw;animation-duration:26s"></div>
+      <div class="cloud" style="left:3cqw;top:35cqw;width:10cqw;height:3cqw;animation-duration:34s"></div>
+
+      <!-- the plane flies in here first: behind the name, the landmark and the globe (filled by the script) -->
+      <div class="fly-back" id="flyBack" aria-hidden="true"></div>
+
+      <div class="stage">
+        <h1 class="title" id="name" aria-live="polite"></h1>
+
+        <div class="globe" id="globe">
+          <div class="halo"></div>
+          <div class="spin"></div>
+          <div class="shade"></div>
+          <div class="marks" id="marks"></div>
+          <div class="mist"></div>
+        </div>
+
+        <!-- foreground clouds hugging the globe -->
+        <div class="cloud" style="left:-4cqw;top:43.5cqw;width:20cqw;height:3.4cqw;z-index:3;opacity:.8;animation-duration:28s"></div>
+        <div class="cloud" style="left:27cqw;top:45cqw;width:18cqw;height:3cqw;z-index:3;opacity:.7;animation-duration:36s"></div>
+        <div class="cloud" style="left:86cqw;top:43.5cqw;width:18cqw;height:3.4cqw;z-index:3;opacity:.8;animation-duration:32s"></div>
+
+        <div class="dots" id="dots"></div>
+      </div>
+    </section>
+
+    <!-- ============ SECTION 2 ============ -->
+    <div class="fly-stage" id="stage">
+      <div class="fly-clip" id="clip"><img class="fly-plane" id="plane" alt="Airplane flying towards you" src="assets/images/plane-front.webp" data-edit-img="plane_image">
+      </div>
+      <div class="fly-fade" id="fade"></div>
+      <button class="play hide" id="play" type="button" aria-label="Play flight animation"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"></path>
+        </svg><span data-edit="play_label">Play</span></button>
+    </div>
+  </div>
+</section>

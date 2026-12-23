@@ -1,0 +1,30 @@
+{
+  "name": "Finvoy Global",
+  "version": "1.0.0",
+  "author": "Finvoy Trip Pvt. Ltd.",
+  "css": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Manrope:wght@200..800&family=Montez&display=swap",
+    "assets/css/bootstrap.min.css",
+    "assets/css/fontawesome.min.css",
+    "assets/css/magnific-popup.min.css",
+    "assets/css/swiper-bundle.min.css",
+    "assets/css/style.css",
+    "assets/css/custom-fixes.css"
+  ],
+  "js": [
+    "assets/js/vendor/jquery-3.6.0.min.js",
+    "assets/js/swiper-bundle.min.js",
+    "assets/js/bootstrap.min.js",
+    "assets/js/jquery.magnific-popup.min.js",
+    "assets/js/jquery.counterup.min.js",
+    "assets/js/jquery-ui.min.js",
+    "assets/js/imagesloaded.pkgd.min.js",
+    "assets/js/isotope.pkgd.min.js",
+    "assets/js/gsap.min.js",
+    "assets/js/circle-progress.js",
+    "assets/js/matter.min.js",
+    "assets/js/matterjs-custom.js",
+    "assets/js/nice-select.min.js",
+    "assets/js/main.js"
+  ]
+}

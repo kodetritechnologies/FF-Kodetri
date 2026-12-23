@@ -1,0 +1,72 @@
+/** Every /api/v1 address, for the index answer, the API Keys screen and the Postman collection. */
+export interface ApiEndpoint {
+  method: "GET" | "POST";
+  path: string;
+  title: string;
+  query?: string;
+  body?: Record<string, unknown>;
+}
+
+export const API_ENDPOINTS: ApiEndpoint[] = [
+  { method: "GET", path: "/api/v1/settings", title: "Website name, logos, languages, currency, social links, footer" },
+  { method: "GET", path: "/api/v1/pages", title: "Published pages", query: "page=1&limit=20" },
+  { method: "GET", path: "/api/v1/pages/:slug", title: "One page by slug or id (\"home\" = homepage)" },
+  { method: "GET", path: "/api/v1/blogs", title: "Published blog posts, newest first", query: "page=1&limit=9&category=&tag=&featured=" },
+  { method: "GET", path: "/api/v1/blogs/:slug", title: "One blog post by slug or id" },
+  { method: "GET", path: "/api/v1/categories", title: "Categories (tree=1 for nested)", query: "type=blog&tree=1" },
+  { method: "GET", path: "/api/v1/tags", title: "Tags", query: "type=blog" },
+  { method: "GET", path: "/api/v1/tags/types", title: "Tag types in use, with counts" },
+  { method: "GET", path: "/api/v1/navigation", title: "Every menu location with its menu" },
+  { method: "GET", path: "/api/v1/navigation/:location", title: "One menu: header-menu, footer-menu, mobile-menu, sidebar-menu" },
+  { method: "GET", path: "/api/v1/sliders", title: "Sliders" },
+  { method: "GET", path: "/api/v1/sliders/:slug", title: "One slider with its slides" },
+  { method: "GET", path: "/api/v1/faqs", title: "FAQs with questions and answers" },
+  { method: "GET", path: "/api/v1/faqs/:slug", title: "One FAQ" },
+  { method: "GET", path: "/api/v1/social-links", title: "Social links" },
+  { method: "GET", path: "/api/v1/regions/countries", title: "Countries" },
+  { method: "GET", path: "/api/v1/regions/:id", title: "One region (country, state or city) with its parent" },
+  { method: "GET", path: "/api/v1/regions/:id/children", title: "States of a country, or cities of a state" },
+  { method: "GET", path: "/api/v1/forms", title: "Form Builder forms (name and slug)" },
+  { method: "GET", path: "/api/v1/forms/:slug", title: "A Form Builder form's fields" },
+  { method: "POST", path: "/api/v1/forms/:slug/submit", title: "Send a form (JSON or form data)", body: { name: "Jane", email: "jane@example.com" } },
+  { method: "GET", path: "/api/v1/modules", title: "Module Builder modules with the API on" },
+  { method: "GET", path: "/api/v1/mobile/app", title: "Mobile app start-up: name, colours, store on/off, screens" },
+  { method: "GET", path: "/api/v1/mobile/pages/:slug", title: "One mobile app screen with its sections filled in" },
+  { method: "POST", path: "/api/v1/mobile/preview", title: "Fill in unsaved mobile sections (live preview)", body: { sections: [] } },
+  // Store (only when the website is a store). Send "Authorization: Bearer <token>" once signed in and
+  // "x-cart-key" for a guest cart; new values come back in the x-auth-token and x-cart-key headers.
+  { method: "GET", path: "/api/v1/store", title: "Store start-up: currency, sign-in method, payment methods, customer, cart count" },
+  { method: "GET", path: "/api/v1/products", title: "Products with the shop filters", query: "q=&category=&brand=&min=&max=&sort=newest&in_stock=1&on_sale=&flag=&attr=Color:Red&page=1&limit=20" },
+  { method: "GET", path: "/api/v1/products/filters", title: "Shop filter options: categories, brands, price range" },
+  { method: "GET", path: "/api/v1/products/attributes", title: "Variant options of the shop's products (Color, Size...) for filters" },
+  { method: "GET", path: "/api/v1/products/random", title: "Products picked at random", query: "category=mugs&limit=6" },
+  { method: "GET", path: "/api/v1/products/:slug", title: "One product with variants, gallery, related products and inWishlist" },
+  { method: "GET", path: "/api/v1/brands", title: "Brands" },
+  { method: "GET", path: "/api/v1/brands/:slug", title: "One brand with its newest products", query: "limit=12" },
+  { method: "POST", path: "/api/v1/auth/register", title: "Customer sign-up (returns the token, or sends a code)", body: { name: "Jane", email: "jane@example.com", phone: "", password: "Secret-123", marketing: false, extra: {} } },
+  { method: "GET", path: "/api/v1/auth/register-form", title: "Extra fields asked at sign-up (key, label, type, options, required)" },
+  { method: "POST", path: "/api/v1/auth/login", title: "Customer sign-in with password (returns the token)", body: { who: "jane@example.com", password: "Secret-123" } },
+  { method: "POST", path: "/api/v1/auth/code", title: "Send a sign-in code by email or SMS", body: { who: "jane@example.com" } },
+  { method: "POST", path: "/api/v1/auth/verify", title: "Sign in with the code (returns the token)", body: { who: "jane@example.com", code: "123456" } },
+  { method: "POST", path: "/api/v1/auth/forgot", title: "Email a password reset link", body: { email: "jane@example.com" } },
+  { method: "POST", path: "/api/v1/auth/logout", title: "Sign out this app" },
+  { method: "GET", path: "/api/v1/auth/me", title: "The signed-in customer" },
+  { method: "POST", path: "/api/v1/auth/me", title: "Save the profile", body: { name: "Jane", phone: "", gender: "", date_of_birth: "", marketing: false, current_password: "", new_password: "", extra: {} } },
+  { method: "GET", path: "/api/v1/cart", title: "The cart with totals and coupon" },
+  { method: "POST", path: "/api/v1/cart/add", title: "Add a variant to the cart", body: { variant: "<variant id>", quantity: 1 } },
+  { method: "POST", path: "/api/v1/cart/update", title: "Change a quantity (0 removes it)", body: { variant: "<variant id>", quantity: 2 } },
+  { method: "POST", path: "/api/v1/cart/coupon", title: "Apply a coupon (empty code removes it)", body: { code: "SAVE10" } },
+  { method: "GET", path: "/api/v1/wishlist", title: "Saved products" },
+  { method: "POST", path: "/api/v1/wishlist/toggle", title: "Save or remove a product", body: { product: "<product id>" } },
+  { method: "GET", path: "/api/v1/addresses", title: "The address book" },
+  { method: "POST", path: "/api/v1/addresses", title: "Add or update an address", body: { id: "", name: "Jane", phone: "9999999999", line1: "12 Main Road", landmark: "", city: "Pune", pincode: "411001", country_id: "<country id>", state_id: "<state id>", type: "both", is_default: true } },
+  { method: "POST", path: "/api/v1/addresses/delete", title: "Delete an address", body: { id: "<address id>" } },
+  { method: "POST", path: "/api/v1/checkout/quote", title: "Totals for an address and the ways to pay", body: { country_id: "<country id>", state_id: "<state id>", donation: 0 } },
+  { method: "POST", path: "/api/v1/checkout/place", title: "Place the order (answers where to pay for online methods)", body: { address_id: "<address id>", notes: "", method: "cod", prepay_via: "", donation: 0 } },
+  { method: "POST", path: "/api/v1/checkout/razorpay", title: "Confirm a Razorpay payment", body: { order_id: "", razorpay_order_id: "", razorpay_payment_id: "", razorpay_signature: "" } },
+  { method: "GET", path: "/api/v1/orders", title: "The customer's orders", query: "page=1&limit=20" },
+  { method: "GET", path: "/api/v1/orders/:number", title: "One order with lines, payments, address and tracking" },
+  { method: "POST", path: "/api/v1/orders/:number/cancel", title: "Cancel an unpaid order" },
+  { method: "POST", path: "/api/v1/orders/:number/pay", title: "Pay again for an order whose online payment failed" },
+  { method: "GET", path: "/api/v1/wallet", title: "Wallet balance and lines", query: "page=1&limit=30" },
+];

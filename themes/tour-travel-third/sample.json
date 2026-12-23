@@ -1,0 +1,50 @@
+{
+  "pages": [
+    {
+      "name": "Home",
+      "slug": "home",
+      "homepage": true,
+      "sections": [
+        "hero-globe",
+        "popular-destinations",
+        "incredible-india",
+        "explore-world"
+      ]
+    },
+    {
+      "name": "About Us",
+      "slug": "about",
+      "sections": [
+        "about-banner",
+        "who-we-are",
+        "travel-counters",
+        "how-it-works",
+        "our-promise",
+        "adventure-cta"
+      ]
+    }
+  ],
+  "menus": [
+    {
+      "location": "header-menu",
+      "items": [
+        {
+          "text": "Home",
+          "link": "/"
+        },
+        {
+          "text": "Destinations",
+          "link": "/#dest"
+        },
+        {
+          "text": "About Us",
+          "link": "/about"
+        },
+        {
+          "text": "Explore",
+          "link": "/#explore"
+        }
+      ]
+    }
+  ]
+}

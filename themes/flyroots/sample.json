@@ -1,0 +1,179 @@
+{
+  "pages": [
+    {
+      "name": "Home",
+      "slug": "home",
+      "homepage": true,
+      "sections": [
+        "hero-slider",
+        "destination-finder",
+        "holiday-themes",
+        "best-packages",
+        "how-it-works",
+        "most-visited",
+        "moments"
+      ]
+    },
+    {
+      "name": "Destinations",
+      "slug": "destinations",
+      "sections": [
+        "banner-destinations",
+        "destination-spotlight",
+        "destination-explorer",
+        "best-time-to-visit"
+      ]
+    },
+    {
+      "name": "Tour Packages",
+      "slug": "packages",
+      "sections": [
+        "banner-packages",
+        "package-includes",
+        "package-list"
+      ]
+    },
+    {
+      "name": "Kashmir Package",
+      "slug": "package-kashmir",
+      "sections": [
+        "banner-package",
+        "package-facts",
+        "package-tabs",
+        "package-details",
+        "package-more",
+        "package-booking-bar"
+      ]
+    },
+    {
+      "name": "Flights & Hotels",
+      "slug": "flights-hotels",
+      "sections": [
+        "banner-flights",
+        "flight-search",
+        "airlines",
+        "flight-routes",
+        "hotel-stays",
+        "flight-how",
+        "flight-versus",
+        "flight-faq"
+      ]
+    },
+    {
+      "name": "About Us",
+      "slug": "about",
+      "sections": [
+        "banner-about",
+        "about-intro",
+        "about-band",
+        "about-why"
+      ]
+    },
+    {
+      "name": "Contact Us",
+      "slug": "contact",
+      "sections": [
+        "banner-contact",
+        "contact-cards",
+        "contact-main"
+      ]
+    }
+  ],
+  "menus": [
+    {
+      "location": "header-menu",
+      "items": [
+        {
+          "text": "Home",
+          "link": "/"
+        },
+        {
+          "text": "Destinations",
+          "link": "/destinations"
+        },
+        {
+          "text": "Tour Packages",
+          "link": "/packages"
+        },
+        {
+          "text": "Flights & Hotels",
+          "link": "/flights-hotels"
+        },
+        {
+          "text": "Visa Services",
+          "link": "/#visa"
+        },
+        {
+          "text": "About Us",
+          "link": "/about"
+        },
+        {
+          "text": "Contact",
+          "link": "/contact"
+        }
+      ]
+    },
+    {
+      "location": "footer-menu",
+      "items": [
+        {
+          "text": "Home",
+          "link": "/"
+        },
+        {
+          "text": "Destinations",
+          "link": "/destinations"
+        },
+        {
+          "text": "Tour Packages",
+          "link": "/packages"
+        },
+        {
+          "text": "Flights & Hotels",
+          "link": "/flights-hotels"
+        },
+        {
+          "text": "Visa Services",
+          "link": "/#visa"
+        },
+        {
+          "text": "About Us",
+          "link": "/about"
+        },
+        {
+          "text": "Contact Us",
+          "link": "/contact"
+        }
+      ]
+    },
+    {
+      "location": "footer-destinations",
+      "items": [
+        {
+          "text": "Georgia",
+          "link": "/packages?q=Georgia#list"
+        },
+        {
+          "text": "Dubai",
+          "link": "/packages?q=Dubai#list"
+        },
+        {
+          "text": "Thailand",
+          "link": "/packages?q=Thailand#list"
+        },
+        {
+          "text": "Kashmir",
+          "link": "/packages?q=Kashmir#list"
+        },
+        {
+          "text": "Kerala",
+          "link": "/packages?q=Kerala#list"
+        },
+        {
+          "text": "Goa",
+          "link": "/packages?q=Goa#list"
+        }
+      ]
+    }
+  ]
+}

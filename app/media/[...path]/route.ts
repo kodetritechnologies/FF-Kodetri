@@ -1,0 +1,93 @@
+import fs from "fs/promises";
+import path from "path";
+import { resolveUploadFile } from "@/lib/files";
+import { FORMAT_TYPES, resizedImage, type ImageFormat } from "@/lib/media/image-cache";
+import { IMAGE_WIDTHS } from "@/lib/media/responsive";
+import { getPerformanceSettings } from "@/lib/performance";
+
+/** Types that open in the browser. Everything else is sent as a download. */
+const INLINE: Record<string, string> = {
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".png": "image/png",
+  ".webp": "image/webp",
+  ".gif": "image/gif",
+  ".pdf": "application/pdf",
+  ".mp4": "video/mp4",
+  ".webm": "video/webm",
+  ".mp3": "audio/mpeg",
+  ".wav": "audio/wav",
+  ".ogg": "audio/ogg",
+};
+
+const DOWNLOAD: Record<string, string> = {
+  ".txt": "text/plain; charset=utf-8",
+  ".csv": "text/csv; charset=utf-8",
+  ".doc": "application/msword",
+  ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  ".xls": "application/vnd.ms-excel",
+  ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+};
+
+const RESIZABLE = new Set([".webp", ".jpg", ".jpeg", ".png"]);
+
+/**
+ * Serves uploaded files for the active website: only known types, never anything outside its upload folder.
+ */
+export async function GET(request: Request, { params }: { params: Promise<{ path: string[] }> }) {
+  const parts = (await params).path;
+  if (parts.length > 6 || parts.some((part) => !/^[\w.\-]+$/.test(part) || part.startsWith("."))) {
+    return new Response(null, { status: 404 });
+  }
+
+  const relativePath = parts.join("/");
+  const extension = path.extname(relativePath).toLowerCase();
+  const type = INLINE[extension] ?? DOWNLOAD[extension];
+  if (!type) return new Response(null, { status: 404 });
+
+  const target = await resolveUploadFile(relativePath);
+  if (!target) return new Response(null, { status: 404 });
+
+  const search = new URL(request.url).searchParams;
+  const width = search.get("w");
+  const forced = search.get("fm");
+  if (width !== null) {
+    if (!RESIZABLE.has(extension) || !(IMAGE_WIDTHS as readonly number[]).includes(Number(width))) return new Response(null, { status: 404 });
+    if (forced !== null && !["jpeg", "png", "webp", "avif"].includes(forced)) return new Response(null, { status: 404 });
+    const settings = await getPerformanceSettings();
+    if (settings.resize_images || forced) {
+      const accept = request.headers.get("accept") ?? "";
+      const format: ImageFormat = forced ? (forced as ImageFormat) : settings.avif && accept.includes("image/avif") ? "avif" : accept.includes("image/webp") || extension === ".webp" ? "webp" : extension === ".png" ? "png" : "jpeg";
+      try {
+        const file = await resizedImage(relativePath, target, Number(width), format, settings.quality);
+        const data = await fs.readFile(file);
+        return new Response(new Uint8Array(data), {
+          headers: {
+            "Content-Type": FORMAT_TYPES[format],
+            "Content-Length": String(data.length),
+            "Cache-Control": "public, max-age=31536000, immutable",
+            Vary: "Accept",
+            "X-Content-Type-Options": "nosniff",
+          },
+        });
+      } catch {}
+    }
+  }
+
+  try {
+    const data = await fs.readFile(target);
+    return new Response(new Uint8Array(data), {
+      headers: {
+        "Content-Type": type,
+        "Content-Length": String(data.length),
+        "Cache-Control": width !== null ? "public, max-age=3600" : "public, max-age=31536000, immutable",
+        ...(width !== null ? { Vary: "Accept" } : {}),
+        "X-Content-Type-Options": "nosniff",
+        "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+        ...(DOWNLOAD[extension] ? { "Content-Disposition": `attachment; filename="${parts[parts.length - 1]}"` } : {}),
+      },
+    });
+  } catch {
+    return new Response(null, { status: 404 });
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "Flyroots Tours & Travels",
+  "version": "1.0.0",
+  "author": "Converted",
+  "css": [
+    "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&family=Dancing+Script:wght@700&family=Oswald:wght@600;700&display=swap",
+    "assets/css/style.css"
+  ],
+  "js": [
+    "https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js",
+    "https://unpkg.com/lenis@1.1.13/dist/lenis.min.js",
+    "assets/js/main.js"
+  ]
+}

@@ -1,0 +1,367 @@
+/* Theme layout, slider, form dropdown, and inner-page visual polish */
+
+/* Fix invisible selected item color in Tourm nice-select dropdowns */
+.contact-form .nice-select .option,
+.contact-form2 .nice-select .option,
+.currency-menu .nice-select .option {
+  color: var(--title-color, #113d48);
+}
+
+.contact-form .nice-select .option.selected,
+.contact-form2 .nice-select .option.selected,
+.currency-menu .nice-select .option.selected,
+.contact-form .nice-select .option.selected.focus,
+.contact-form2 .nice-select .option.selected.focus,
+.currency-menu .nice-select .option.selected.focus {
+  color: #ffffff !important;
+  background-color: var(--theme-color, #1ca8cb) !important;
+}
+
+/* Custom accessible React .nice-select inside Contact Form & BuiltForm */
+.sa-select-wrap.nice-select {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 56px;
+  padding: 0 48px 0 22px;
+  background-color: #ffffff;
+  background-image: none !important;
+  border: 1px solid var(--gray-color, #e1e4e5);
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--title-color, #113d48);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.contact-form.style2 .sa-select-wrap.nice-select {
+  height: 64px;
+}
+
+.sa-select-wrap.nice-select.is-placeholder .current {
+  color: var(--body-color, #6e7070);
+}
+
+.sa-select-wrap.nice-select.open,
+.sa-select-wrap.nice-select:focus-within {
+  border-color: var(--theme-color, #1ca8cb);
+  z-index: 60;
+}
+
+.sa-select-wrap.nice-select.is-invalid {
+  border-color: var(--error-color, #dc3545) !important;
+}
+
+.sa-select-wrap.nice-select:after {
+  top: 50%;
+  right: 20px;
+  margin-top: -5px;
+  border-bottom: 1.5px solid var(--body-color, #6e7070);
+  border-right: 1.5px solid var(--body-color, #6e7070);
+}
+
+.sa-select-wrap.nice-select.open:after {
+  margin-top: -1px;
+}
+
+.sa-select-wrap .nice-select-trigger {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.sa-select-wrap .nice-select-trigger .current {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sa-select-wrap.nice-select .list {
+  z-index: 999;
+  width: 100%;
+  margin-top: 6px;
+  padding: 6px 0;
+  list-style: none;
+  background: #ffffff;
+  border-radius: 10px;
+  border: 1px solid #e1e4e5;
+  border-bottom: 3px solid var(--theme-color, #1ca8cb);
+  box-shadow: 0 14px 36px rgba(17, 61, 72, 0.14);
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.sa-select-wrap.nice-select .option {
+  padding: 10px 20px;
+  min-height: 40px;
+  line-height: 1.4;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--title-color, #113d48) !important;
+  background: transparent !important;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sa-select-wrap.nice-select .option:hover {
+  background-color: #e9f6f9 !important;
+  color: var(--title-color, #113d48) !important;
+}
+
+.sa-select-wrap.nice-select .option.selected {
+  background-color: var(--theme-color, #1ca8cb) !important;
+  color: #ffffff !important;
+  font-weight: 600;
+}
+
+/* Fix Contact form textarea height overridden by Tourm style2 height: 64px rule */
+.contact-form .form-label,
+.dynamic-form .form-label {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--title-color, #113d48);
+  margin-bottom: 8px;
+}
+
+.contact-form.style2 textarea.form-control,
+.contact-form textarea.form-control {
+  height: auto !important;
+  min-height: 130px;
+  padding: 16px 22px;
+}
+
+/* Popular Destinations coverflow slider: uniform slide height so tall cards never poke under short cards */
+.destination-area {
+  padding: 20px 0 80px;
+}
+
+.destination-slider .swiper-slide {
+  height: auto;
+  overflow: hidden;
+  border-radius: 24px;
+  -webkit-filter: blur(2px);
+  filter: blur(2px);
+  opacity: 0.9;
+  transition: filter 0.35s ease, opacity 0.35s ease;
+}
+
+.destination-slider .swiper-slide.swiper-slide-active {
+  -webkit-filter: none !important;
+  filter: none !important;
+  opacity: 1;
+}
+
+.destination-slider .destination-box .destination-img {
+  height: 460px;
+  width: 100%;
+  border-radius: 24px;
+}
+
+.destination-slider .destination-box .destination-img img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  display: block;
+}
+
+.destination-slider .destination-box .destination-content {
+  left: 20px;
+  right: 20px;
+  bottom: 28px;
+  width: auto;
+  max-width: none;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 0 4px;
+}
+
+@media (max-width: 767px) {
+  .destination-slider .destination-box .destination-img {
+    height: 360px;
+  }
+}
+
+/* Destination & Tour listing uniformity and sort bar polish */
+.tour-box .tour-box_img {
+  height: 260px;
+  overflow: hidden;
+}
+
+.tour-box .tour-box_img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tour-box.style-flex .tour-box_img {
+  height: 260px;
+}
+
+.th-sort-bar select.orderby {
+  min-width: 190px;
+  max-width: none;
+  height: 46px;
+  padding: 0 34px 0 16px;
+  border: 1px solid #e1e4e5;
+  border-radius: 8px;
+  background-color: #ffffff;
+  background-position: right 12px center;
+}
+
+.widget_categories ul li a img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+/* BuiltinScope inner pages (.sa-blocks): keep Tourm breadcrumb banner & Tourm components crisp */
+.sa-blocks .breadcumb-wrapper .breadcumb-title {
+  color: #ffffff;
+  font-family: var(--title-font, "Manrope", sans-serif);
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  font-weight: 700;
+  margin-bottom: 0;
+}
+
+.sa-blocks .breadcumb-wrapper .breadcumb-menu {
+  padding-left: 0;
+  margin: 18px 0 0;
+  list-style: none;
+}
+
+.sa-blocks .breadcumb-wrapper .breadcumb-menu li,
+.sa-blocks .breadcumb-wrapper .breadcumb-menu a,
+.sa-blocks .breadcumb-wrapper .breadcumb-menu span {
+  color: #ffffff;
+  font-size: 16px;
+  text-decoration: none;
+}
+
+.sa-blocks .breadcumb-wrapper .breadcumb-menu a:hover {
+  color: var(--theme-color, #1ca8cb);
+}
+
+.sa-blocks .th-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: var(--theme-color, #1ca8cb);
+  color: #ffffff;
+  border-radius: 48px;
+  padding: 13px 28px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: all 0.25s ease;
+}
+
+.sa-blocks .th-btn:hover {
+  background-color: var(--title-color, #113d48);
+  color: #ffffff;
+}
+
+.sa-blocks .th-btn.style3 {
+  background-color: var(--title-color, #113d48);
+  color: #ffffff;
+}
+
+.sa-blocks .th-btn.style3:hover {
+  background-color: var(--theme-color, #1ca8cb);
+  color: #ffffff;
+}
+
+.sa-blocks .th-btn.style4 {
+  background-color: transparent;
+  color: var(--title-color, #113d48);
+  border-color: var(--gray-color, #e1e4e5);
+}
+
+.sa-blocks .th-btn.style4:hover {
+  background-color: var(--title-color, #113d48);
+  border-color: var(--title-color, #113d48);
+  color: #ffffff;
+}
+
+.sa-blocks .tourm-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background-color: #e9f6f9;
+  color: #113d48;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sa-blocks .tourm-pill i {
+  color: #1ca8cb;
+}
+
+.sa-blocks .tourm-card {
+  background: #ffffff;
+  border: 1px solid #d9eaee;
+  border-radius: 20px;
+  box-shadow: 0 12px 32px rgba(17, 61, 72, 0.06);
+}
+
+.sa-blocks .tourm-sidebar-card {
+  background: #ffffff;
+  border: 1px solid #d5e8ec;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 14px 36px rgba(17, 61, 72, 0.08);
+  position: sticky;
+  top: 96px;
+}
+
+.sa-blocks .tourm-sidebar-head {
+  background: #e9f6f9;
+  padding: 22px 24px;
+  border-bottom: 1px solid #d5e8ec;
+}
+
+.sa-blocks .tourm-widget {
+  background: #e9f6f9;
+  border-radius: 16px;
+  padding: 26px;
+}
+
+.sa-blocks .tourm-widget-title {
+  font-family: var(--title-font, "Manrope", sans-serif);
+  font-size: 20px;
+  font-weight: 700;
+  color: #113d48;
+  padding-bottom: 12px;
+  margin-bottom: 18px;
+  border-bottom: 2px solid #d1e7ec;
+  position: relative;
+}
+
+.sa-blocks .tourm-widget-title::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 48px;
+  height: 2px;
+  background-color: #1ca8cb;
+}

@@ -1,0 +1,349 @@
+<section class="space" data-category="Website" data-icon="grid-3x3-gap" data-section="Destination listing">
+ <div class="container">
+  <div class="th-sort-bar">
+   <div class="row justify-content-between align-items-center">
+    <div class="col-md-4">
+     <div class="search-form-area">
+      <form class="search-form">
+       <input placeholder="Search" type="text">
+       <button type="submit">
+        <i class="fa-light fa-magnifying-glass">
+        </i>
+       </button>
+      </form>
+     </div>
+    </div>
+    <div class="col-md-auto">
+     <div class="sorting-filter-wrap">
+      <div class="nav" role="tablist">
+       <a aria-controls="tab-grid" aria-selected="true" class="active" data-bs-target="#tab-grid" data-bs-toggle="tab" href="#" id="tab-destination-grid" role="tab">
+        <i class="fa-light fa-grid-2">
+        </i>
+       </a>
+       <a aria-controls="tab-list" aria-selected="false" class="" data-bs-target="#tab-list" data-bs-toggle="tab" href="#" id="tab-destination-list" role="tab">
+        <i class="fa-solid fa-list">
+        </i>
+       </a>
+      </div>
+      <form class="woocommerce-ordering">
+       <select aria-label="destination order" class="orderby" name="orderby">
+        <option selected="selected" value="menu_order">
+         Default Sorting
+        </option>
+        <option value="popularity">
+         Sort by popularity
+        </option>
+        <option value="rating">
+         Sort by average rating
+        </option>
+        <option value="date">
+         Sort by latest
+        </option>
+        <option value="price">
+         Sort by price: low to high
+        </option>
+        <option value="price-desc">
+         Sort by price: high to low
+        </option>
+       </select>
+      </form>
+     </div>
+    </div>
+   </div>
+  </div>
+  <div class="row">
+   <div class="col-xxl-9 col-lg-8">
+    <div class="tab-content" id="nav-tabContent">
+     <div aria-labelledby="tab-destination-grid" class="tab-pane fade active show" id="tab-grid" role="tabpanel">
+      <div class="row gy-30" data-label="Destinations" data-source="module:destinations:12">
+       <div class="col-xxl-4 col-xl-6">
+        <div class="tour-box th-ani">
+         <div class="tour-box_img global-img">
+          <a data-field="url" href="/destinations">
+           <img alt="image" data-alt-field="title" data-field="image" src="assets/img/tour/tour_3_1.jpg">
+          </a>
+         </div>
+         <div class="tour-content">
+          <h3 class="box-title">
+           <a data-field="title" href="/destinations">
+            Dubai
+           </a>
+          </h3>
+          <div class="tour-rating">
+           <div aria-label="Rated 5.00 out of 5" class="star-rating" role="img">
+            <span style="width:100%">
+             Rated
+             <strong class="rating">
+              5.00
+             </strong>
+             out of 5 based on
+             <span class="rating" data-field="rating">
+              4.8
+             </span>
+             (4.8 Rating)
+            </span>
+           </div>
+           <a class="woocommerce-review-link" data-field="url" href="/destinations">
+            (
+            <span class="count" data-field="rating">
+             4.8
+            </span>
+            Rating)
+           </a>
+          </div>
+          <h4 class="tour-box_price">
+           <span class="currency">
+            {{currency}}<span data-field="price">980</span>
+           </span>
+           /Person
+          </h4>
+          <div class="tour-action">
+           <span>
+            <i class="fa-light fa-clock">
+            </i>
+            <span data-field="duration">7 Days</span>
+           </span>
+           <a class="th-btn style4 th-icon" data-field="url" href="/destinations">
+            View Details
+           </a>
+          </div>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+     <div aria-labelledby="tab-destination-list" class="tab-pane fade" id="tab-list" role="tabpanel">
+      <div class="row gy-30" data-label="Destinations" data-source="module:destinations:12">
+       <div class="col-12">
+        <div class="tour-box style-flex th-ani">
+         <div class="tour-box_img global-img">
+          <a data-field="url" href="/destinations">
+           <img alt="image" data-alt-field="title" data-field="image" src="assets/img/tour/tour_3_1.jpg">
+          </a>
+         </div>
+         <div class="tour-content">
+          <h3 class="box-title">
+           <a data-field="title" href="/destinations">
+            Dubai
+           </a>
+          </h3>
+          <div class="tour-rating">
+           <div aria-label="Rated 5.00 out of 5" class="star-rating" role="img">
+            <span style="width:100%">
+             Rated
+             <strong class="rating">
+              5.00
+             </strong>
+             out of 5 based on
+             <span class="rating" data-field="rating">
+              4.8
+             </span>
+             (4.8 Rating)
+            </span>
+           </div>
+           <a class="woocommerce-review-link" data-field="url" href="/destinations">
+            (
+            <span class="count" data-field="rating">
+             4.8
+            </span>
+            Rating)
+           </a>
+          </div>
+          <h4 class="tour-box_price">
+           <span class="currency">
+            {{currency}}<span data-field="price">980</span>
+           </span>
+           /Person
+          </h4>
+          <div class="tour-action">
+           <span>
+            <i class="fa-light fa-clock">
+            </i>
+            <span data-field="duration">7 Days</span>
+           </span>
+           <a class="th-btn style4 th-icon" data-field="url" href="/destinations">
+            View Details
+           </a>
+          </div>
+         </div>
+        </div>
+       </div>
+      </div>
+    </div>
+    <div class="th-pagination text-center mt-60 mb-0">
+     <ul>
+      <li>
+       <a class="active" data-edit-link="link" href="/destination">
+        1
+       </a>
+      </li>
+      <li>
+       <a data-edit-link="link_2" href="/destination">
+        2
+       </a>
+      </li>
+      <li>
+       <a data-edit-link="link_3" href="/destination">
+        3
+       </a>
+      </li>
+      <li>
+       <a data-edit-link="link_4" href="/destination">
+        4
+       </a>
+      </li>
+      <li>
+       <a class="next-page" data-edit-link="link_5" href="/destination">
+        Next
+        <img alt data-edit-img="image" src="assets/img/icon/arrow-right4.svg">
+       </a>
+      </li>
+     </ul>
+    </div>
+   </div>
+   </div>
+   <div class="col-xxl-3 col-lg-4">
+    <aside class="sidebar-area style2">
+     <div class="widget widget_categories">
+      <h3 class="widget_title" data-edit="title">
+       Categories
+      </h3>
+      <ul data-source="categories:tour">
+       <li>
+        <a data-field="name" href="/tour">
+         <img alt src="assets/img/theme-img/map.svg">
+         City Tour
+        </a>
+        <span data-field="count"></span>
+       </li>
+      </ul>
+     </div>
+     <div class="widget">
+      <h3 class="widget_title" data-edit="title_2">
+       Recent Posts
+      </h3>
+      <div class="recent-post-wrap">
+       <div class="recent-post">
+        <div class="media-img">
+         <a href="/blog-details">
+          <img alt="Blog Image" data-edit-img="image_8" src="assets/img/blog/recent-post-1-1.jpg">
+         </a>
+        </div>
+        <div class="media-body">
+         <h4 class="post-title">
+          <a class="text-inherit" data-edit-link="link_12" href="/blog-details">
+           Exploring The Green Spaces Of the island maldives
+          </a>
+         </h4>
+         <div class="recent-post-meta">
+          <a data-edit-link="link_13" href="/blog">
+           <i class="fa-regular fa-calendar">
+           </i>
+           22/6/ 2025
+          </a>
+         </div>
+        </div>
+       </div>
+       <div class="recent-post">
+        <div class="media-img">
+         <a href="/blog-details">
+          <img alt="Blog Image" data-edit-img="image_9" src="assets/img/blog/recent-post-1-2.jpg">
+         </a>
+        </div>
+        <div class="media-body">
+         <h4 class="post-title">
+          <a class="text-inherit" data-edit-link="link_14" href="/blog-details">
+           Harmony With Nature Of Belgium Tour and travle
+          </a>
+         </h4>
+         <div class="recent-post-meta">
+          <a data-edit-link="link_15" href="/blog">
+           <i class="fa-regular fa-calendar">
+           </i>
+           25/6/ 2025
+          </a>
+         </div>
+        </div>
+       </div>
+       <div class="recent-post">
+        <div class="media-img">
+         <a href="/blog-details">
+          <img alt="Blog Image" data-edit-img="image_10" src="assets/img/blog/recent-post-1-3.jpg">
+         </a>
+        </div>
+        <div class="media-body">
+         <h4 class="post-title">
+          <a class="text-inherit" data-edit-link="link_16" href="/blog">
+           Finvoy Global Guide to Maldives &amp; Bali Retreats
+          </a>
+         </h4>
+         <div class="recent-post-meta">
+          <a data-edit-link="link_17" href="/blog">
+           <i class="fa-regular fa-calendar">
+           </i>
+           27/6/ 2025
+          </a>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+     <div class="widget widget_tag_cloud">
+      <h3 class="widget_title" data-edit="title_3">
+       Popular Tags
+      </h3>
+      <div class="tagcloud">
+       <a data-edit-link="link_18" href="/blog">
+        Tour
+       </a>
+       <a data-edit-link="link_19" href="/blog">
+        Adventure
+       </a>
+       <a data-edit-link="link_20" href="/blog">
+        Rent
+       </a>
+       <a data-edit-link="link_21" href="/blog">
+        Innovate
+       </a>
+       <a data-edit-link="link_22" href="/blog">
+        Hotel
+       </a>
+       <a data-edit-link="link_23" href="/blog">
+        Modern
+       </a>
+       <a data-edit-link="link_24" href="/blog">
+        Luxury
+       </a>
+       <a data-edit-link="link_25" href="/blog">
+        Travel
+       </a>
+      </div>
+     </div>
+     <div class="widget widget_offer" data-bg-src="assets/img/bg/widget_bg_1.jpg" data-edit-bg="background" style="background-image:url('assets/img/bg/widget_bg_1.jpg')">
+      <div class="offer-banner">
+       <div class="offer">
+        <h6 class="box-title" data-edit="title_4">
+         Need Help? We Are Here To Help You
+        </h6>
+        <div class="banner-logo">
+         <img alt="Finvoy Global" data-edit-img="image_11" src="assets/img/logo2.svg">
+        </div>
+        <div class="offer">
+         <h6 class="offer-title" data-edit="title_5">
+          24x7 Travel Support
+         </h6>
+         <a class="offter-num" data-edit-link="link_26" href="tel:+919589865291">
+          +91 9589865291
+         </a>
+        </div>
+        <a class="th-btn style2 th-icon" data-edit-link="link_27" href="/contact-us">
+         Read More
+        </a>
+       </div>
+      </div>
+     </div>
+    </aside>
+   </div>
+  </div>
+ </div>
+</section>
