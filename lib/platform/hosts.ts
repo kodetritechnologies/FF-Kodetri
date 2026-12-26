@@ -32,10 +32,51 @@ function appUrlParts(): { protocol: string; hostname: string; port: string; orig
   }
 }
 
+const MULTI_PART_TLDS = new Set([
+  "co.uk",
+  "org.uk",
+  "me.uk",
+  "ac.uk",
+  "co.in",
+  "net.in",
+  "org.in",
+  "ac.in",
+  "gov.in",
+  "com.au",
+  "net.au",
+  "org.au",
+  "co.jp",
+  "co.nz",
+  "co.za",
+  "com.br",
+  "com.sg",
+  "com.my",
+  "com.pk",
+  "com.bd",
+]);
+
+/**
+ * Extracts the root/apex domain for tenant subdomains from a platform hostname
+ * (e.g. "vyapaar.kodetri.com" -> "kodetri.com", "vyapaar.kodetri.co.in" -> "kodetri.co.in").
+ */
+export function deriveRootDomain(hostname: string): string {
+  const clean = hostname.trim().toLowerCase().replace(/:\d{1,5}$/, "").replace(/\.$/, "");
+  if (!clean || clean === "localhost" || clean.endsWith(".localhost") || /^\d+\.\d+\.\d+\.\d+$/.test(clean)) {
+    return clean || "localhost";
+  }
+  const labels = clean.split(".").filter(Boolean);
+  if (labels.length <= 2) return clean;
+  const lastTwo = labels.slice(-2).join(".");
+  if (MULTI_PART_TLDS.has(lastTwo)) {
+    return labels.length >= 4 ? labels.slice(-3).join(".") : clean;
+  }
+  return lastTwo;
+}
+
 export function platformRootDomain(): string {
   const explicit = (process.env.PLATFORM_ROOT_DOMAIN ?? "").trim().toLowerCase().replace(/:\d{1,5}$/, "");
   if (explicit) return explicit;
-  return appUrlParts().hostname;
+  return deriveRootDomain(appUrlParts().hostname);
 }
 
 export function platformHosts(): string[] {
@@ -59,7 +100,12 @@ export function platformDomainFor(slug: string): string {
 export function effectivePrimaryDomain(slug: string, storedPrimary?: string | null): string {
   const clean = (storedPrimary ?? "").trim().toLowerCase();
   const lowerSlug = slug.toLowerCase();
-  if (!clean || clean === `${lowerSlug}.localhost`) {
+  const appHost = appUrlParts().hostname;
+  if (
+    !clean ||
+    clean === `${lowerSlug}.localhost` ||
+    clean === `${lowerSlug}.${appHost}`
+  ) {
     return platformDomainFor(lowerSlug);
   }
   return clean;
@@ -88,10 +134,14 @@ export function platformOrigin(requestHostHeader?: string | null): string {
 
 export function websiteOrigin(domain: string, requestHostHeader?: string | null): string {
   const parts = appUrlParts();
+  const root = platformRootDomain();
   const clean = domain.toLowerCase().replace(/:\d{1,5}$/, "");
   const reqPort = extractPort(requestHostHeader) || parts.port;
   const isLocal = clean === "localhost" || clean.endsWith(".localhost") || clean === "127.0.0.1";
   const proto = isLocal ? "http:" : parts.protocol;
-  const port = isLocal || clean.endsWith(`.${parts.hostname}`) ? reqPort : "";
+  const port =
+    isLocal || clean === root || clean.endsWith(`.${root}`) || clean.endsWith(`.${parts.hostname}`)
+      ? reqPort
+      : "";
   return `${proto}//${clean}${port}`;
 }

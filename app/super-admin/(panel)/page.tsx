@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { PageHeader } from "@/components/admin/page-header";
 import { connectDb } from "@/lib/db";
 import { requireSuperAdmin } from "@/lib/platform/auth";
-import { websiteOrigin } from "@/lib/platform/hosts";
+import { effectivePrimaryDomain, websiteOrigin } from "@/lib/platform/hosts";
 import { installedThemes } from "@/lib/theme/loader";
 import { Admin } from "@/models/Admin";
 import { Domain } from "@/models/Domain";
@@ -176,7 +176,8 @@ export default async function SuperAdminDashboardPage() {
                 const adminName = admin
                   ? `${admin.first_name} ${admin.last_name}`.trim() || admin.email
                   : site.admin_email || "—";
-                const url = websiteOrigin(site.primary_domain, reqHost);
+                const primaryDomain = effectivePrimaryDomain(site.slug, site.primary_domain);
+                const url = websiteOrigin(primaryDomain, reqHost);
                 return (
                   <tr key={String(site._id)}>
                     <td>
@@ -185,7 +186,7 @@ export default async function SuperAdminDashboardPage() {
                       </Link>
                     </td>
                     <td>
-                      <code>{site.primary_domain}</code>
+                      <code>{primaryDomain}</code>
                     </td>
                     <td>
                       {admin ? (

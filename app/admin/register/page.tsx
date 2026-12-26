@@ -19,7 +19,8 @@ export const dynamic = "force-dynamic";
 export default async function AdminRegisterPage() {
   const hdr = await headers();
   await ensurePlatformBootstrapped();
-  const originUrl = new URL(platformOrigin(hdr.get("host")));
+  const reqHost = hdr.get("x-platform-host") || hdr.get("x-forwarded-host") || hdr.get("host");
+  const originUrl = new URL(platformOrigin(reqHost));
   const rootDomain = platformRootDomain();
   const port = originUrl.port ? `:${originUrl.port}` : "";
   const scheme = originUrl.protocol;

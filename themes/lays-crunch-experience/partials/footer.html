@@ -1,0 +1,36 @@
+<div id="taste-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="taste-modal-title">
+  <div class="modal-card">
+    <button id="taste-modal-close" class="modal-close" type="button" aria-label="Close modal">&times;</button>
+    <div class="taste-modal-grid">
+      <div class="taste-modal-visual" id="taste-modal-visual">
+        <img id="taste-modal-img" alt="" />
+      </div>
+      <div class="taste-modal-info">
+        <div class="mono-label" id="taste-modal-index">05 / 09</div>
+        <h3 id="taste-modal-title">FLAMIN' HOT</h3>
+        <p id="taste-modal-desc"></p>
+        <div class="taste-meters" id="taste-meters"></div>
+        <div class="taste-modal-actions">
+          <button id="taste-add-box" class="modal-primary-btn" type="button">ADD TO 3-PACK</button>
+          <button id="taste-focus-hero" class="modal-secondary-btn" type="button">VIEW IN 3D HERO</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="checkout-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="checkout-modal-title">
+  <div class="modal-card modal-card-sm">
+    <button id="checkout-modal-close" class="modal-close" type="button" aria-label="Close modal">&times;</button>
+    <div class="mono-label">CONCEPT ORDER READY</div>
+    <h3 id="checkout-modal-title">YOUR 3-PACK IS SEALED</h3>
+    <div id="checkout-summary-bags" class="checkout-summary-bags"></div>
+    <p class="checkout-summary-note">Bundle total: <strong>$5.98</strong> <s>$7.47</s> (Saved $1.49). Concept experience only &mdash; no payment is processed.</p>
+    <div class="taste-modal-actions">
+      <button id="checkout-done-btn" class="modal-primary-btn" type="button">NICE! KEEP BROWSING</button>
+      <button id="checkout-clear-btn" class="modal-secondary-btn" type="button">RESET TRAY</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast mono-label" role="status" aria-live="polite"></div>

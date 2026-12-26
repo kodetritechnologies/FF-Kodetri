@@ -6,7 +6,7 @@ import { getEnv } from "@/lib/config/env";
 import { dataDir, siteDataDir } from "@/lib/data-dir";
 import { connectDb } from "@/lib/db";
 import { createLogger } from "@/lib/logger";
-import { platformDomainFor } from "@/lib/platform/hosts";
+import { effectivePrimaryDomain, platformDomainFor } from "@/lib/platform/hosts";
 import { syncHostMap } from "@/lib/platform/host-map";
 import { ensurePlatformMastersSeeded } from "@/lib/platform/masters";
 import { SCOPED_MODELS } from "@/lib/platform/scoped-models";
@@ -176,12 +176,19 @@ export async function ensurePlatformBootstrapped(): Promise<void> {
         const roleBySite = new Map<string, unknown>();
         for (const site of allSites) {
           const state = adminStates.get(String(site._id));
+          const desiredPrimary = effectivePrimaryDomain(site.slug, site.primary_domain);
+          const siteUpdate: Record<string, unknown> = {};
           if (!site.admin_id && state?.adminId) {
             const adm = await Admin.findById(state.adminId).select("email").setOptions({ skipWebsiteScope: true }).lean();
-            await Website.updateOne(
-              { _id: site._id },
-              { $set: { admin_id: state.adminId, ...(adm?.email ? { admin_email: adm.email } : {}) } },
-            );
+            siteUpdate.admin_id = state.adminId;
+            if (adm?.email) siteUpdate.admin_email = adm.email;
+          }
+          if (site.primary_domain !== desiredPrimary) {
+            siteUpdate.primary_domain = desiredPrimary;
+            site.primary_domain = desiredPrimary;
+          }
+          if (Object.keys(siteUpdate).length > 0) {
+            await Website.updateOne({ _id: site._id }, { $set: siteUpdate });
           }
           const ctx = toWebsiteContext(site, state?.adminActive ?? false);
           const { role } = await ensureWebsiteDefaults(ctx, { theme: site.theme });

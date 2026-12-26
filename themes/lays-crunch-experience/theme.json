@@ -1,0 +1,23 @@
+{
+  "id": "lays-crunch-experience",
+  "name": "Lay's Crunch Lab — 3D Flavor Experience",
+  "version": "1.0.0",
+  "author": "Lay's Crunch Lab",
+  "css": [
+    "https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400..900;1,400..900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Pacifico&display=swap",
+    "assets/css/styles.css"
+  ],
+  "js": [
+    "https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js",
+    "https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js",
+    "https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js",
+    "https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js",
+    "assets/js/flavors.js",
+    "assets/js/audio.js",
+    "assets/js/pack_assets.js",
+    "assets/js/textures.js",
+    "assets/js/bag3d.js",
+    "assets/js/scene3d.js",
+    "assets/js/app.js"
+  ]
+}

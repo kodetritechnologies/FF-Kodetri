@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { hashToken, newToken } from "@/lib/auth/tokens";
 import { getEnv } from "@/lib/config/env";
 import { connectDb } from "@/lib/db";
-import { websiteOrigin } from "@/lib/platform/hosts";
+import { effectivePrimaryDomain, websiteOrigin } from "@/lib/platform/hosts";
 import { Admin } from "@/models/Admin";
 import { PlatformSession, type PlatformSessionKind } from "@/models/PlatformSession";
 import { SsoToken } from "@/models/SsoToken";
@@ -170,6 +170,6 @@ export async function createWebsiteSsoUrl(input: {
     reqHost = hdrs.get("x-platform-host") || hdrs.get("x-forwarded-host") || hdrs.get("host");
   } catch {}
 
-  const origin = websiteOrigin(site.primary_domain, reqHost);
+  const origin = websiteOrigin(effectivePrimaryDomain(site.slug, site.primary_domain), reqHost);
   return `${origin}/admin/sso?token=${encodeURIComponent(raw)}`;
 }

@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import { getEnv, reloadEnvFiles } from "@/lib/config/env";
 import { connectDb, disconnectDb } from "@/lib/db";
 import { encryptSecret } from "@/lib/security/crypto";
+import { deriveRootDomain } from "@/lib/platform/hosts";
 import { createAndSeedWebsite, sanitizeSiteSlug } from "@/lib/platform/seed-website";
 import { runWithWebsite, toWebsiteContext } from "@/lib/tenant/context";
 import { Setting, type PaymentSettings } from "@/models/Setting";
@@ -34,8 +35,23 @@ export function buildEnvFile(input: InstallInput): string {
   const prefix =
     redis.keyPrefix || `${slugify(app.siteName)}-${crypto.randomBytes(2).toString("hex")}`;
 
+  const cleanAppUrl = app.url.replace(/\/+$/, "");
+  let appHost = "localhost";
+  try {
+    appHost = new URL(cleanAppUrl).hostname.toLowerCase();
+  } catch {}
+  const platformHostsValue = appHost === "localhost" ? "localhost,127.0.0.1" : appHost;
+  const rootDomainValue = deriveRootDomain(appHost);
+
   const sections: Array<[string, Record<string, string | number | boolean>]> = [
-    ["Application", { APP_URL: app.url.replace(/\/+$/, "") }],
+    [
+      "Application",
+      {
+        APP_URL: cleanAppUrl,
+        PLATFORM_HOSTS: platformHostsValue,
+        PLATFORM_ROOT_DOMAIN: rootDomainValue,
+      },
+    ],
     [
       "Database",
       {

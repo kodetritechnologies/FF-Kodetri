@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 import { PageHeader } from "@/components/admin/page-header";
 import { connectDb } from "@/lib/db";
 import { requireSuperAdmin } from "@/lib/platform/auth";
-import { platformDomainFor, websiteOrigin } from "@/lib/platform/hosts";
+import { effectivePrimaryDomain, platformDomainFor, websiteOrigin } from "@/lib/platform/hosts";
 import { Admin } from "@/models/Admin";
 import { Blog } from "@/models/Blog";
 import { Domain } from "@/models/Domain";
@@ -60,14 +60,15 @@ export default async function SuperAdminWebsiteDetailPage({ params }: { params: 
     : site.admin_email || "No admin";
   const hasActiveAdmin = activeAdmins.length > 0;
 
-  const url = websiteOrigin(site.primary_domain, reqHost);
+  const primaryDomain = effectivePrimaryDomain(site.slug, site.primary_domain);
+  const url = websiteOrigin(primaryDomain, reqHost);
   const platformSubdomain = platformDomainFor(site.slug);
 
   return (
     <>
       <PageHeader
         title={site.name}
-        description={`${site.primary_domain} · Primary Admin: ${primaryAdminName}`}
+        description={`${primaryDomain} · Primary Admin: ${primaryAdminName}`}
         action={
           <div className="d-flex flex-wrap gap-2">
             <a href={url} target="_blank" rel="noopener noreferrer" className="btn btn-outline-secondary btn-sm">
@@ -141,7 +142,7 @@ export default async function SuperAdminWebsiteDetailPage({ params }: { params: 
             <div className="card-body">
               <p className="small text-body-secondary">
                 Default subdomain: <code>{platformSubdomain}</code>
-                {site.primary_domain !== platformSubdomain ? (
+                {primaryDomain !== platformSubdomain ? (
                   <>
                     {" "}
                     <form action={superSetPrimaryDomainAction} className="d-inline">
@@ -178,7 +179,7 @@ export default async function SuperAdminWebsiteDetailPage({ params }: { params: 
                 <tr key={String(dom._id)}>
                   <td>
                     <code>{dom.domain}</code>
-                    {site.primary_domain === dom.domain ? (
+                    {primaryDomain === dom.domain ? (
                       <span className="badge bg-primary ms-2">Primary</span>
                     ) : null}
                   </td>
@@ -221,7 +222,7 @@ export default async function SuperAdminWebsiteDetailPage({ params }: { params: 
                             </button>
                           </form>
                         </>
-                      ) : site.primary_domain !== dom.domain ? (
+                      ) : primaryDomain !== dom.domain ? (
                         <form action={superSetPrimaryDomainAction}>
                           <input type="hidden" name="websiteId" value={String(site._id)} />
                           <input type="hidden" name="domain" value={dom.domain} />
