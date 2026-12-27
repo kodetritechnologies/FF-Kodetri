@@ -1,31 +1,30 @@
 "use server";
 
-import { createHash, createHmac, randomInt, timingSafeEqual } from "crypto";
+import { createHash } from "crypto";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { getEnv } from "@/lib/config/env";
 import { connectDb } from "@/lib/db";
 import type { FormState } from "@/lib/form-state";
 import { getRequestMeta } from "@/lib/http/request-meta";
-import { sendMail } from "@/lib/mail";
 import { decryptSecret } from "@/lib/security/crypto";
 import { checkRateLimit } from "@/lib/security/rate-limit";
-import { getSite } from "@/lib/site";
+import { resolveWebsiteContext } from "@/lib/tenant/context";
 import { Admin } from "@/models/Admin";
 import { LoginLog } from "@/models/LoginLog";
 import { clearChallenge, readChallenge, setChallenge } from "./challenge";
 import { afterFirstStep, finishLogin, rememberDevice, safeNext } from "./finish";
+import {
+  getAuthOtpCode,
+  hashOtp,
+  OTP_MAX_ATTEMPTS,
+  OTP_RESEND_SECONDS,
+  OTP_TTL_MINUTES,
+  verifyOtpHash,
+} from "./otp";
 import { totpStep } from "./totp";
 
-const CODE_MINUTES = 10;
-const RESEND_SECONDS = 60;
-const MAX_TRIES = 5;
 const LOCK_MS = 15 * 60 * 1000;
-const SENT = "If an account exists for that email, a sign-in code is on its way.";
-
-const codeHash = (adminId: string, code: string) =>
-  createHmac("sha256", getEnv().JWT_SECRET).update(`login-code:${adminId}:${code}`).digest("hex");
-const same = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+const SENT = "If an account exists for that email, your 6-digit OTP is ready.";
 
 async function tooMany(scope: string, identifier: string, max: number): Promise<string | null> {
   const limit = await checkRateLimit({ scope, identifier, max, windowMs: 10 * 60 * 1000, banMs: LOCK_MS });
@@ -34,41 +33,45 @@ async function tooMany(scope: string, identifier: string, max: number): Promise<
   return `Too many attempts. Try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`;
 }
 
-/** Makes a new code for the admin and emails it. Returns false when one was sent less than a minute ago. */
-async function sendCode(adminId: string, email: string, name: string): Promise<boolean> {
-  const admin = await Admin.findById(adminId).select("+login_code_sent_at");
+/** Issues a fresh login OTP for the admin (fixed OTP on dev/live until external mail/SMS OTP is enabled). */
+async function issueAdminOtp(adminId: string, force = false): Promise<boolean> {
+  const admin = await Admin.findById(adminId).select("+login_code_sent_at +login_code_hash");
   if (!admin) return false;
-  if (admin.login_code_sent_at && Date.now() - admin.login_code_sent_at.getTime() < RESEND_SECONDS * 1000) return false;
-  const code = String(randomInt(100000, 1000000));
+  if (
+    !force &&
+    admin.login_code_hash &&
+    admin.login_code_sent_at &&
+    Date.now() - admin.login_code_sent_at.getTime() < OTP_RESEND_SECONDS * 1000
+  ) {
+    return false;
+  }
+  const code = getAuthOtpCode();
   admin.set({
-    login_code_hash: codeHash(adminId, code),
-    login_code_expires_at: new Date(Date.now() + CODE_MINUTES * 60000),
+    login_code_hash: hashOtp("admin-login", adminId, code),
+    login_code_expires_at: new Date(Date.now() + OTP_TTL_MINUTES * 60000),
     login_code_sent_at: new Date(),
     login_code_attempts: 0,
   });
   await admin.save();
-  const site = await getSite();
-  await sendMail({
-    to: email,
-    subject: `${code} is your ${site?.name ?? "admin"} sign-in code`,
-    text: `Hello ${name},\n\nYour verification code is: ${code}\n\nThis code is valid for ${CODE_MINUTES} minutes. Never share this code with anyone. If you did not try to sign in, you can ignore this email.`,
-    source: "Sign-in code",
-  });
   return true;
 }
 
-/** Login with email code, step 1: the email address. */
+/** Passwordless Admin OTP login, step 1: submit email address. */
 export async function requestLoginCodeAction(_prev: FormState, formData: FormData): Promise<FormState> {
-  const parsed = z.email().safeParse(String(formData.get("email") ?? "").trim());
+  const parsed = z.email("Enter a valid email address").safeParse(String(formData.get("email") ?? "").trim());
   if (!parsed.success) return { fieldErrors: { email: "Enter a valid email address" } };
   const email = parsed.data.toLowerCase();
   const meta = await getRequestMeta();
   const blocked = (await tooMany("admin-code-ip", meta.ip, 10)) ?? (await tooMany("admin-code-email", email, 5));
   if (blocked) return { error: blocked };
   await connectDb();
+  const ctx = await resolveWebsiteContext();
+  if (!ctx || ctx.status === "suspended" || !ctx.adminActive) {
+    return { error: "This website is currently suspended or unavailable." };
+  }
   const admin = await Admin.findOne({ email }).lean();
   const usable = admin && admin.status === "active" && !(admin.locked_until && admin.locked_until.getTime() > Date.now());
-  if (usable) await sendCode(String(admin._id), email, admin.first_name);
+  if (usable) await issueAdminOtp(String(admin._id), true);
   // The same next screen whether or not the account exists, so the form does not reveal emails.
   await setChallenge(
     "admin_code",
@@ -78,16 +81,20 @@ export async function requestLoginCodeAction(_prev: FormState, formData: FormDat
   redirect("/admin/login/code/verify");
 }
 
-/** Login with email code, step 2: the 6-digit code. */
+/** Passwordless Admin OTP login, step 2: verify the 6-digit OTP. */
 export async function verifyLoginCodeAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const challenge = await readChallenge("admin_code");
   if (!challenge) return { error: "Session expired, please login again." };
   const code = String(formData.get("code") ?? "").replace(/\D/g, "");
-  if (code.length !== 6) return { error: "Please enter the full 6-digit code" };
+  if (code.length !== 6) return { error: "Please enter the full 6-digit OTP." };
   const meta = await getRequestMeta();
   const blocked = await tooMany("admin-code-verify", meta.ip, 20);
   if (blocked) return { error: blocked };
   await connectDb();
+  const ctx = await resolveWebsiteContext();
+  if (!ctx || ctx.status === "suspended" || !ctx.adminActive) {
+    return { error: "This website is currently suspended or unavailable." };
+  }
   const admin = await Admin.findOne({ email: challenge.who }).select(
     "+login_code_hash +login_code_expires_at +login_code_attempts",
   );
@@ -102,26 +109,24 @@ export async function verifyLoginCodeAction(_prev: FormState, formData: FormData
     }).save();
     return { error: message };
   };
-  if (!admin || admin.status !== "active" || !admin.login_code_hash) return wrong("bad_code", "Invalid code. Request a new one.");
+  if (!admin || admin.status !== "active" || !admin.login_code_hash) return wrong("bad_code", "Invalid OTP. Please request a new one.");
   if (admin.locked_until && admin.locked_until.getTime() > Date.now()) {
     const minutes = Math.max(1, Math.ceil((admin.locked_until.getTime() - Date.now()) / 60000));
     return wrong("locked", `Too many incorrect attempts. Try again in ${minutes} minute(s).`);
   }
   // Expired codes are refused before they are compared, so a late guess costs nothing.
   if (!admin.login_code_expires_at || admin.login_code_expires_at.getTime() < Date.now())
-    return wrong("code_expired", "Code expired. Please request a new one.");
-  if (!same(codeHash(String(admin._id), code), admin.login_code_hash)) {
+    return wrong("code_expired", "OTP expired. Please request a new one.");
+  if (!verifyOtpHash(admin.login_code_hash, "admin-login", String(admin._id), code)) {
     const tries = (admin.login_code_attempts ?? 0) + 1;
-    if (tries >= MAX_TRIES) {
-      // Only the code is thrown away. Locking the account here would let anyone who knows an
-      // admin's email lock them out of password and 2FA sign-in too.
+    if (tries >= OTP_MAX_ATTEMPTS) {
       admin.set({ login_code_hash: "", login_code_attempts: 0 });
       await admin.save();
-      return wrong("bad_code", "Too many incorrect attempts. Please request a new code.");
+      return wrong("bad_code", "Too many incorrect attempts. Please request a new OTP.");
     }
     admin.set({ login_code_attempts: tries });
     await admin.save();
-    return wrong("bad_code", `Invalid code. ${MAX_TRIES - tries} attempt(s) remaining.`);
+    return wrong("bad_code", `Invalid OTP. ${OTP_MAX_ATTEMPTS - tries} attempt(s) remaining.`);
   }
   admin.set({
     login_code_hash: "",
@@ -134,7 +139,7 @@ export async function verifyLoginCodeAction(_prev: FormState, formData: FormData
   return afterFirstStep(admin, meta, challenge.remember, challenge.next, "code");
 }
 
-/** "Resend": a new code, at most one a minute. */
+/** "Resend": issues a fresh OTP, at most once per cooldown window. */
 export async function resendLoginCodeAction(): Promise<{ ok: boolean; message: string }> {
   const challenge = await readChallenge("admin_code");
   if (!challenge) return { ok: false, message: "Session expired, please login again." };
@@ -142,10 +147,14 @@ export async function resendLoginCodeAction(): Promise<{ ok: boolean; message: s
   const blocked = (await tooMany("admin-code-ip", meta.ip, 10)) ?? (await tooMany("admin-code-email", challenge.who, 5));
   if (blocked) return { ok: false, message: blocked };
   await connectDb();
+  const ctx = await resolveWebsiteContext();
+  if (!ctx || ctx.status === "suspended" || !ctx.adminActive) {
+    return { ok: false, message: "This website is currently suspended or unavailable." };
+  }
   const admin = await Admin.findOne({ email: challenge.who }).lean();
   if (admin && admin.status === "active" && !(admin.locked_until && admin.locked_until.getTime() > Date.now())) {
-    const sent = await sendCode(String(admin._id), challenge.who, admin.first_name);
-    if (!sent) return { ok: false, message: "Please wait a minute before asking for a new code." };
+    const sent = await issueAdminOtp(String(admin._id), false);
+    if (!sent) return { ok: false, message: "Please wait a minute before asking for a new OTP." };
   }
   await setChallenge("admin_code", { ...challenge }, 15);
   return { ok: true, message: SENT };
@@ -191,7 +200,7 @@ export async function verifyTwoFactorAction(_prev: FormState, formData: FormData
   }
   if (!ok) {
     const tries = (admin.two_factor_attempts ?? 0) + 1;
-    const lock = tries >= MAX_TRIES;
+    const lock = tries >= OTP_MAX_ATTEMPTS;
     admin.set({ two_factor_attempts: lock ? 0 : tries, ...(lock ? { locked_until: new Date(Date.now() + LOCK_MS) } : {}) });
     await admin.save();
     await new LoginLog({
@@ -203,7 +212,7 @@ export async function verifyTwoFactorAction(_prev: FormState, formData: FormData
       user_agent: meta.userAgent,
     }).save();
     if (lock) return { error: "Too many incorrect codes. Your account has been locked for 15 minutes." };
-    return { error: `Invalid verification code. ${MAX_TRIES - tries} attempt(s) remaining.` };
+    return { error: `Invalid verification code. ${OTP_MAX_ATTEMPTS - tries} attempt(s) remaining.` };
   }
   await admin.save();
   await clearChallenge("admin_2fa");

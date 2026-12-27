@@ -2,7 +2,12 @@
 
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
-import { checkWebsiteSlugAction, registerWebsiteAction } from "@/app/admin/register/actions";
+import {
+  checkWebsiteSlugAction,
+  registerWebsiteAction,
+  sendRegisterEmailOtpAction,
+  verifyRegisterEmailOtpAction,
+} from "@/app/admin/register/actions";
 import {
   ThemePreviewPanel,
   type ThemeCategoryFilterOption,
@@ -146,7 +151,7 @@ export function RegisterWebsiteWizard({
         phonepe: emptyGateway(),
       },
     },
-    admin: { firstName: "", lastName: "", email: "", phone: "", password: "", confirmPassword: "" },
+    admin: { firstName: "", lastName: "", email: "", phone: "" },
   });
 
   const [slugTouched, setSlugTouched] = useState(false);
@@ -155,6 +160,17 @@ export function RegisterWebsiteWizard({
   const [submitError, setSubmitError] = useState("");
   const [isCheckingSlug, startChecking] = useTransition();
   const [isSubmitting, startSubmitting] = useTransition();
+  const [verifiedEmail, setVerifiedEmail] = useState("");
+  const [otpTargetEmail, setOtpTargetEmail] = useState("");
+  const [otpBoxOpen, setOtpBoxOpen] = useState(false);
+  const [otpCode, setOtpCode] = useState("");
+  const [otpError, setOtpError] = useState("");
+  const [otpNotice, setOtpNotice] = useState("");
+  const [isSendingOtp, setIsSendingOtp] = useState(false);
+  const [isVerifyingOtp, setIsVerifyingOtp] = useState(false);
+
+  const normalizedAdminEmail = form.admin.email.trim().toLowerCase();
+  const isAdminEmailVerified = Boolean(verifiedEmail && verifiedEmail === normalizedAdminEmail);
 
   const isStore = form.design.type === "ecommerce";
   const steps = useMemo(
@@ -245,13 +261,93 @@ export function RegisterWebsiteWizard({
     }
     if (id === "admin") {
       const r = registerAdminStepSchema.safeParse(form.admin);
-      return r.success ? {} : zodToFlatErrors(r.error, "admin");
+      const out = r.success ? {} : zodToFlatErrors(r.error, "admin");
+      if (!out["admin.email"] && !isAdminEmailVerified) {
+        out["admin.email"] = "Please verify your email address with OTP before continuing.";
+      }
+      return out;
     }
     if (id === "theme") {
       const r = registerDesignStepSchema.shape.theme.safeParse(form.design.theme);
       return r.success ? {} : { "design.theme": r.error.issues[0]?.message ?? "Invalid theme" };
     }
     return {};
+  }
+
+  function handleAdminEmailChange(value: string) {
+    updateSection("admin", { email: value });
+    if (value.trim().toLowerCase() !== otpTargetEmail) {
+      setOtpBoxOpen(false);
+      setOtpCode("");
+      setOtpError("");
+      setOtpNotice("");
+    }
+  }
+
+  async function handleSendEmailOtp() {
+    const email = form.admin.email.trim().toLowerCase();
+    const check = registerAdminStepSchema.shape.email.safeParse(email);
+    if (!check.success) {
+      setErrors((prev) => ({
+        ...prev,
+        "admin.email": check.error.issues[0]?.message ?? "Enter a valid email address",
+      }));
+      return;
+    }
+
+    setErrors((prev) => {
+      const nextErrors = { ...prev };
+      delete nextErrors["admin.email"];
+      return nextErrors;
+    });
+    setOtpError("");
+    setOtpNotice("");
+    setIsSendingOtp(true);
+    try {
+      const res = await sendRegisterEmailOtpAction(email);
+      if (!res.ok) {
+        setErrors((prev) => ({
+          ...prev,
+          "admin.email": res.error ?? "Could not send verification OTP.",
+        }));
+        return;
+      }
+      setOtpTargetEmail(res.email ?? email);
+      setOtpBoxOpen(true);
+      setOtpCode("");
+      setOtpNotice(res.message ?? "Enter the 6-digit OTP to verify your email address.");
+    } finally {
+      setIsSendingOtp(false);
+    }
+  }
+
+  async function handleVerifyEmailOtp() {
+    const targetEmail = (otpTargetEmail || form.admin.email).trim().toLowerCase();
+    const cleanOtp = otpCode.replace(/\D/g, "");
+    if (cleanOtp.length !== 6) {
+      setOtpError("Please enter the full 6-digit OTP.");
+      return;
+    }
+    setIsVerifyingOtp(true);
+    setOtpError("");
+    try {
+      const res = await verifyRegisterEmailOtpAction(targetEmail, cleanOtp);
+      if (!res.ok) {
+        setOtpError(res.error ?? "Invalid OTP.");
+        return;
+      }
+      setVerifiedEmail(res.verifiedEmail ?? targetEmail);
+      setOtpBoxOpen(false);
+      setOtpCode("");
+      setOtpNotice("");
+      setErrors((prev) => {
+        const nextErrors = { ...prev };
+        delete nextErrors["admin.email"];
+        return nextErrors;
+      });
+    } finally {
+      setIsVerifyingOtp(false);
+    }
   }
 
   function goNext() {
@@ -652,7 +748,7 @@ export function RegisterWebsiteWizard({
             <div className="u-stack">
               <StepHead
                 title="Admin account"
-                description="Your credentials to manage your new website's CoreUI admin panel."
+                description="Enter your details and verify your email with OTP to create your website's admin account."
               />
               <div className="u-grid-2">
                 <TextField
@@ -674,16 +770,108 @@ export function RegisterWebsiteWizard({
                 />
               </div>
               <div className="u-grid-2">
-                <TextField
-                  id="reg-email"
-                  label="Email"
-                  required
-                  type="email"
-                  autoComplete="email"
-                  value={form.admin.email}
-                  error={errors["admin.email"]}
-                  onChange={(v) => updateSection("admin", { email: v })}
-                />
+                <div className="d-flex flex-column gap-2">
+                  <Field
+                    id="reg-email"
+                    label="Email"
+                    required
+                    error={errors["admin.email"]}
+                    hint={
+                      isAdminEmailVerified
+                        ? "Email verified."
+                        : "Click Verify to confirm your email with OTP."
+                    }
+                  >
+                    <div className="input-group">
+                      <input
+                        id="reg-email"
+                        type="email"
+                        className={`form-control ${
+                          errors["admin.email"]
+                            ? "is-invalid"
+                            : isAdminEmailVerified
+                              ? "is-valid"
+                              : ""
+                        }`}
+                        value={form.admin.email}
+                        autoComplete="email"
+                        aria-invalid={errors["admin.email"] ? true : undefined}
+                        onChange={(e) => handleAdminEmailChange(e.target.value)}
+                      />
+                      <button
+                        type="button"
+                        className={`btn ${isAdminEmailVerified ? "btn-success" : "btn-outline-primary"} text-nowrap`}
+                        onClick={() => void handleSendEmailOtp()}
+                        disabled={isSendingOtp || isVerifyingOtp || isAdminEmailVerified}
+                      >
+                        {isSendingOtp ? (
+                          <span className="spinner-border spinner-border-sm" aria-hidden="true" />
+                        ) : isAdminEmailVerified ? (
+                          <>
+                            <i className="bi bi-check-circle me-1" aria-hidden="true" />
+                            Verified
+                          </>
+                        ) : (
+                          "Verify"
+                        )}
+                      </button>
+                    </div>
+                  </Field>
+                  {otpBoxOpen && !isAdminEmailVerified ? (
+                    <div className="border rounded p-3 bg-body-tertiary">
+                      <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        <span className="small fw-semibold">
+                          Enter OTP for <code>{otpTargetEmail}</code>
+                        </span>
+                        <button
+                          type="button"
+                          className="btn btn-link btn-sm p-0"
+                          onClick={() => void handleSendEmailOtp()}
+                          disabled={isSendingOtp || isVerifyingOtp}
+                        >
+                          Resend OTP
+                        </button>
+                      </div>
+                      <div className="input-group">
+                        <input
+                          id="reg-email-otp"
+                          type="text"
+                          inputMode="numeric"
+                          maxLength={6}
+                          className={`form-control ${otpError ? "is-invalid" : ""}`}
+                          placeholder="Enter 6-digit OTP"
+                          aria-label="Email verification OTP"
+                          value={otpCode}
+                          onChange={(e) => {
+                            setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6));
+                            setOtpError("");
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              void handleVerifyEmailOtp();
+                            }
+                          }}
+                        />
+                        <button
+                          type="button"
+                          className="btn btn-primary"
+                          onClick={() => void handleVerifyEmailOtp()}
+                          disabled={isVerifyingOtp || otpCode.length !== 6}
+                        >
+                          {isVerifyingOtp ? "Verifying..." : "Verify OTP"}
+                        </button>
+                      </div>
+                      {otpError ? (
+                        <div className="invalid-feedback d-block" role="alert">
+                          {otpError}
+                        </div>
+                      ) : otpNotice ? (
+                        <div className="form-text text-success">{otpNotice}</div>
+                      ) : null}
+                    </div>
+                  ) : null}
+                </div>
                 <TextField
                   id="reg-phone"
                   label="Phone"
@@ -692,29 +880,6 @@ export function RegisterWebsiteWizard({
                   value={form.admin.phone}
                   error={errors["admin.phone"]}
                   onChange={(v) => updateSection("admin", { phone: v })}
-                />
-              </div>
-              <div className="u-grid-2">
-                <TextField
-                  id="reg-password"
-                  label="Password"
-                  required
-                  type="password"
-                  autoComplete="new-password"
-                  value={form.admin.password}
-                  error={errors["admin.password"]}
-                  hint="At least 8 characters, with a letter and a number."
-                  onChange={(v) => updateSection("admin", { password: v })}
-                />
-                <TextField
-                  id="reg-confirm"
-                  label="Confirm password"
-                  required
-                  type="password"
-                  autoComplete="new-password"
-                  value={form.admin.confirmPassword}
-                  error={errors["admin.confirmPassword"]}
-                  onChange={(v) => updateSection("admin", { confirmPassword: v })}
                 />
               </div>
             </div>

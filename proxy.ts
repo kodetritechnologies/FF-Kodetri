@@ -25,6 +25,7 @@ const PUBLIC_SITE_ADMIN_PATHS = [
 
 const PUBLIC_SUPER_ADMIN_PATHS = [
   "/super-admin/login",
+  "/super-admin/login/verify",
   "/super-admin/forgot-password",
   "/super-admin/reset-password",
 ];

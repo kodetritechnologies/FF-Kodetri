@@ -1,10 +1,10 @@
 "use client";
 
 import { FormField, FormMessage, SubmitButton, useFormAction } from "@/components/admin/form";
-import { superAdminLoginAction, superAdminSetupAction } from "./actions";
+import { requestSuperAdminLoginOtpAction, superAdminSetupAction } from "./actions";
 
 export function SuperAdminLoginForm({ next, needsSetup }: { next: string; needsSetup: boolean }) {
-  const [loginState, loginAct, loginKey] = useFormAction(superAdminLoginAction);
+  const [loginState, loginAct, loginKey] = useFormAction(requestSuperAdminLoginOtpAction);
   const [setupState, setupAct, setupKey] = useFormAction(superAdminSetupAction);
 
   if (needsSetup) {
@@ -27,8 +27,14 @@ export function SuperAdminLoginForm({ next, needsSetup }: { next: string; needsS
       <FormMessage state={loginState} />
       <input type="hidden" name="next" value={next} />
       <div key={loginKey} className="u-stack">
-        <FormField name="email" label="Email" type="email" autoComplete="username" state={loginState} required />
-        <FormField name="password" label="Password" type="password" autoComplete="current-password" state={loginState} required />
+        <FormField
+          name="email"
+          label="Super Admin Email"
+          type="email"
+          autoComplete="username"
+          state={loginState}
+          required
+        />
       </div>
       <div className="form-check my-3">
         <input type="checkbox" name="remember" id="sa-remember" className="form-check-input" />
@@ -36,7 +42,10 @@ export function SuperAdminLoginForm({ next, needsSetup }: { next: string; needsS
           Keep me signed in
         </label>
       </div>
-      <SubmitButton className="w-100">Sign in to Super Admin</SubmitButton>
+      <SubmitButton className="w-100">
+        <i className="bi bi-shield-lock me-2" aria-hidden="true" />
+        Send OTP
+      </SubmitButton>
     </form>
   );
 }

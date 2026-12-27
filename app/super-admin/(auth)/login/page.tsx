@@ -29,7 +29,7 @@ export default async function SuperAdminLoginPage({
         <p className="text-body-secondary">
           {needsSetup
             ? "Set up the platform Super Admin account to manage all admins and websites."
-            : "Sign in to manage all admins, websites, domains, and themes."}
+            : "Enter your Super Admin email to sign in with a 6-digit OTP."}
         </p>
         <SuperAdminLoginForm next={next} needsSetup={needsSetup} />
       </div>

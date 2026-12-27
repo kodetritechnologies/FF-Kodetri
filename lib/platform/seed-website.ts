@@ -1,4 +1,5 @@
 import "server-only";
+import { randomBytes } from "crypto";
 import fsSync from "fs";
 import fs from "fs/promises";
 import path from "path";
@@ -159,7 +160,7 @@ export async function createAndSeedWebsite(input: CreateWebsiteInput) {
     const lastName = (input.adminLastName ?? "").trim();
     const passwordHash =
       input.adminPasswordHash ||
-      (await bcrypt.hash(Math.random().toString(36), getEnv().BCRYPT_ROUNDS));
+      (await bcrypt.hash(randomBytes(24).toString("base64url"), getEnv().BCRYPT_ROUNDS));
 
     await new Admin({
       _id: adminOid,

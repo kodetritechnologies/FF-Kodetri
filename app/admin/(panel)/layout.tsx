@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { AdminShell } from "@/components/admin/shell";
 import { Icon } from "@/components/ui/icon";
 import { allNavLinks, allSettingsLinks, type ModuleNavItem } from "@/lib/admin/nav";
-import { resolveAdminLogo } from "@/lib/admin/palette";
+import { buildAdminThemeCss, isDefaultAdminTheme, resolveAdminLogo } from "@/lib/admin/palette";
 import { getAdminThemeSettings } from "@/lib/admin/theme";
 import { bellFor } from "@/lib/notifications/inbox";
 import { logoutAction } from "@/lib/auth/actions";
@@ -60,32 +60,36 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     getAdminThemeSettings(),
   ]);
   const siteLogo = resolveAdminLogo(websiteSettings.store_logo, adminTheme.sidebar);
+  const themeCss = isDefaultAdminTheme(adminTheme) ? undefined : buildAdminThemeCss(adminTheme);
   const now = requestTime();
 
   return (
-    <AdminShell
-      siteName={site?.name ?? "Standalone"}
-      siteLogo={siteLogo}
-      siteUrl={siteUrl}
-      adminName={admin.name}
-      adminEmail={admin.email}
-      adminAvatar={admin.avatar}
-      roleName={admin.roleName}
-      impersonated={admin.isImpersonated}
-      impersonatedBy={admin.impersonatedBy}
-      allowed={allowed}
-      moduleNav={moduleNav}
-      bell={bell}
-      now={now}
-      signOut={
-        <form action={logoutAction}>
-          <button type="submit" className="dropdown-item">
-            <Icon name="box-arrow-right" className="me-2" /> Sign out
-          </button>
-        </form>
-      }
-    >
-      {children}
-    </AdminShell>
+    <>
+      {themeCss ? <style id="admin-palette-vars">{themeCss}</style> : null}
+      <AdminShell
+        siteName={site?.name ?? "Standalone"}
+        siteLogo={siteLogo}
+        siteUrl={siteUrl}
+        adminName={admin.name}
+        adminEmail={admin.email}
+        adminAvatar={admin.avatar}
+        roleName={admin.roleName}
+        impersonated={admin.isImpersonated}
+        impersonatedBy={admin.impersonatedBy}
+        allowed={allowed}
+        moduleNav={moduleNav}
+        bell={bell}
+        now={now}
+        signOut={
+          <form action={logoutAction}>
+            <button type="submit" className="dropdown-item">
+              <Icon name="box-arrow-right" className="me-2" /> Sign out
+            </button>
+          </form>
+        }
+      >
+        {children}
+      </AdminShell>
+    </>
   );
 }

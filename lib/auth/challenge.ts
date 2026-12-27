@@ -3,34 +3,45 @@ import { cookies } from "next/headers";
 import { getEnv } from "@/lib/config/env";
 
 /**
- * A short-lived, signed cookie that carries a half-finished sign-in between two screens:
- * "admin_code" (an email code was sent) and "admin_2fa" (password or code was right, the
- * authenticator code is still needed). Nothing secret is inside, only who and where to go.
+ * A short-lived, signed cookie that carries a half-finished auth step between screens:
+ * "admin_code", "admin_2fa", "super_admin_code", "admin_reg_otp", or "admin_reg_verified".
  */
+export type ChallengeName =
+  | "admin_code"
+  | "admin_2fa"
+  | "super_admin_code"
+  | "admin_reg_otp"
+  | "admin_reg_verified";
+
 export interface Challenge {
-  /** Admin id (2FA) or email address (email code). */
+  /** Admin id (2FA) or email address (login/register OTP). */
   who: string;
   remember: boolean;
   next: string;
-  /** How the first step was passed: "password" or "code". */
+  /** How the first step was passed or extra bound metadata. */
   method: string;
   expires: number;
 }
 
+function cookiePathFor(name: ChallengeName): string {
+  if (name === "super_admin_code") return "/super-admin";
+  return "/admin";
+}
+
 const sign = (payload: string) => createHmac("sha256", getEnv().JWT_SECRET).update(payload).digest("base64url");
 
-export async function setChallenge(name: "admin_code" | "admin_2fa", value: Omit<Challenge, "expires">, minutes = 10) {
+export async function setChallenge(name: ChallengeName, value: Omit<Challenge, "expires">, minutes = 10) {
   const payload = Buffer.from(JSON.stringify({ ...value, expires: Date.now() + minutes * 60000 })).toString("base64url");
   (await cookies()).set(name, `${payload}.${sign(`${name}:${payload}`)}`, {
     httpOnly: true,
     sameSite: "lax",
     secure: getEnv().APP_URL.startsWith("https://"),
-    path: "/admin",
+    path: cookiePathFor(name),
     maxAge: minutes * 60,
   });
 }
 
-export async function readChallenge(name: "admin_code" | "admin_2fa"): Promise<Challenge | null> {
+export async function readChallenge(name: ChallengeName): Promise<Challenge | null> {
   const raw = (await cookies()).get(name)?.value ?? "";
   const [payload, signature] = raw.split(".");
   if (!payload || !signature) return null;
@@ -45,8 +56,8 @@ export async function readChallenge(name: "admin_code" | "admin_2fa"): Promise<C
   }
 }
 
-export async function clearChallenge(name: "admin_code" | "admin_2fa") {
-  (await cookies()).delete({ name, path: "/admin" });
+export async function clearChallenge(name: ChallengeName) {
+  (await cookies()).delete({ name, path: cookiePathFor(name) });
 }
 
 /** The "Remember this device" cookie, one per browser. */

@@ -8,8 +8,8 @@ const OBJECT_ID_RE = /^[0-9a-f]{24}$/;
 
 /**
  * POST /api/super-admin/impersonate
- * Generates a 60-second single-use SSO handoff token and redirects (`303`) into the target
- * website's CoreUI `/admin` panel (works directly with `<form target="_blank">`).
+ * Generates a 60-second single-use SSO handoff token and redirects (`303`) directly into
+ * the target website's CoreUI `/admin` panel in one click.
  */
 export async function POST(request: Request) {
   const reqHost =

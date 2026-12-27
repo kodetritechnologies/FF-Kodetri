@@ -3534,10 +3534,34 @@ body {
 
 /* ── Sign-in codes ─────────────────────────────────────────────────────── */
 
-.code-box {
+.otp-code-box {
+  flex: 0 1 48px;
   width: 48px;
-  height: 56px;
+  min-width: 38px;
+  height: 54px;
   padding: 0;
+  background-color: #ffffff;
+  color: #10261a;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.otp-code-box:focus {
+  background-color: #ffffff;
+  color: #10261a;
+  border-color: var(--brand-600, #2f6b3a);
+  box-shadow: 0 0 0 0.22rem rgba(var(--cui-primary-rgb, 47, 107, 58), 0.22);
+}
+
+.otp-code-box:disabled {
+  background-color: #f1f5f9;
+  color: #64748b;
 }
 
 /* ── Profile photo and 2FA ─────────────────────────────────────────────── */

@@ -1,7 +1,10 @@
 "use server";
 
+import { randomBytes } from "crypto";
 import { headers } from "next/headers";
-import { hashPassword, verifyPassword } from "@/lib/auth/password";
+import { z } from "zod";
+import { clearChallenge, readChallenge, setChallenge } from "@/lib/auth/challenge";
+import { getAuthOtpCode, hashOtp, OTP_MAX_ATTEMPTS, verifyOtpHash } from "@/lib/auth/otp";
 import { connectDb } from "@/lib/db";
 import { getRequestMeta } from "@/lib/http/request-meta";
 import { createWebsiteSsoUrl } from "@/lib/platform/auth";
@@ -30,6 +33,141 @@ import { Admin } from "@/models/Admin";
 import { Website } from "@/models/Website";
 
 export type SlugCheckResult = { ok: boolean; slug: string; error?: string };
+
+export async function sendRegisterEmailOtpAction(rawEmail: string): Promise<{
+  ok: boolean;
+  email?: string;
+  error?: string;
+  message?: string;
+}> {
+  const email = String(rawEmail ?? "").trim().toLowerCase();
+  const parsed = z.email("Enter a valid email address").safeParse(email);
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? "Enter a valid email address" };
+  }
+
+  const meta = await getRequestMeta();
+  const [ipLimit, emailLimit] = await Promise.all([
+    checkRateLimit({ scope: "admin-register-otp-ip", identifier: meta.ip, max: 25, windowMs: 10 * 60 * 1000 }),
+    checkRateLimit({ scope: "admin-register-otp", identifier: `${meta.ip}:${email}`, max: 10, windowMs: 10 * 60 * 1000 }),
+  ]);
+  if (!ipLimit.allowed || !emailLimit.allowed) {
+    const secs = Math.max(ipLimit.retryAfterSeconds, emailLimit.retryAfterSeconds, 1);
+    return { ok: false, error: `Too many OTP requests. Try again in ${secs} seconds.` };
+  }
+
+  await ensurePlatformBootstrapped();
+  await connectDb();
+
+  let suspendedOnly = false;
+  await runWithoutWebsiteScope(async () => {
+    const existingAdmins = await Admin.find({ email, deleted_at: null })
+      .select("status")
+      .lean();
+    if (existingAdmins.length > 0 && existingAdmins.every((a) => a.status !== "active")) {
+      suspendedOnly = true;
+    }
+  });
+  if (suspendedOnly) {
+    return { ok: false, error: "This email account is suspended." };
+  }
+
+  const existingVerified = await readChallenge("admin_reg_verified");
+  if (existingVerified && existingVerified.who !== email) {
+    await clearChallenge("admin_reg_verified");
+  }
+
+  const nonce = randomBytes(12).toString("hex");
+  const codeHash = hashOtp("admin-register", `${nonce}:${email}`, getAuthOtpCode());
+  await setChallenge(
+    "admin_reg_otp",
+    {
+      who: email,
+      remember: false,
+      next: nonce,
+      method: `${codeHash}:0`,
+    },
+    15,
+  );
+
+  return {
+    ok: true,
+    email,
+    message: "Enter the 6-digit OTP to verify your email address.",
+  };
+}
+
+export async function verifyRegisterEmailOtpAction(
+  rawEmail: string,
+  rawOtp: string,
+): Promise<{ ok: boolean; verifiedEmail?: string; error?: string }> {
+  const email = String(rawEmail ?? "").trim().toLowerCase();
+  const parsed = z.email("Enter a valid email address").safeParse(email);
+  if (!parsed.success) {
+    return { ok: false, error: "Enter a valid email address." };
+  }
+
+  const otp = String(rawOtp ?? "").replace(/\D/g, "");
+  if (otp.length !== 6) {
+    return { ok: false, error: "Please enter the full 6-digit OTP." };
+  }
+
+  const meta = await getRequestMeta();
+  const limit = await checkRateLimit({
+    scope: "admin-register-otp-verify",
+    identifier: meta.ip,
+    max: 25,
+    windowMs: 10 * 60 * 1000,
+  });
+  if (!limit.allowed) {
+    return { ok: false, error: `Too many failed attempts. Try again in ${limit.retryAfterSeconds}s.` };
+  }
+
+  const challenge = await readChallenge("admin_reg_otp");
+  if (!challenge || challenge.who !== email) {
+    return { ok: false, error: "OTP session expired or email changed. Click Verify again." };
+  }
+
+  const [codeHash, triesRaw] = challenge.method.split(":");
+  const attempts = Number.parseInt(triesRaw ?? "0", 10) || 0;
+  const nonce = challenge.next;
+
+  if (!verifyOtpHash(codeHash, "admin-register", `${nonce}:${email}`, otp)) {
+    const nextAttempts = attempts + 1;
+    if (nextAttempts >= OTP_MAX_ATTEMPTS) {
+      await clearChallenge("admin_reg_otp");
+      return { ok: false, error: "Too many incorrect attempts. Click Verify to request a new OTP." };
+    }
+    const remainingMinutes = Math.max(0.05, (challenge.expires - Date.now()) / 60000);
+    await setChallenge(
+      "admin_reg_otp",
+      {
+        who: challenge.who,
+        remember: false,
+        next: nonce,
+        method: `${codeHash}:${nextAttempts}`,
+      },
+      remainingMinutes,
+    );
+    return {
+      ok: false,
+      error: `Invalid OTP. ${OTP_MAX_ATTEMPTS - nextAttempts} attempt(s) remaining.`,
+    };
+  }
+
+  await clearChallenge("admin_reg_otp");
+  await setChallenge(
+    "admin_reg_verified",
+    {
+      who: email,
+      remember: false,
+      next: nonce,
+      method: "verified",
+    },
+    60,
+  );
+  return { ok: true, verifiedEmail: email };
+}
 
 export async function checkWebsiteSlugAction(rawSlug: string): Promise<SlugCheckResult> {
   const slug = slugifyWebsiteName(rawSlug);
@@ -108,6 +246,18 @@ export async function registerWebsiteAction(input: RegisterCompleteInput): Promi
   }
 
   const { website, design, store, admin } = parsed.data;
+  const verifiedEmailChallenge = await readChallenge("admin_reg_verified");
+  if (
+    !verifiedEmailChallenge ||
+    verifiedEmailChallenge.who !== admin.email ||
+    verifiedEmailChallenge.method !== "verified"
+  ) {
+    return {
+      ok: false,
+      fieldErrors: { "admin.email": "Please verify your email address with OTP before continuing." },
+    };
+  }
+
   if (RESERVED_SITE_SLUGS.has(website.slug)) {
     return {
       ok: false,
@@ -235,13 +385,7 @@ export async function registerWebsiteAction(input: RegisterCompleteInput): Promi
       accountError = "suspended";
       return;
     }
-    for (const candidate of activeAdmins) {
-      if (await verifyPassword(admin.password, candidate.password_hash || undefined)) {
-        passwordHash = candidate.password_hash || null;
-        return;
-      }
-    }
-    accountError = "wrong_password";
+    passwordHash = activeAdmins[0].password_hash || null;
   });
 
   if (accountError === "suspended") {
@@ -250,16 +394,6 @@ export async function registerWebsiteAction(input: RegisterCompleteInput): Promi
       fieldErrors: { "admin.email": "This email account is suspended." },
     };
   }
-  if (accountError === "wrong_password") {
-    return {
-      ok: false,
-      fieldErrors: {
-        "admin.email": "An account with this email already exists — enter its password to add another website, or use a different email.",
-      },
-    };
-  }
-
-  const finalPasswordHash = passwordHash ?? (await hashPassword(admin.password));
 
   try {
     const createdSite = await createAndSeedWebsite({
@@ -282,7 +416,7 @@ export async function registerWebsiteAction(input: RegisterCompleteInput): Promi
       paymentGateways: design.type === "ecommerce" ? store.gateways : undefined,
       importSample: Boolean(design.theme && design.importSample),
       adminEmail: admin.email,
-      adminPasswordHash: finalPasswordHash,
+      adminPasswordHash: passwordHash ?? undefined,
       adminFirstName: admin.firstName,
       adminLastName: admin.lastName,
       adminPhone: admin.phone,
@@ -290,6 +424,7 @@ export async function registerWebsiteAction(input: RegisterCompleteInput): Promi
 
     // Ensure headers are readable when building SSO redirect URL for localhost/custom port.
     await headers().catch(() => null);
+    await Promise.all([clearChallenge("admin_reg_otp"), clearChallenge("admin_reg_verified")]);
     const ssoUrl = await runWithoutWebsiteScope(() =>
       createWebsiteSsoUrl({
         websiteId: String(createdSite._id),

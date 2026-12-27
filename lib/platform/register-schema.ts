@@ -100,26 +100,12 @@ export const registerStoreStepSchema = z.object({
   }),
 });
 
-export const registerPasswordSchema = z
-  .string()
-  .min(8, "Use at least 8 characters")
-  .max(128, "Use at most 128 characters")
-  .regex(/[A-Za-z]/, "Include at least one letter")
-  .regex(/[0-9]/, "Include at least one number");
-
-export const registerAdminStepSchema = z
-  .object({
-    firstName: line(60).min(1, "First name is required"),
-    lastName: line(60),
-    email: z.email("Enter a valid email address"),
-    phone: line(30),
-    password: registerPasswordSchema,
-    confirmPassword: z.string(),
-  })
-  .refine((v) => v.password === v.confirmPassword, {
-    path: ["confirmPassword"],
-    message: "Passwords do not match",
-  });
+export const registerAdminStepSchema = z.object({
+  firstName: line(60).min(1, "First name is required"),
+  lastName: line(60),
+  email: z.email("Enter a valid email address"),
+  phone: line(30),
+});
 
 export const registerCompleteSchema = z.object({
   website: registerWebsiteStepSchema,

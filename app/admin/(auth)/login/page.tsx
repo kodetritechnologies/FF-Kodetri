@@ -33,9 +33,11 @@ export default async function LoginPage({
   return (
     <div className="card shadow">
       <div className="card-body p-4">
-        <h1 className="h4 mb-1">Sign in</h1>
+        <h1 className="h4 mb-1">Admin Sign in</h1>
         <p className="text-body-secondary">
-          {ctx ? `Use your admin account to manage ${ctx.name}.` : "Use your admin account to manage the website."}
+          {ctx
+            ? `Enter your email to get a 6-digit OTP and manage ${ctx.name}.`
+            : "Enter your email to get a 6-digit OTP."}
         </p>
         {suspended ? (
           <div className="alert alert-warning" role="alert">

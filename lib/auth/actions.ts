@@ -7,21 +7,14 @@ import { connectDb } from "@/lib/db";
 import type { FormState } from "@/lib/form-state";
 import { getRequestMeta } from "@/lib/http/request-meta";
 import { sendMail } from "@/lib/mail";
-import { checkRateLimit, clearRateLimit } from "@/lib/security/rate-limit";
+import { checkRateLimit } from "@/lib/security/rate-limit";
 import { getSite, getSiteUrl } from "@/lib/site";
-import { resolveWebsiteContext } from "@/lib/tenant/context";
 import { Admin } from "@/models/Admin";
-import { LoginLog } from "@/models/LoginLog";
-import { hashPassword, passwordSchema, verifyPassword } from "./password";
-import { afterFirstStep } from "./finish";
+import { hashPassword, passwordSchema } from "./password";
 import { destroyCurrentSession, revokeAllSessions } from "./session";
 import { hashToken, newToken } from "./tokens";
 
-const MAX_FAILED_LOGINS = 5;
-const LOCK_MS = 15 * 60 * 1000;
 const RESET_LINK_MS = 60 * 60 * 1000;
-
-const BAD_LOGIN = "The email or password is not correct.";
 
 function fieldErrors(error: z.ZodError): Record<string, string> {
   const out: Record<string, string> = {};
@@ -30,85 +23,6 @@ function fieldErrors(error: z.ZodError): Record<string, string> {
     if (!out[key]) out[key] = issue.message;
   }
   return out;
-}
-
-const loginSchema = z.object({
-  email: z.email("Enter a valid email address"),
-  password: z.string().min(1, "Enter your password"),
-});
-
-export async function loginAction(_prev: FormState, formData: FormData): Promise<FormState> {
-  const parsed = loginSchema.safeParse({
-    email: formData.get("email"),
-    password: formData.get("password"),
-  });
-  if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
-
-  const email = parsed.data.email.toLowerCase().trim();
-  const meta = await getRequestMeta();
-
-  const limit = await checkRateLimit({
-    scope: "admin-login",
-    identifier: meta.ip,
-    max: 10,
-    windowMs: 5 * 60 * 1000,
-    banMs: LOCK_MS,
-  });
-  if (!limit.allowed) {
-    const minutes = Math.max(1, Math.ceil(limit.retryAfterSeconds / 60));
-    return {
-      error: `Too many attempts. Try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`,
-    };
-  }
-
-  await connectDb();
-  const ctx = await resolveWebsiteContext();
-  if (!ctx || ctx.status === "suspended" || !ctx.adminActive) {
-    return { error: "This website is currently suspended or unavailable." };
-  }
-  const admin = await Admin.findOne({ email }).select("+password_hash");
-
-  const fail = async (reason: string): Promise<FormState> => {
-    await new LoginLog({
-      admin: admin?._id ?? null,
-      email,
-      success: false,
-      reason,
-      ip: meta.ip,
-      user_agent: meta.userAgent,
-    }).save();
-    // Same message for every failure, so the form does not reveal which emails exist.
-    return { error: BAD_LOGIN };
-  };
-
-  if (admin?.locked_until && admin.locked_until.getTime() > Date.now()) {
-    await verifyPassword(parsed.data.password, undefined);
-    await fail("locked");
-    return { error: "This account is locked for a few minutes after too many failed attempts." };
-  }
-
-  const passwordOk = await verifyPassword(parsed.data.password, admin?.password_hash || undefined);
-  if (!admin || !passwordOk) {
-    if (admin) {
-      const attempts = (admin.login_attempts ?? 0) + 1;
-      const lock = attempts >= MAX_FAILED_LOGINS;
-      await Admin.updateOne(
-        { _id: admin._id },
-        {
-          $set: {
-            login_attempts: lock ? 0 : attempts,
-            locked_until: lock ? new Date(Date.now() + LOCK_MS) : null,
-          },
-        },
-      );
-    }
-    return fail("bad_credentials");
-  }
-
-  if (admin.status !== "active") return fail("inactive");
-
-  await clearRateLimit("admin-login", meta.ip);
-  return afterFirstStep(admin, meta, formData.get("remember") === "on", String(formData.get("next") ?? ""), "password");
 }
 
 export async function logoutAction(): Promise<void> {
