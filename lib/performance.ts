@@ -1,6 +1,7 @@
 import "server-only";
 import { connectDb } from "@/lib/db";
 import { saveSetting } from "@/lib/settings";
+import { resolveWebsiteContext } from "@/lib/tenant/context";
 import { Setting } from "@/models/Setting";
 
 /** Settings → Performance. */
@@ -20,20 +21,23 @@ export interface PerformanceSettings {
 export const PERFORMANCE_DEFAULTS: PerformanceSettings = { resize_images: true, avif: true, quality: 75, minify_assets: true, minify_custom_css: true };
 
 const KEY = "performance";
-const TTL = 30_000;
-let cached: { at: number; value: PerformanceSettings } | null = null;
+const TTL = 5 * 60_000;
+const cachedBySite = new Map<string, { at: number; value: PerformanceSettings }>();
 
-/** The saved settings (kept 30 seconds in memory: the media route asks on every request). */
+/** The saved settings (kept 5 minutes per website in memory: media/asset routes ask often). */
 export async function getPerformanceSettings(): Promise<PerformanceSettings> {
-  if (cached && Date.now() - cached.at < TTL) return cached.value;
+  const siteId = (await resolveWebsiteContext())?.websiteId ?? "default";
+  const hit = cachedBySite.get(siteId);
+  if (hit && Date.now() - hit.at < TTL) return hit.value;
   await connectDb();
   const doc = await Setting.findOne({ key: KEY }).lean().catch(() => null);
   const value = { ...PERFORMANCE_DEFAULTS, ...((doc?.value ?? {}) as Partial<PerformanceSettings>) };
-  cached = { at: Date.now(), value };
+  cachedBySite.set(siteId, { at: Date.now(), value });
   return value;
 }
 
 export async function savePerformanceSettings(value: PerformanceSettings): Promise<void> {
   await saveSetting(KEY, value);
-  cached = { at: Date.now(), value };
+  const siteId = (await resolveWebsiteContext())?.websiteId ?? "default";
+  cachedBySite.set(siteId, { at: Date.now(), value });
 }

@@ -18,13 +18,15 @@ import { ThemeScripts } from "./theme-scripts";
 export async function ThemedLayout({ children }: { children: React.ReactNode }) {
   const theme = (await resolveActiveTheme())!;
   await ensureThemeSeeded(theme.info.id);
-  const path = (await headers()).get("x-site-path") ?? "/";
   const now = requestNow();
-  const [globals, themeData] = await Promise.all([
-    getThemeGlobals(theme.info.id),
-    loadThemeDataPayload(theme.info.id, theme.info.data, now),
+  const pathPromise = headers().then((h) => h.get("x-site-path") ?? "/");
+  const globalsPromise = getThemeGlobals(theme.info.id);
+  const themeDataPromise = loadThemeDataPayload(theme.info.id, theme.info.data, now);
+  const [globals, path] = await Promise.all([globalsPromise, pathPromise]);
+  const [nodes, themeData] = await Promise.all([
+    renderThemeLayout(theme, globals, theme.globalFields, { now, path }),
+    themeDataPromise,
   ]);
-  const nodes = await renderThemeLayout(theme, globals, theme.globalFields, { now, path });
   const serializedData = serializeThemeDataForHtml(themeData);
   const scriptSrcs = [
     ...theme.info.js.map((file) => themeFileUrl(file, assetVersion(theme, file))),

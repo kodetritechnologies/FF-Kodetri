@@ -2,6 +2,7 @@ import "server-only";
 import fs from "fs/promises";
 import path from "path";
 import { createLogger } from "@/lib/logger";
+import { minify } from "@/lib/assets/minify";
 import { scopeStylesheet } from "@/lib/theme/scoped-css";
 
 const logger = createLogger("blocks-css");
@@ -39,6 +40,7 @@ export async function blocksCss(): Promise<{ version: string; css: string }> {
   }
   // The wrapper sits inside the theme's page: it keeps the theme's background and text size.
   parts.push(`.${BUILTIN_SCOPE}{background-color:transparent;font-size:1rem}`);
-  cached = { version, css: parts.join("\n") };
+  const css = await minify(parts.join("\n"), "css");
+  cached = { version, css };
   return cached;
 }

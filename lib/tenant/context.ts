@@ -44,7 +44,7 @@ const g = globalThis as typeof globalThis & {
 const als = (g.__websiteAls ??= new AsyncLocalStorage<StoreState>());
 const hostCache = (g.__websiteHostCacheV2 ??= new LRUCache<string, { value: WebsiteContext | null; mapStamp: number }>({
   max: 2000,
-  ttl: 30_000,
+  ttl: 60_000,
 }));
 
 /** Runs `fn` with an explicit Website scope (background jobs, `after()`, seeding). */
@@ -218,25 +218,33 @@ export async function resolveWebsiteByHost(
 
   await connectDb();
   const { Domain, Website } = await loadTenantModels();
-  const g2 = globalThis as typeof globalThis & { __platformBootstrapped?: Promise<void> | null };
-  if (!g2.__platformBootstrapped) {
-    const { ensurePlatformBootstrapped } = await import("@/lib/platform/bootstrap");
-    await ensurePlatformBootstrapped();
-  } else {
-    await g2.__platformBootstrapped;
-  }
+  const siteSelect =
+    "_id admin_id slug name primary_domain status type theme default_language timezone is_default";
 
-  let site = null;
-  if (platform) {
-    site = await Website.findOne({ is_default: true }).lean();
-    if (!site) site = await Website.findOne({}).sort({ created_at: 1 }).lean();
-  } else {
+  const lookupBySlugOrDomain = async () => {
+    if (platform) {
+      return (
+        (await Website.findOne({ is_default: true }).select(siteSelect).lean()) ??
+        (await Website.findOne({}).sort({ created_at: 1 }).select(siteSelect).lean())
+      );
+    }
     const slug = slugFromHost(clean);
-    site = slug ? await Website.findOne({ slug }).lean() : null;
-    if (!site) {
-      const domainDoc = await Domain.findOne({ domain: clean, verification_status: "verified" }).lean();
-      if (domainDoc) site = await Website.findById(domainDoc.website_id).lean();
-      else site = await Website.findOne({ primary_domain: clean }).lean();
+    const bySlug = slug ? await Website.findOne({ slug }).select(siteSelect).lean() : null;
+    if (bySlug) return bySlug;
+    const domainDoc = await Domain.findOne({ domain: clean, verification_status: "verified" })
+      .select("website_id")
+      .lean();
+    if (domainDoc) return Website.findById(domainDoc.website_id).select(siteSelect).lean();
+    return Website.findOne({ primary_domain: clean }).select(siteSelect).lean();
+  };
+
+  let site = await lookupBySlugOrDomain();
+  if (!site) {
+    const g2 = globalThis as typeof globalThis & { __platformBootstrapped?: Promise<void> | null };
+    if (!g2.__platformBootstrapped && !(await Website.exists({}))) {
+      const { ensurePlatformBootstrapped } = await import("@/lib/platform/bootstrap");
+      await ensurePlatformBootstrapped();
+      site = await lookupBySlugOrDomain();
     }
   }
   if (!site) {

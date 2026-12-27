@@ -2,6 +2,7 @@ import "server-only";
 import { getDefaultCurrency } from "@/lib/currency";
 import { connectDb } from "@/lib/db";
 import { richText } from "@/lib/security/sanitize";
+import { siteCached } from "@/lib/site/site-cache";
 import { ModuleRecord } from "@/models/ModuleRecord";
 import { isSlugSource } from "./fields";
 import { fieldTitle } from "./fields";
@@ -143,69 +144,72 @@ export async function themeModuleRows(
   count: number,
   options: ThemeModuleOptions = {},
 ): Promise<Array<Record<string, string>> | null> {
-  const def = await getModuleBySlug(slug);
-  if (!def) return null;
-  await connectDb();
-  const limit = Math.min(60, Math.max(1, count));
-  const filter: Record<string, unknown> = {
-    module: def.id,
-    deleted_at: null,
-    ...(def.statusColumn ? { status: "active" } : {}),
-  };
-  const sortMode = options.sort ?? "desc";
-  const allRows = await ModuleRecord.find(filter)
-    .sort({ created_at: sortMode === "asc" || sortMode === "order" ? 1 : -1, _id: 1 })
-    .lean();
-  const rows = allRows.filter((row) => {
-    if (!options.filterField || options.filterValue === undefined) return true;
-    const raw = (row.data as Record<string, unknown> | undefined)?.[options.filterField];
-    if (typeof raw === "boolean") return (raw ? "yes" : "no") === options.filterValue.toLowerCase();
-    return String(raw ?? "").trim().toLowerCase() === options.filterValue.trim().toLowerCase();
-  });
-  if (sortMode === "order") {
-    rows.sort((a, b) => {
-      const ao = Number((a.data as Record<string, unknown> | undefined)?.sort_order ?? Number.MAX_SAFE_INTEGER);
-      const bo = Number((b.data as Record<string, unknown> | undefined)?.sort_order ?? Number.MAX_SAFE_INTEGER);
-      if (ao !== bo) return ao - bo;
-      return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
-    });
-  }
-  const sliced = rows.slice(0, limit);
-  const lookups = await loadLookups(def, sliced);
-  const slugField = def.fields.find((f) => f.name === def.slugKey && isSlugSource(f));
-  return sliced.map((row) => {
-    const summary = card(def, row, lookups);
-    const data = (row.data ?? {}) as Record<string, unknown>;
-    const rawImageUrl = typeof data.image_url === "string" && data.image_url.trim() ? themeUrl(data.image_url.trim()) : "";
-    const out: Record<string, string> = {
-      title: summary.title,
-      excerpt: summary.excerpt,
-      image: summary.image || rawImageUrl || "",
-      url: def.publicPage && row.slug ? summary.url : "",
-      slug: row.slug ?? "",
-      dom_id: row.slug || String(row._id),
-      booking_url: def.slug === "tours" && row.slug ? `/book-tour?tour=${row.slug}` : "",
+  const key = `theme-mod:${slug}:${count}:${options.sort ?? "desc"}:${options.filterField ?? ""}:${options.filterValue ?? ""}`;
+  return siteCached(key, async () => {
+    const def = await getModuleBySlug(slug);
+    if (!def) return null;
+    await connectDb();
+    const limit = Math.min(60, Math.max(1, count));
+    const filter: Record<string, unknown> = {
+      module: def.id,
+      deleted_at: null,
+      ...(def.statusColumn ? { status: "active" } : {}),
     };
-    for (const field of def.fields) {
-      if (field.type === "input" && field.input_type === "password") continue;
-      const rawVal = data[field.name];
-      if (typeof rawVal === "string" || typeof rawVal === "number" || typeof rawVal === "boolean") {
-        out[`${field.name}_key`] = String(rawVal);
-      }
-      const shown = showValue(field, rawVal, lookups);
-      if (shown.kind === "files") out[field.name] = shown.files[0]?.url ?? "";
-      else if (shown.kind === "text") {
-        out[field.name] = shown.html ? strip(shown.text) : shown.text;
-        if (shown.html && !out.content) out.content = richText(shown.text);
-      } else out[field.name] = "";
+    const sortMode = options.sort ?? "desc";
+    const allRows = await ModuleRecord.find(filter)
+      .sort({ created_at: sortMode === "asc" || sortMode === "order" ? 1 : -1, _id: 1 })
+      .lean();
+    const rows = allRows.filter((row) => {
+      if (!options.filterField || options.filterValue === undefined) return true;
+      const raw = (row.data as Record<string, unknown> | undefined)?.[options.filterField];
+      if (typeof raw === "boolean") return (raw ? "yes" : "no") === options.filterValue.toLowerCase();
+      return String(raw ?? "").trim().toLowerCase() === options.filterValue.trim().toLowerCase();
+    });
+    if (sortMode === "order") {
+      rows.sort((a, b) => {
+        const ao = Number((a.data as Record<string, unknown> | undefined)?.sort_order ?? Number.MAX_SAFE_INTEGER);
+        const bo = Number((b.data as Record<string, unknown> | undefined)?.sort_order ?? Number.MAX_SAFE_INTEGER);
+        if (ao !== bo) return ao - bo;
+        return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+      });
     }
-    if (!out.image && rawImageUrl) out.image = rawImageUrl;
-    if (!out.title && slugField && data[slugField.name]) out.title = String(data[slugField.name]);
-    if (!out.link && out.url) out.link = out.url;
-    if (!out.url && out.link) out.url = out.link;
-    if (!out.spot_id) out.spot_id = `spot-${out.dom_id}`;
-    if (!out.spot_tab_id) out.spot_tab_id = `spot-tab-${out.dom_id}`;
-    return out;
+    const sliced = rows.slice(0, limit);
+    const lookups = await loadLookups(def, sliced);
+    const slugField = def.fields.find((f) => f.name === def.slugKey && isSlugSource(f));
+    return sliced.map((row) => {
+      const summary = card(def, row, lookups);
+      const data = (row.data ?? {}) as Record<string, unknown>;
+      const rawImageUrl = typeof data.image_url === "string" && data.image_url.trim() ? themeUrl(data.image_url.trim()) : "";
+      const out: Record<string, string> = {
+        title: summary.title,
+        excerpt: summary.excerpt,
+        image: summary.image || rawImageUrl || "",
+        url: def.publicPage && row.slug ? summary.url : "",
+        slug: row.slug ?? "",
+        dom_id: row.slug || String(row._id),
+        booking_url: def.slug === "tours" && row.slug ? `/book-tour?tour=${row.slug}` : "",
+      };
+      for (const field of def.fields) {
+        if (field.type === "input" && field.input_type === "password") continue;
+        const rawVal = data[field.name];
+        if (typeof rawVal === "string" || typeof rawVal === "number" || typeof rawVal === "boolean") {
+          out[`${field.name}_key`] = String(rawVal);
+        }
+        const shown = showValue(field, rawVal, lookups);
+        if (shown.kind === "files") out[field.name] = shown.files[0]?.url ?? "";
+        else if (shown.kind === "text") {
+          out[field.name] = shown.html ? strip(shown.text) : shown.text;
+          if (shown.html && !out.content) out.content = richText(shown.text);
+        } else out[field.name] = "";
+      }
+      if (!out.image && rawImageUrl) out.image = rawImageUrl;
+      if (!out.title && slugField && data[slugField.name]) out.title = String(data[slugField.name]);
+      if (!out.link && out.url) out.link = out.url;
+      if (!out.url && out.link) out.url = out.link;
+      if (!out.spot_id) out.spot_id = `spot-${out.dom_id}`;
+      if (!out.spot_tab_id) out.spot_tab_id = `spot-tab-${out.dom_id}`;
+      return out;
+    });
   });
 }
 

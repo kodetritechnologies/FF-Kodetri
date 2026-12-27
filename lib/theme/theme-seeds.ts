@@ -1457,9 +1457,18 @@ const SUPPORTED_SEED_THEMES = new Set([
  * Subsequent renders hit `siteCached` in memory with zero DB queries, and deleting/editing items
  * in Admin is never overwritten because the `seeded-theme:<id>` Setting marker stays set.
  */
+const gSeeds = globalThis as typeof globalThis & {
+  __confirmedSeededThemes?: Set<string>;
+};
+const confirmedSeeded = (gSeeds.__confirmedSeededThemes ??= new Set<string>());
+
 export async function ensureThemeSeeded(themeId: string): Promise<void> {
   const cleanId = String(themeId ?? "").trim();
   if (!SUPPORTED_SEED_THEMES.has(cleanId)) return;
+
+  const siteId = getWebsiteContext()?.websiteId || "default";
+  const lockKey = `${siteId}:${cleanId}:v${SEED_VERSION}`;
+  if (confirmedSeeded.has(lockKey)) return;
 
   const isSeeded = await siteCached(`theme-seeded:${cleanId}:v${SEED_VERSION}`, async () => {
     await connectDb();
@@ -1467,19 +1476,24 @@ export async function ensureThemeSeeded(themeId: string): Promise<void> {
     const v = (doc?.value as { v?: number } | undefined)?.v;
     return v === SEED_VERSION;
   });
-  if (isSeeded) return;
+  if (isSeeded) {
+    confirmedSeeded.add(lockKey);
+    return;
+  }
 
-  const siteId = getWebsiteContext()?.websiteId || "default";
-  const lockKey = `${siteId}:${cleanId}`;
   const running = inflightSeeds.get(lockKey);
   if (running) {
     await running;
     return;
   }
 
-  const job = seedThemeResources(cleanId).finally(() => {
-    inflightSeeds.delete(lockKey);
-  });
+  const job = seedThemeResources(cleanId)
+    .then(() => {
+      confirmedSeeded.add(lockKey);
+    })
+    .finally(() => {
+      inflightSeeds.delete(lockKey);
+    });
   inflightSeeds.set(lockKey, job);
   await job;
 }

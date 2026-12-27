@@ -5,16 +5,8 @@
   "data": {
     "modules": [
       "flyroots-hero-slides",
-      "flyroots-themes",
-      "recommended-destinations",
-      "travellers-choice",
-      "lifelong-memories",
-      "destinations",
-      "tour-packages",
-      "flight-routes",
-      "hotel-stays"
+      "flyroots-themes"
     ],
-    "faqs": ["flyroots-faq"],
     "brands": true,
     "site": true
   },

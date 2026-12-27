@@ -3,7 +3,7 @@ import { cacheInvalidateTag, cacheRemember } from "@/lib/cache";
 import { resolveWebsiteContext } from "@/lib/tenant/context";
 
 /** Public website data is kept this long; any content change clears it at once. */
-const SITE_TTL_SECONDS = 60;
+const SITE_TTL_SECONDS = 300;
 export const SITE_CACHE_TAG = "site";
 
 /** A website read (page, menu, settings…) served from the cache when it is fresh. */

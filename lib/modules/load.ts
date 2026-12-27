@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { connectDb } from "@/lib/db";
 import { modulePermissionKey, type ModulePermissionKey } from "@/lib/permissions";
+import { siteCached } from "@/lib/site/site-cache";
 import { ModuleDef } from "@/models/ModuleDef";
 import type { ListColumn, ModuleCategory, ModuleColumn, ModuleField, ModuleType } from "./fields";
 
@@ -57,12 +58,14 @@ export function toModuleInfo(doc: any): ModuleInfo {
   };
 }
 
-/** Every module that is not in the trash, oldest first. Read once per request. */
-export const listModules = cache(async (): Promise<ModuleInfo[]> => {
-  await connectDb();
-  const docs = await ModuleDef.find({ deleted_at: null }).sort({ created_at: 1 }).lean();
-  return docs.map(toModuleInfo);
-});
+/** Every module that is not in the trash, oldest first. Cached per website across requests. */
+export const listModules = cache(async (): Promise<ModuleInfo[]> =>
+  siteCached("modules:defs", async () => {
+    await connectDb();
+    const docs = await ModuleDef.find({ deleted_at: null }).sort({ created_at: 1 }).lean();
+    return docs.map(toModuleInfo);
+  }),
+);
 
 export async function getModuleBySlug(slug: string): Promise<ModuleInfo | null> {
   if (!/^[a-z0-9-]{1,80}$/.test(slug)) return null;

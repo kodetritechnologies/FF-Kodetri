@@ -68,6 +68,9 @@ export async function serveThemeAssetResponse(
       "Cache-Control": versioned
         ? "public, max-age=31536000, immutable"
         : "public, max-age=3600, must-revalidate",
+      "CDN-Cache-Control": versioned
+        ? "public, max-age=31536000, immutable"
+        : "public, max-age=86400, stale-while-revalidate=604800",
       "X-Content-Type-Options": "nosniff",
       ...(type.startsWith("font/") ? { "Access-Control-Allow-Origin": "*" } : {}),
     };

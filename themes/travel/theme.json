@@ -3,19 +3,6 @@
   "version": "1.0.0",
   "author": "Finvoy Trip Pvt. Ltd.",
   "data": {
-    "modules": [
-      "destinations",
-      "tours",
-      "services",
-      "tour-guides",
-      "testimonials",
-      "gallery-items"
-    ],
-    "faqs": ["travel-faq"],
-    "sliders": ["hero-slider"],
-    "blogs": { "limit": 6 },
-    "categories": ["tour", "blog"],
-    "brands": true,
     "site": true
   },
   "css": [

@@ -269,9 +269,12 @@ export async function resolveActiveThemeId(): Promise<string | null> {
   return activeThemeId(ctx.websiteId, ctx.theme);
 }
 
+const ASSET_VERSION_TTL_MS = process.env.NODE_ENV === "production" ? 30_000 : 2_000;
+
 export function clearThemeMemoryCache(): void {
   cache.clear();
   choiceCache.clear();
+  assetVersionCache.clear();
 }
 
 function readText(file: string): string {
@@ -296,10 +299,19 @@ function stamp(dir: string): number {
 const cache =
   (
     globalThis as typeof globalThis & {
-      __themeCache?: Map<string, { stamp: number; theme: LoadedTheme }>;
+      __themeCache?: Map<string, { stamp: number; checkedAt: number; theme: LoadedTheme }>;
     }
   ).__themeCache ?? new Map();
 (globalThis as typeof globalThis & { __themeCache?: typeof cache }).__themeCache = cache;
+
+const assetVersionCache =
+  (
+    globalThis as typeof globalThis & {
+      __themeAssetVersionCache?: Map<string, { at: number; version: string }>;
+    }
+  ).__themeAssetVersionCache ?? new Map();
+(globalThis as typeof globalThis & { __themeAssetVersionCache?: typeof assetVersionCache }).__themeAssetVersionCache =
+  assetVersionCache;
 
 function loadFromDisk(id: string, dir: string): LoadedTheme {
   const warnings: string[] = [];
@@ -400,11 +412,16 @@ export function loadTheme(
   const dir = resolveThemeDiskDir(id, siteId, aid);
   if (!fs.existsSync(path.join(/* turbopackIgnore: true */ dir, "theme.json"))) return null;
   const cacheKey = `${dir}:${id}`;
-  const current = stamp(dir);
+  const now = Date.now();
   const hit = cache.get(cacheKey);
-  if (hit && hit.stamp === current) return hit.theme;
+  if (hit && now - hit.checkedAt < ASSET_VERSION_TTL_MS) return hit.theme;
+  const current = stamp(dir);
+  if (hit && hit.stamp === current) {
+    hit.checkedAt = now;
+    return hit.theme;
+  }
   const theme = loadFromDisk(id, dir);
-  cache.set(cacheKey, { stamp: current, theme });
+  cache.set(cacheKey, { stamp: current, checkedAt: now, theme });
   return theme;
 }
 
@@ -428,11 +445,16 @@ export async function resolveThemeSectionDefs(): Promise<ThemeSectionDef[]> {
 /** Changes whenever a theme file changes, so its address can be cached for a long time. */
 export function assetVersion(theme: LoadedTheme, file: string): string {
   if (file.startsWith("https://")) return "";
+  const cacheKey = `${theme.dir}:${file}`;
+  const now = Date.now();
+  const hit = assetVersionCache.get(cacheKey);
+  if (hit && now - hit.at < ASSET_VERSION_TTL_MS) return hit.version;
+  let version = theme.info.version;
   try {
     const relative = file.replace(/^(\.\/)+/, "").replace(/^assets\//, "");
     const stat = fs.statSync(path.join(theme.dir, "assets", relative));
-    return `${stat.size.toString(36)}${Math.floor(stat.mtimeMs).toString(36)}`;
-  } catch {
-    return theme.info.version;
-  }
+    version = `${stat.size.toString(36)}${Math.floor(stat.mtimeMs).toString(36)}`;
+  } catch {}
+  assetVersionCache.set(cacheKey, { at: now, version });
+  return version;
 }

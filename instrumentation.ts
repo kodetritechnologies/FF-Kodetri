@@ -18,34 +18,42 @@ export async function register() {
     });
     return;
   }
-  try {
-    const { connectDb } = await import("@/lib/db");
-    await connectDb();
-    const { ensurePlatformBootstrapped } = await import("@/lib/platform/bootstrap");
-    await ensurePlatformBootstrapped();
-    const { ensureRedirectFile } = await import("@/lib/redirects");
-    await ensureRedirectFile();
-    const { ensureBlockedIpFile } = await import("@/lib/system/blocked");
-    await ensureBlockedIpFile();
-    const { ensureRequestLogFile } = await import("@/lib/request-log/store");
-    await ensureRequestLogFile();
-    const { ensureThemeChoiceFile } = await import("@/lib/theme/choice");
-    await ensureThemeChoiceFile();
-  } catch (error) {
-    logger.error(
-      "Could not prepare the start-up files (bootstrap, redirects, blocked IPs, traffic log, theme)",
-      error,
-    );
+  if (process.env.VERCEL) {
+    logServerStartup("ready", {
+      installed: true,
+      durationMs: Date.now() - started,
+      scheduler: false,
+    });
+    return;
   }
-  if (!process.env.VERCEL) {
+  void (async () => {
+    try {
+      const { connectDb } = await import("@/lib/db");
+      await connectDb();
+      const { ensurePlatformBootstrapped } = await import("@/lib/platform/bootstrap");
+      await ensurePlatformBootstrapped();
+      const { ensureRedirectFile } = await import("@/lib/redirects");
+      await ensureRedirectFile();
+      const { ensureBlockedIpFile } = await import("@/lib/system/blocked");
+      await ensureBlockedIpFile();
+      const { ensureRequestLogFile } = await import("@/lib/request-log/store");
+      await ensureRequestLogFile();
+      const { ensureThemeChoiceFile } = await import("@/lib/theme/choice");
+      await ensureThemeChoiceFile();
+    } catch (error) {
+      logger.error(
+        "Could not prepare the start-up files (bootstrap, redirects, blocked IPs, traffic log, theme)",
+        error,
+      );
+    }
     const { startScheduler } = await import("@/lib/jobs/scheduler");
     startScheduler();
-  }
-  logServerStartup("ready", {
-    installed: true,
-    durationMs: Date.now() - started,
-    scheduler: !process.env.VERCEL,
-  });
+    logServerStartup("ready", {
+      installed: true,
+      durationMs: Date.now() - started,
+      scheduler: true,
+    });
+  })();
 }
 
 /** Captures unhandled Next.js server errors (RSC renders, route handlers, actions, proxy) into `logs/server.log`. */

@@ -7,7 +7,7 @@ import { resolveWebsiteContext } from "@/lib/tenant/context";
  * With Redis off, the LRU is the only level, which is fine for a single web process.
  * Keys and tags are automatically namespaced per active Website (`w:<websiteId>:...`).
  */
-const MEMORY_TTL_MS = 30_000;
+const MEMORY_TTL_MS = 180_000;
 
 const store = globalThis as typeof globalThis & {
   __memoryCache?: LRUCache<string, { value: unknown }>;
