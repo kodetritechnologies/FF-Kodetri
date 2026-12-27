@@ -63,7 +63,15 @@ export async function GET(request: Request) {
       { _id: admin._id },
       { $set: { login_attempts: 0, locked_until: null, last_login_at: new Date() } },
     );
-    await createSession(String(admin._id), meta, false);
+    await createSession(
+      String(admin._id),
+      {
+        ...meta,
+        isImpersonated: sso.actor_type === "super_admin",
+        impersonatedBy: sso.impersonated_by ?? "",
+      },
+      false,
+    );
     await new LoginLog({
       admin: admin._id,
       email: admin.email,

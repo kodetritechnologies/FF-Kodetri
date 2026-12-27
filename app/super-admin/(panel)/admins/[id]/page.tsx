@@ -64,7 +64,7 @@ export default async function AdminDetailPage({ params }: { params: Promise<{ id
     <>
       <PageHeader
         title={fullName}
-        description={`${admin.email}${directSite ? ` · ${directSite.name} (${effectivePrimaryDomain(directSite.slug, directSite.primary_domain)})` : ""}`}
+        description={`${admin.email}${directSite ? ` · ${directSite.name} (${effectivePrimaryDomain(directSite.slug, directSite.primary_domain, reqHost)})` : ""}`}
         action={
           <div className="d-flex flex-wrap gap-2">
             {canImpersonateDirect && directSite ? (
@@ -158,7 +158,7 @@ export default async function AdminDetailPage({ params }: { params: Promise<{ id
                       ) : null}
                     </td>
                     <td>
-                      <code>{site ? effectivePrimaryDomain(site.slug, site.primary_domain) : "—"}</code>
+                      <code>{site ? effectivePrimaryDomain(site.slug, site.primary_domain, reqHost) : "—"}</code>
                     </td>
                     <td>{entry.is_primary ? "Primary Admin" : "Team Admin"}</td>
                     <td>
@@ -187,7 +187,7 @@ export default async function AdminDetailPage({ params }: { params: Promise<{ id
                       <div className="d-inline-flex gap-2">
                         {site ? (
                           <a
-                            href={websiteOrigin(effectivePrimaryDomain(site.slug, site.primary_domain), reqHost)}
+                            href={websiteOrigin(effectivePrimaryDomain(site.slug, site.primary_domain, reqHost), reqHost)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="btn btn-outline-secondary btn-sm"

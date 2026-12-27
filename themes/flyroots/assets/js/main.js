@@ -415,6 +415,18 @@ document.querySelectorAll('details').forEach(panel => {
 });
 
 
+/* Hydrate Airlines Strip globally (e.g. flights-hotels inner page + home) */
+(function hydrateFlyrootsBrands() {
+  const db = window.__THEME_DATA__;
+  if (!db || db.preview || !Array.isArray(db.brands) || !db.brands.length) return;
+  const track = document.querySelector('.fhx-airlines-track');
+  if (!track) return;
+  const escAttr = (s) => String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  const htmlOnce = db.brands.map((b) => `<span>${escAttr(b.name)}</span>`).join('');
+  const htmlDupe = db.brands.map((b) => `<span aria-hidden="true">${escAttr(b.name)}</span>`).join('');
+  track.innerHTML = htmlOnce + htmlDupe;
+})();
+
 /* #####################################################################
    HOME PAGE (index.html)
    runs only on the page that has stage
@@ -424,6 +436,87 @@ if (document.getElementById('stage')) {
      HOME PAGE  (main.js already runs smooth scroll, menu, icons, dropdowns)
      Only behaviour here: every card, list and option is written in index.html.
      ===================================================================== */
+
+  /* Hydrate Holiday Themes & Hero Slides from MongoDB payload */
+  (function hydrateFlyrootsFromDb() {
+    const db = window.__THEME_DATA__;
+    if (!db || db.preview) return;
+    const escAttr = (s) => String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+    const mods = db.modules || {};
+
+    // 2. Hero Slides -> #stage (before GSAP collects .slide nodes)
+    const heroRows = mods['flyroots-hero-slides'];
+    const stageEl = document.getElementById('stage');
+    if (stageEl && Array.isArray(heroRows) && heroRows.length > 0) {
+      const existingSlides = stageEl.querySelectorAll('.slide');
+      existingSlides.forEach((n) => n.remove());
+      const dotsEl = document.getElementById('heroDots');
+
+      const buildWord = (title, isFixed) => {
+        const word = String(title || 'Travel').trim();
+        const letters = Array.from(word).map((ch) => `<span class="l">${escAttr(ch === ' ' ? '\u00A0' : ch)}</span>`).join('');
+        if (isFixed) {
+          return `<div aria-label="${escAttr(word)}" class="layer word word-top"><span class="big">${letters}</span></div>`;
+        }
+        return `<div aria-label="${escAttr(word)}" class="layer word">${letters}<i class="bl"></i></div>`;
+      };
+
+      const frag = document.createDocumentFragment();
+      heroRows.forEach((r) => {
+        const isFixed = String(r.is_fixed_key || r.is_fixed || '').toLowerCase() === 'true' || String(r.is_fixed || '').toLowerCase() === 'yes';
+        const div = document.createElement('div');
+        div.className = ('slide ' + (r.slide_class || '')).trim();
+        if (isFixed) div.setAttribute('data-fixed', '');
+        else div.setAttribute('data-base', r.base_ratio || '.11');
+        const bgUrl = r.image || '';
+        const bgPos = r.bg_position || 'center 35%';
+        const cutoutUrl = r.cutout || '';
+        div.innerHTML =
+          '<div class="scene">' +
+          `<div class="layer bg" style="background-image:url('${escAttr(bgUrl)}');background-position:${escAttr(bgPos)}"></div>` +
+          '<div class="layer shade"></div>' +
+          buildWord(r.title, isFixed) +
+          (cutoutUrl ? `<div class="layer hill"><img alt="${escAttr(r.title)}" src="${escAttr(cutoutUrl)}"/></div>` : '<div class="layer hill"></div>') +
+          '</div>';
+        frag.appendChild(div);
+      });
+      if (dotsEl) {
+        stageEl.insertBefore(frag, dotsEl);
+        dotsEl.innerHTML = heroRows
+          .map((r, i) => `<button aria-label="Slide ${i + 1}: ${escAttr(r.title)}" aria-selected="${i === 0 ? 'true' : 'false'}" class="${i === 0 ? 'on' : ''}" role="tab" type="button"></button>`)
+          .join('');
+      } else {
+        stageEl.appendChild(frag);
+      }
+    }
+
+    // 3. Holiday Themes -> t1..t4 tiles (preserving GSAP card slot layout ids)
+    const themeRows = mods['flyroots-themes'];
+    if (Array.isArray(themeRows) && themeRows.length > 0) {
+      themeRows.slice(0, 4).forEach((r, idx) => {
+        const card = document.getElementById('t' + (idx + 1));
+        if (!card) return;
+        const pic = card.querySelector('.pic');
+        const label = card.querySelector('.tlabel');
+        if (pic && r.image) {
+          pic.style.backgroundImage = `url('${r.image}')`;
+        }
+        if (label && r.title) {
+          const words = String(r.title).trim().split(/\s+/);
+          if (words.length > 1) {
+            label.innerHTML = `<span>${escAttr(words[0])}<br/>${escAttr(words.slice(1).join(' '))}</span>`;
+          } else {
+            label.innerHTML = `<span>${escAttr(r.title)}</span>`;
+          }
+        }
+        if (r.link) {
+          card.style.cursor = 'pointer';
+          card.addEventListener('click', () => { location.href = r.link; });
+        }
+      });
+    }
+  })();
 
   /* =============== HERO SLIDER (Georgia → Italy → …, auto every 3s) =============== */
   (function () {

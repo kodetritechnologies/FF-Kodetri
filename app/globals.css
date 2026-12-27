@@ -3684,7 +3684,7 @@ body {
   background: #e55353;
 }
 
-/* Header "Clear Cache" */
+/* Header "Clear Cache" & "Back to Super Admin" */
 .clear-cache-btn {
   border: 1px solid var(--cui-border-color);
   background-color: var(--cui-tertiary-bg);
@@ -3697,6 +3697,20 @@ body {
   background-color: var(--brand-100);
   border-color: var(--cui-primary-border-subtle);
   color: var(--brand-900);
+}
+
+.back-super-admin-btn {
+  --cui-btn-color: var(--brand-btn-ink);
+  --cui-btn-bg: var(--brand-600);
+  --cui-btn-border-color: var(--brand-600);
+  --cui-btn-hover-color: var(--brand-btn-ink);
+  --cui-btn-hover-bg: var(--brand-700);
+  --cui-btn-hover-border-color: var(--brand-700);
+  --cui-btn-active-color: var(--brand-btn-ink);
+  --cui-btn-active-bg: var(--brand-800);
+  --cui-btn-active-border-color: var(--brand-800);
+  font-weight: 600;
+  padding-inline: 0.85rem;
 }
 
 /* Theme Code Editor */

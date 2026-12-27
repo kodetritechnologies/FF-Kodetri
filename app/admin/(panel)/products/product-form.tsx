@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { FieldNote, FormMessage, SubmitButton, keptChecked, keptValue, useFormAction } from "@/components/admin/form";
+import { CustomFieldCards } from "@/components/admin/custom-field-cards";
 import { ImageField } from "@/components/admin/image-field";
+import type { CustomFieldGroupView } from "@/lib/custom-fields/types";
 import { Modal } from "@/components/admin/modal";
 import { RichText } from "@/components/admin/rich-text";
 import { CategoryTree, type CategoryNode } from "@/components/cms/category-tree";
@@ -132,6 +134,7 @@ export function ProductForm({
   warehouses,
   canStock,
   fileAccess,
+  customFields = [],
   aiReady = false,
 }: {
   values: ProductValues;
@@ -145,6 +148,7 @@ export function ProductForm({
   warehouses: Array<{ id: string; name: string; isDefault: boolean }>;
   canStock: boolean;
   fileAccess: Access;
+  customFields?: CustomFieldGroupView[];
   aiReady?: boolean;
 }) {
   const [state, action, fieldsKey] = useFormAction(saveProductAction);
@@ -591,6 +595,8 @@ export function ProductForm({
               </div>
             ) : null}
           </div>
+
+          <CustomFieldCards groups={customFields} state={state} fileAccess={fileAccess} />
 
           <div className="card mb-3">
             <div className="card-header card-header-dark">SEO Meta Details</div>

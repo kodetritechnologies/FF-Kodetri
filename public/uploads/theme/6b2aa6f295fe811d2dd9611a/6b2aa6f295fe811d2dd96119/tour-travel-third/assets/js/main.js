@@ -10,10 +10,92 @@
   })();
 
   window.__WANDERLY_ASSET__ = function (rel) {
-    return THEME_ASSET_BASE + String(rel || '').replace(/^\.?\/?assets\//i, '');
+    var s = String(rel || '');
+    if (/^(https?:|data:|blob:|\/)/i.test(s)) return s;
+    return THEME_ASSET_BASE + s.replace(/^\.?\/?assets\//i, '');
   };
 
   var $ = function (id) { return document.getElementById(id); };
+
+  function esc(str) {
+    return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  /* Hydrate cards, counters, journey steps, and slider items from MongoDB payload */
+  (function hydrateWanderlyFromDb() {
+    var db = window.__THEME_DATA__;
+    if (!db || db.preview || !db.modules) return;
+
+    var destRows = db.modules['wanderly-destinations'];
+    if (Array.isArray(destRows) && destRows.length > 0) {
+      var pcar = $('pcar');
+      var pdots = $('pdots');
+      if (pcar) {
+        pcar.innerHTML = destRows.map(function (r) {
+          var imgUrl = window.__WANDERLY_ASSET__(r.image || 'images/scene-3.webp');
+          var cls = (r.css_class || '').trim();
+          var city = r.title || '';
+          var country = r.country || '';
+          var dur = r.duration || '';
+          var price = r.price_label || '';
+          var desc = r.description || '';
+          var link = r.link || '#explore';
+          return '<article class="pc ' + esc(cls) + '" aria-label="' + esc(city + (country ? ', ' + country : '')) + '" style="--i:url(\'' + esc(imgUrl) + '\')">'
+            + '<div class="f"><div class="ph"></div><div class="fg"><span class="pl">' + esc(country) + '</span>'
+            + '<h4>' + esc(city) + '</h4><small>' + esc(dur) + '</small></div>'
+            + '<span class="fp">' + esc(price) + '</span></div>'
+            + '<div class="a"><span class="kick">' + esc(country) + '</span><div class="tt"><h3>' + esc(city) + '</h3></div>'
+            + '<p>' + esc(desc) + '</p>'
+            + '<div class="row2"><span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg>' + esc(dur) + '</span>'
+            + '<b>' + esc(price) + '</b></div><a class="more" href="' + esc(link) + '">Read More</a>'
+            + '<div class="pic" role="img" aria-label="' + esc(city) + '"></div></div></article>';
+        }).join('');
+      }
+      if (pdots) {
+        pdots.innerHTML = destRows.map(function () { return '<i></i>'; }).join('');
+      }
+
+      var wdTrack = $('wdTrack');
+      if (wdTrack) {
+        var buildExploreCard = function (r, hidden) {
+          var imgUrl = window.__WANDERLY_ASSET__(r.image || 'images/scene-3.webp');
+          var cls = (r.css_class || '').trim();
+          var label = r.title + (r.country ? ', ' + r.country : '');
+          var attrs = hidden ? ' aria-hidden="true" tabindex="-1"' : '';
+          return '<a class="wc ' + esc(cls) + '" href="' + esc(r.link || '/#dest') + '"' + attrs + ' style="--i:url(\'' + esc(imgUrl) + '\')">'
+            + '<div class="wc-ph" role="img" aria-label="' + esc(label) + '"></div>'
+            + '<div class="wc-cap"><h3>' + esc(label) + '</h3><span>' + esc(r.from_label || r.price_label || '') + '</span></div></a>';
+        };
+        var clones = destRows.slice(0, Math.min(3, destRows.length));
+        wdTrack.innerHTML = destRows.map(function (r) { return buildExploreCard(r, false); }).join('')
+          + clones.map(function (r) { return buildExploreCard(r, true); }).join('');
+        wdTrack.setAttribute('data-db-count', String(destRows.length));
+      }
+    }
+
+    var stepRows = db.modules['wanderly-steps'];
+    var stepsUl = $('steps');
+    if (Array.isArray(stepRows) && stepRows.length > 0 && stepsUl) {
+      var defaultTops = ['74.83%', '33.50%', '54.17%', '66.33%'];
+      stepsUl.innerHTML = stepRows.map(function (r, idx) {
+        var xPct = ((idx + 0.5) / stepRows.length * 100).toFixed(2) + '%';
+        var topPct = r.top_pct || defaultTops[idx % defaultTops.length];
+        return '<li class="st" style="--x:' + xPct + '"><b class="nd" style="top:' + esc(topPct) + '">' + esc(r.step_number || String(idx + 1)) + '</b>'
+          + '<h4>' + esc(r.title) + '</h4><p>' + esc(r.description) + '</p></li>';
+      }).join('');
+    }
+
+    var counterRows = db.modules['wanderly-counters'];
+    var statsUl = document.querySelector('.stats ul');
+    if (Array.isArray(counterRows) && counterRows.length > 0 && statsUl) {
+      statsUl.innerHTML = counterRows.map(function (r) {
+        var val = String(r.target_value || r.value || '0');
+        var dec = val.indexOf('.') >= 0 ? '1' : '0';
+        var suf = r.suffix || '';
+        return '<li><b data-to="' + esc(val) + '" data-dec="' + dec + '" data-suf="' + esc(suf) + '">' + esc(val + suf) + '</b><span>' + esc(r.title || r.label || '') + '</span></li>';
+      }).join('');
+    }
+  })();
 
   /* ================= 3D Globe Banner + Plane Flythrough ================= */
   if ($('globe') && $('marks') && $('dots') && $('banner')) {
@@ -27,6 +109,23 @@
       { place: 'New York', fs: 16.5, ty: 8, name: 'New York', tag: 'Meet Lady Liberty and the dazzling skyline of the Big Apple.', days: '7 days | 6 nights', price: '85000rs', art: STATUE, k: 1, gk: .65 },
       { place: 'India', fs: 31, ty: 0, name: 'Agra', tag: 'Witness the Taj Mahal, the timeless symbol of love.', days: '3 days | 2 nights', price: '12000rs', art: TAJ, k: .8, gk: 1.4 }
     ];
+    var dbGlobe = window.__THEME_DATA__ && !window.__THEME_DATA__.preview && window.__THEME_DATA__.modules && window.__THEME_DATA__.modules['wanderly-globe'];
+    if (Array.isArray(dbGlobe) && dbGlobe.length > 0) {
+      SLIDES = dbGlobe.map(function (r) {
+        return {
+          place: r.title || 'Destination',
+          fs: parseFloat(r.font_size) || 21,
+          ty: parseFloat(r.title_offset) || 0,
+          name: r.city || r.title || '',
+          tag: '',
+          days: r.duration || '',
+          price: r.price_label || '',
+          art: '<img alt="' + esc(r.city || r.title) + '" src="' + esc(window.__WANDERLY_ASSET__(r.image || 'images/landmark-1.webp')) + '">',
+          k: parseFloat(r.scale_k) || 1,
+          gk: parseFloat(r.ground_k) || 1
+        };
+      });
+    }
     var $ = function (i) { return document.getElementById(i) }, STEP = 32, cur = 0, pos = 0, last = 0;
     var globe = $('globe'), marks = $('marks'), dots = $('dots');
     SLIDES.forEach(function (s, i) {
@@ -255,7 +354,7 @@
   if ($('explore') && $('wdTrack') && $('wdView')) {
     /* ================= SECTION 5 logic: auto slider ================= */
     (function () {
-      var wd = $('explore'), track = $('wdTrack'), view = $('wdView'), N = 5, DUR = 900, idx = 0, timer = null, busy = false, hover = false;
+      var wd = $('explore'), track = $('wdTrack'), view = $('wdView'), N = Number(track.getAttribute('data-db-count')) || 5, DUR = 900, idx = 0, timer = null, busy = false, hover = false;
       wd.classList.add('pre');
       function step() { var c = track.children; return c[1].offsetLeft - c[0].offsetLeft }
       function set(animate) { track.classList.toggle('jump', !animate); track.style.transform = 'translateX(' + (-idx * step()) + 'px)' }

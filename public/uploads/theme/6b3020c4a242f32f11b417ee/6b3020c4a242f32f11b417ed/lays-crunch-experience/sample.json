@@ -1,0 +1,32 @@
+{
+  "pages": [
+    {
+      "name": "Home",
+      "slug": "home",
+      "homepage": true,
+      "sections": [
+        "hero-flavors",
+        "inside-story",
+        "chip-storm",
+        "flavor-wall",
+        "build-box",
+        "flavor-rack",
+        "crunch-qa",
+        "first-dibs"
+      ]
+    }
+  ],
+  "menus": [
+    {
+      "location": "header-menu",
+      "items": [
+        { "text": "Flavors", "link": "/#flavors" },
+        { "text": "Inside", "link": "/#inside" },
+        { "text": "Shop", "link": "/#shop" },
+        { "text": "Range", "link": "/#range" },
+        { "text": "Q&A", "link": "/#qa" },
+        { "text": "Join", "link": "/#join" }
+      ]
+    }
+  ]
+}

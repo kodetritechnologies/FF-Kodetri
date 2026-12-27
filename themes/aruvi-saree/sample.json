@@ -1,0 +1,36 @@
+{
+  "pages": [
+    {
+      "name": "Home",
+      "slug": "home",
+      "homepage": true,
+      "sections": [
+        "hero",
+        "moods",
+        "try-the-look",
+        "the-muse",
+        "all-sarees",
+        "the-rack",
+        "reels",
+        "bridal",
+        "the-loom"
+      ]
+    }
+  ],
+  "menus": [
+    {
+      "location": "header-menu",
+      "items": [
+        { "text": "Home", "link": "/#hero" },
+        { "text": "Moods", "link": "/#moods" },
+        { "text": "Try the Look", "link": "/#try-the-look" },
+        { "text": "The Muse", "link": "/#the-muse" },
+        { "text": "All Sarees", "link": "/#all-sarees" },
+        { "text": "The Rack", "link": "/#the-rack" },
+        { "text": "Reels", "link": "/#reels" },
+        { "text": "Bridal", "link": "/#bridal" },
+        { "text": "The Loom", "link": "/#the-loom" }
+      ]
+    }
+  ]
+}

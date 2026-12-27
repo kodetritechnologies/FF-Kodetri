@@ -66,6 +66,7 @@ export async function POST(request: Request) {
       actorType: "super_admin",
       adminId: OBJECT_ID_RE.test(adminId) ? adminId : undefined,
       impersonatedBy: superAdmin.email,
+      requestHost: reqHost,
     });
     return NextResponse.redirect(ssoUrl, 303);
   } catch (error) {

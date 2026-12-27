@@ -55,6 +55,7 @@ export async function serveThemeAssetResponse(
 
     const shouldMinify =
       Boolean(options?.allowMinify) &&
+      stat.size <= 512 * 1024 &&
       (extension === ".css" || extension === ".js" || extension === ".mjs") &&
       !/\.min\.[a-z]+$/i.test(target) &&
       (await getPerformanceSettings()).minify_assets;

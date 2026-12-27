@@ -11,6 +11,7 @@ const INLINE: Record<string, string> = {
   ".jpeg": "image/jpeg",
   ".png": "image/png",
   ".webp": "image/webp",
+  ".avif": "image/avif",
   ".gif": "image/gif",
   ".pdf": "application/pdf",
   ".mp4": "video/mp4",
@@ -29,7 +30,7 @@ const DOWNLOAD: Record<string, string> = {
   ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
 };
 
-const RESIZABLE = new Set([".webp", ".jpg", ".jpeg", ".png"]);
+const RESIZABLE = new Set([".webp", ".avif", ".jpg", ".jpeg", ".png"]);
 
 /**
  * Serves uploaded files for the active website: only known types, never anything outside its upload folder.

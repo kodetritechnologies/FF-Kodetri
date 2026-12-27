@@ -453,7 +453,9 @@ window.CrunchScene = (function () {
     getSnapshot(index) {
       const fl = FLAVORS[index];
       if (!fl) return '';
-      return (window.REAL_BAG_CUTOUTS && window.REAL_BAG_CUTOUTS[fl.slug])
+      return fl.cutoutImage
+        || fl.packImage
+        || (window.REAL_BAG_CUTOUTS && window.REAL_BAG_CUTOUTS[fl.slug])
         || (window.REAL_PACK_ASSETS && window.REAL_PACK_ASSETS[fl.slug])
         || '';
     }

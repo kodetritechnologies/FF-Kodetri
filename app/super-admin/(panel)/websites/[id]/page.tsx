@@ -60,9 +60,9 @@ export default async function SuperAdminWebsiteDetailPage({ params }: { params: 
     : site.admin_email || "No admin";
   const hasActiveAdmin = activeAdmins.length > 0;
 
-  const primaryDomain = effectivePrimaryDomain(site.slug, site.primary_domain);
+  const primaryDomain = effectivePrimaryDomain(site.slug, site.primary_domain, reqHost);
   const url = websiteOrigin(primaryDomain, reqHost);
-  const platformSubdomain = platformDomainFor(site.slug);
+  const platformSubdomain = platformDomainFor(site.slug, reqHost);
 
   return (
     <>

@@ -73,7 +73,21 @@ export function deriveRootDomain(hostname: string): string {
   return lastTwo;
 }
 
-export function platformRootDomain(): string {
+export function isLocalHost(host: string | null | undefined): boolean {
+  const clean = (host ?? "").trim().toLowerCase().replace(/:\d{1,5}$/, "").replace(/\.$/, "");
+  return clean === "localhost" || clean.endsWith(".localhost") || clean === "127.0.0.1";
+}
+
+export function platformRootDomain(requestHostHeader?: string | null): string {
+  const reqHost = normalizeHost(requestHostHeader);
+  if (reqHost) {
+    if (isLocalHost(reqHost)) return "localhost";
+    const explicit = (process.env.PLATFORM_ROOT_DOMAIN ?? "").trim().toLowerCase().replace(/:\d{1,5}$/, "");
+    if (explicit && !isLocalHost(explicit) && (reqHost === explicit || reqHost.endsWith(`.${explicit}`))) {
+      return explicit;
+    }
+    return deriveRootDomain(reqHost);
+  }
   const explicit = (process.env.PLATFORM_ROOT_DOMAIN ?? "").trim().toLowerCase().replace(/:\d{1,5}$/, "");
   if (explicit) return explicit;
   return deriveRootDomain(appUrlParts().hostname);
@@ -93,28 +107,46 @@ export function isPlatformHost(host: string): boolean {
   return platformHosts().includes(host.toLowerCase());
 }
 
-export function platformDomainFor(slug: string): string {
-  return `${slug.toLowerCase()}.${platformRootDomain()}`;
+export function platformDomainFor(slug: string, requestHostHeader?: string | null): string {
+  return `${slug.toLowerCase()}.${platformRootDomain(requestHostHeader)}`;
 }
 
-export function effectivePrimaryDomain(slug: string, storedPrimary?: string | null): string {
+export function effectivePrimaryDomain(
+  slug: string,
+  storedPrimary?: string | null,
+  requestHostHeader?: string | null,
+): string {
   const clean = (storedPrimary ?? "").trim().toLowerCase();
   const lowerSlug = slug.toLowerCase();
+  const root = platformRootDomain(requestHostHeader);
+  if (!clean) return `${lowerSlug}.${root}`;
+  if (isLocalHost(root)) {
+    const reqHost = normalizeHost(requestHostHeader);
+    if (clean.startsWith(`${lowerSlug}.`)) return `${lowerSlug}.${root}`;
+    if (reqHost && reqHost !== clean) return `${lowerSlug}.${root}`;
+    return clean;
+  }
   const appHost = appUrlParts().hostname;
+  const reqHost = normalizeHost(requestHostHeader);
   if (
-    !clean ||
-    clean === `${lowerSlug}.localhost` ||
-    clean === `${lowerSlug}.${appHost}`
+    isLocalHost(clean) ||
+    clean === `${lowerSlug}.${appHost}` ||
+    (reqHost && clean === `${lowerSlug}.${reqHost}`) ||
+    platformHosts().some((ph) => clean === `${lowerSlug}.${ph}`)
   ) {
-    return platformDomainFor(lowerSlug);
+    return `${lowerSlug}.${root}`;
   }
   return clean;
 }
 
 export function slugFromHost(host: string): string | null {
+  const lower = host.toLowerCase();
+  if (lower.endsWith(".localhost")) {
+    const slug = lower.slice(0, -".localhost".length);
+    return slug && !slug.includes(".") && /^[a-z0-9-]+$/.test(slug) ? slug : null;
+  }
   const root = platformRootDomain();
   const suffix = `.${root}`;
-  const lower = host.toLowerCase();
   if (!lower.endsWith(suffix)) return null;
   const slug = lower.slice(0, -suffix.length);
   return slug && !slug.includes(".") && /^[a-z0-9-]+$/.test(slug) ? slug : null;
@@ -124,9 +156,14 @@ export function platformOrigin(requestHostHeader?: string | null): string {
   const parts = appUrlParts();
   if (requestHostHeader) {
     const host = normalizeHost(requestHostHeader);
-    const port = extractPort(requestHostHeader) || parts.port;
     const platformHost = host && isPlatformHost(host) ? host : parts.hostname;
-    const proto = platformHost === "localhost" || platformHost === "127.0.0.1" ? "http:" : parts.protocol;
+    const localTarget = isLocalHost(platformHost) || Boolean(host && isLocalHost(host));
+    const port = localTarget ? extractPort(requestHostHeader) || parts.port : extractPort(requestHostHeader);
+    const proto = isLocalHost(platformHost)
+      ? "http:"
+      : parts.hostname === "localhost" || parts.hostname === "127.0.0.1"
+        ? "https:"
+        : parts.protocol;
     return `${proto}//${platformHost}${port}`;
   }
   return parts.origin;
@@ -134,11 +171,20 @@ export function platformOrigin(requestHostHeader?: string | null): string {
 
 export function websiteOrigin(domain: string, requestHostHeader?: string | null): string {
   const parts = appUrlParts();
-  const root = platformRootDomain();
+  const root = platformRootDomain(requestHostHeader);
   const clean = domain.toLowerCase().replace(/:\d{1,5}$/, "");
-  const reqPort = extractPort(requestHostHeader) || parts.port;
-  const isLocal = clean === "localhost" || clean.endsWith(".localhost") || clean === "127.0.0.1";
-  const proto = isLocal ? "http:" : parts.protocol;
+  const reqHostClean = normalizeHost(requestHostHeader);
+  const reqPort = requestHostHeader
+    ? extractPort(requestHostHeader) || (reqHostClean && isLocalHost(reqHostClean) ? parts.port : "")
+    : isLocalHost(parts.hostname)
+      ? parts.port
+      : "";
+  const isLocal = isLocalHost(clean);
+  const proto = isLocal
+    ? "http:"
+    : parts.hostname === "localhost" || parts.hostname === "127.0.0.1"
+      ? "https:"
+      : parts.protocol;
   const port =
     isLocal || clean === root || clean.endsWith(`.${root}`) || clean.endsWith(`.${parts.hostname}`)
       ? reqPort

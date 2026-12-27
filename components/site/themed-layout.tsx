@@ -3,6 +3,8 @@ import { requestNow } from "@/lib/site/now";
 import { getThemeGlobals } from "@/lib/theme/globals";
 import { assetVersion, resolveActiveTheme } from "@/lib/theme/loader";
 import { renderThemeLayout } from "@/lib/theme/render";
+import { loadThemeDataPayload, serializeThemeDataForHtml } from "@/lib/theme/theme-data";
+import { ensureThemeSeeded } from "@/lib/theme/theme-seeds";
 import { themeFileUrl } from "@/lib/theme/url";
 import { CustomCss } from "./custom-css";
 import { RecaptchaTags } from "./recaptcha-tags";
@@ -15,13 +17,15 @@ import { ThemeScripts } from "./theme-scripts";
 /** The website inside the active theme's layout, with the theme's own stylesheets and scripts. */
 export async function ThemedLayout({ children }: { children: React.ReactNode }) {
   const theme = (await resolveActiveTheme())!;
+  await ensureThemeSeeded(theme.info.id);
   const path = (await headers()).get("x-site-path") ?? "/";
-  const nodes = await renderThemeLayout(
-    theme,
-    await getThemeGlobals(theme.info.id),
-    theme.globalFields,
-    { now: requestNow(), path },
-  );
+  const now = requestNow();
+  const [globals, themeData] = await Promise.all([
+    getThemeGlobals(theme.info.id),
+    loadThemeDataPayload(theme.info.id, theme.info.data, now),
+  ]);
+  const nodes = await renderThemeLayout(theme, globals, theme.globalFields, { now, path });
+  const serializedData = serializeThemeDataForHtml(themeData);
   const scriptSrcs = [
     ...theme.info.js.map((file) => themeFileUrl(file, assetVersion(theme, file))),
     "/site/theme-runtime.js",
@@ -37,6 +41,12 @@ export async function ThemedLayout({ children }: { children: React.ReactNode }) 
         />
       ))}
       <CustomCss />
+      {serializedData ? (
+        <script
+          id="theme-db-data"
+          dangerouslySetInnerHTML={{ __html: `window.__THEME_DATA__=${serializedData};` }}
+        />
+      ) : null}
       <ThemeFrame nodes={nodes}>{children}</ThemeFrame>
       <StoreDock />
       <SitePopup />

@@ -2,6 +2,22 @@
   "name": "Finvoy Global",
   "version": "1.0.0",
   "author": "Finvoy Trip Pvt. Ltd.",
+  "data": {
+    "modules": [
+      "destinations",
+      "tours",
+      "services",
+      "tour-guides",
+      "testimonials",
+      "gallery-items"
+    ],
+    "faqs": ["travel-faq"],
+    "sliders": ["hero-slider"],
+    "blogs": { "limit": 6 },
+    "categories": ["tour", "blog"],
+    "brands": true,
+    "site": true
+  },
   "css": [
     "https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Manrope:wght@200..800&family=Montez&display=swap",
     "assets/css/bootstrap.min.css",

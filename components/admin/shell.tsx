@@ -100,6 +100,8 @@ export function AdminShell({
   adminEmail,
   adminAvatar = "",
   roleName,
+  impersonated = false,
+  impersonatedBy = "",
   allowed,
   moduleNav = NO_MODULES,
   signOut,
@@ -116,6 +118,10 @@ export function AdminShell({
   /** Profile photo address, or empty for initials. */
   adminAvatar?: string;
   roleName: string;
+  /** True when opened from Super Admin impersonation/SSO. */
+  impersonated?: boolean;
+  /** Super Admin email that started the impersonation session. */
+  impersonatedBy?: string;
   /** Menu links this admin may see, worked out on the server. */
   allowed: string[];
   /** Sidebar entries of the Module Builder modules this admin may see. */
@@ -388,6 +394,28 @@ export function AdminShell({
             </form>
 
             <div className="ms-auto d-flex align-items-center gap-2 gap-sm-3 flex-shrink-0">
+              {impersonated ? (
+                <form
+                  action="/api/admin/exit-impersonation"
+                  method="POST"
+                  className="d-flex align-items-center flex-shrink-0"
+                >
+                  <button
+                    type="submit"
+                    className="btn btn-primary btn-sm rounded-pill back-super-admin-btn d-inline-flex align-items-center gap-1 text-nowrap"
+                    title={
+                      impersonatedBy
+                        ? `Impersonating via ${impersonatedBy} — Return to Super Admin`
+                        : "Return to Super Admin"
+                    }
+                  >
+                    <Icon name="arrow-left-circle" />
+                    <span className="d-none d-sm-inline">Back to Super Admin</span>
+                    <span className="d-inline d-sm-none">Super Admin</span>
+                  </button>
+                </form>
+              ) : null}
+
               {visible.has("/admin/setting/seo-health") ? (
                 <div className="d-none d-md-flex align-items-center flex-shrink-0">
                   <ClearCacheButton className="btn btn-sm clear-cache-btn d-inline-flex align-items-center text-nowrap" />

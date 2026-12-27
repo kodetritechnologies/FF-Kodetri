@@ -1,5 +1,5 @@
 :root {
-  --bg-img: url(../images/georgia-bg.jpg);
+  --bg-img: url(../images/georgia-bg.webp);
   --forest: #0f2a17;
   --forest-2: #17381f;
   --deep: #08190e;
@@ -452,7 +452,7 @@ body.lock {
 
 /* slide 2: Italy (sky photo + Colosseum cut-out) */
 .slide-italy .bg {
-  background-image: url(../images/Italy-bg.jpeg);
+  background-image: url(../images/Italy-bg.webp);
   background-position: center 30%;
 }
 
@@ -3333,7 +3333,7 @@ body {
 
 /* banner photo: a different scene from the About page */
 .chero .ahero-bg {
-  background-image: url(../images/places/kerala.jpg);
+  background-image: url(../images/places/kerala.webp);
   background-position: center 55%;
 }
 
@@ -3909,7 +3909,7 @@ body {
 
 /* banner photo */
 .pkhero .ahero-bg {
-  background-image: url(../images/places/beach.jpg);
+  background-image: url(../images/places/beach.webp);
   background-position: center 50%;
 }
 
@@ -4962,7 +4962,7 @@ body {
    DESTINATIONS PAGE
    ===================================================================== */
 .dhero .ahero-bg {
-  background-image: url(../images/places/ladakh.jpg);
+  background-image: url(../images/places/ladakh.webp);
   background-position: center 45%;
 }
 
@@ -5813,7 +5813,7 @@ body {
 }
 
 .pdhero .ahero-bg {
-  background-image: url(../images/places/kashmir.jpg);
+  background-image: url(../images/places/kashmir.webp);
   background-position: center 55%;
 }
 
@@ -7084,7 +7084,7 @@ body {
 
 /* ---------- BANNER (same .ahero as the other pages) ---------- */
 .fhhero .ahero-bg {
-  background-image: url(../images/places/dubai.jpg);
+  background-image: url(../images/places/dubai.webp);
   background-position: center 45%;
 }
 

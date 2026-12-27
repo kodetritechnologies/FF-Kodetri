@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { hashToken, newToken } from "@/lib/auth/tokens";
 import { getEnv } from "@/lib/config/env";
 import { connectDb } from "@/lib/db";
-import { effectivePrimaryDomain, websiteOrigin } from "@/lib/platform/hosts";
+import { effectivePrimaryDomain, isLocalHost, platformDomainFor, websiteOrigin } from "@/lib/platform/hosts";
 import { Admin } from "@/models/Admin";
 import { PlatformSession, type PlatformSessionKind } from "@/models/PlatformSession";
 import { SsoToken } from "@/models/SsoToken";
@@ -106,6 +106,7 @@ export async function createWebsiteSsoUrl(input: {
   actorType: "super_admin" | "admin";
   adminId?: string;
   impersonatedBy?: string;
+  requestHost?: string | null;
 }): Promise<string> {
   await connectDb();
   const site = await Website.findById(input.websiteId).lean();
@@ -164,12 +165,18 @@ export async function createWebsiteSsoUrl(input: {
     expires_at: new Date(Date.now() + 60_000),
   }).save();
 
-  let reqHost: string | null = null;
-  try {
-    const hdrs = await headers();
-    reqHost = hdrs.get("x-platform-host") || hdrs.get("x-forwarded-host") || hdrs.get("host");
-  } catch {}
+  let reqHost: string | null = input.requestHost ?? null;
+  if (!reqHost) {
+    try {
+      const hdrs = await headers();
+      reqHost = hdrs.get("x-platform-host") || hdrs.get("x-forwarded-host") || hdrs.get("host");
+    } catch {}
+  }
 
-  const origin = websiteOrigin(effectivePrimaryDomain(site.slug, site.primary_domain), reqHost);
+  const targetDomain =
+    reqHost && isLocalHost(reqHost)
+      ? platformDomainFor(site.slug, reqHost)
+      : effectivePrimaryDomain(site.slug, site.primary_domain, reqHost);
+  const origin = websiteOrigin(targetDomain, reqHost);
   return `${origin}/admin/sso?token=${encodeURIComponent(raw)}`;
 }

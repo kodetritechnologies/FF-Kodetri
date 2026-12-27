@@ -29,7 +29,7 @@ import {
   writeThemeChoice,
 } from "./loader";
 import { cleanThemeProps } from "./values";
-import { seedFlyrootsModules } from "./flyroots-modules";
+import { ensureThemeSeeded, seedThemeResources } from "./theme-seeds";
 
 const KEY = "active-theme";
 
@@ -44,6 +44,7 @@ export async function chooseTheme(theme: string): Promise<void> {
   writeThemeChoice(theme, ctx.websiteId);
   clearWebsiteLookupCache();
   await syncHostMap().catch(() => {});
+  if (theme) await ensureThemeSeeded(theme);
 }
 
 /** Brings per-website theme choice files back from the database when missing. */
@@ -152,6 +153,6 @@ export async function importThemeSample(
     await new Navigation({ name: location.id, slug: await uniqueSlug(Navigation, location.id), view: location.type, value: tree }).save();
     result.menus++;
   }
-  if (theme === "flyroots") await seedFlyrootsModules();
+  await seedThemeResources(theme);
   return result;
 }

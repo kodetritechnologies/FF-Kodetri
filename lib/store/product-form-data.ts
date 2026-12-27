@@ -1,5 +1,6 @@
 import "server-only";
 import { aiReady } from "@/lib/ai";
+import { customFieldView } from "@/lib/custom-fields/server";
 import { connectDb } from "@/lib/db";
 import { mediaUrl } from "@/lib/files";
 import { can, type RoleAccess } from "@/lib/permissions";
@@ -74,10 +75,12 @@ export async function productFormData(access: RoleAccess, id?: string) {
   ]);
 
   let values: ProductValues | null = blank;
+  let savedCustomFields: Record<string, unknown> | null = null;
   if (id) {
     const product = await Product.findOne({ _id: id, deleted_at: null }).lean();
     if (!product) values = null;
     else {
+      savedCustomFields = (product.custom_fields ?? {}) as Record<string, unknown>;
       const variants = await ProductVariant.find({ product: product._id }).sort({ position: 1 }).lean();
       const stock = await Inventory.find({ variant: { $in: variants.map((variant) => variant._id) } }).lean();
       const fileIds = [product.featured_image, ...(product.gallery ?? []), product.digital_file, ...variants.map((variant) => variant.image)].filter(Boolean);
@@ -158,6 +161,7 @@ export async function productFormData(access: RoleAccess, id?: string) {
     warehouses: warehouses.map((warehouse) => ({ id: String(warehouse._id), name: warehouse.name, isDefault: warehouse.is_default })),
     canStock: can(access, "Warehouse", "update"),
     fileAccess: { canUpload: can(access, "File", "create"), canDelete: can(access, "File", "delete"), siteUrl },
+    customFields: await customFieldView("products", savedCustomFields),
     aiReady: await aiReady(),
   };
 }

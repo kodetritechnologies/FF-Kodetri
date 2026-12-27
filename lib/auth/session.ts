@@ -11,7 +11,7 @@ const REMEMBER_DAYS = 30;
 
 export async function createSession(
   adminId: string,
-  meta: { ip: string; userAgent: string },
+  meta: { ip: string; userAgent: string; isImpersonated?: boolean; impersonatedBy?: string },
   remember: boolean,
 ): Promise<void> {
   await connectDb();
@@ -23,6 +23,8 @@ export async function createSession(
     token_hash: hashToken(token),
     ip: meta.ip,
     user_agent: meta.userAgent,
+    is_impersonated: Boolean(meta.isImpersonated),
+    impersonated_by: meta.isImpersonated ? (meta.impersonatedBy ?? "") : "",
     expires_at: new Date(Date.now() + lifetimeMs),
   }).save();
 

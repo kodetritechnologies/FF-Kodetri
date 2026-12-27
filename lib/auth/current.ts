@@ -24,6 +24,8 @@ export interface CurrentAdmin {
   roleName: string;
   access: RoleAccess;
   sessionHash: string;
+  isImpersonated: boolean;
+  impersonatedBy: string;
 }
 
 const TOUCH_INTERVAL_MS = 5 * 60 * 1000;
@@ -71,6 +73,8 @@ export const getCurrentAdmin = cache(async (): Promise<CurrentAdmin | null> => {
     roleName: role.name,
     access: { fullAccess: role.full_access, permissions },
     sessionHash,
+    isImpersonated: Boolean(session.is_impersonated),
+    impersonatedBy: session.is_impersonated ? (session.impersonated_by ?? "") : "",
   };
 });
 

@@ -31,6 +31,7 @@ const TYPES: Record<string, TypeRule> = {
   "image/png": { ext: "png", kind: "image", magic: ["89504e47"] },
   "image/gif": { ext: "gif", kind: "image", magic: ["47494638"] },
   "image/webp": { ext: "webp", kind: "image", magic: ["52494646"] },
+  "image/avif": { ext: "avif", kind: "image" },
   "application/pdf": { ext: "pdf", kind: "document", magic: ["25504446"] },
   "text/plain": { ext: "txt", kind: "document" },
   "text/csv": { ext: "csv", kind: "document" },
@@ -199,6 +200,59 @@ export async function saveUpload(file: File, folder: string, uploadedBy: string 
     kind: rule.kind,
     size: bytes.length,
     uploaded_by: uploadedBy,
+  }).save();
+  return toFileItem(record.toObject());
+}
+
+/**
+ * Converts a raw bitmap buffer (PNG/JPG/WebP/AVIF) to WebP and stores it in the website's Media library
+ * (reusing an existing identical original_name inside `folder` when already seeded).
+ */
+export async function saveOptimizedBufferUpload(input: {
+  buffer: Buffer;
+  originalName: string;
+  folder: string;
+  uploadedBy: string | null;
+  format?: "webp" | "avif";
+  quality?: number;
+}): Promise<FileItem> {
+  const folder = input.folder;
+  if (!isDateFolder(folder)) throw new Error("Files can only be stored in a YYYY/MM/DD folder.");
+  await connectDb();
+  const cleanName = path.basename(input.originalName).replace(/[^\w.\- ()]+/g, "").slice(0, 120) || "image.webp";
+  const format = input.format === "avif" ? "avif" : "webp";
+  const quality = input.quality ?? 82;
+  const existing = await FileModel.findOne({
+    original_name: cleanName,
+    path: new RegExp(`^${folder.replace(/\//g, "\\/")}\\/.*\\.${format}$`),
+  }).lean();
+  if (existing) {
+    const abs = await resolveUploadFile(existing.path);
+    if (abs) return toFileItem(existing);
+  }
+
+  const pipeline = sharp(input.buffer, { failOn: "none" })
+    .rotate()
+    .resize({ width: MAX_IMAGE_SIDE, height: MAX_IMAGE_SIDE, fit: "inside", withoutEnlargement: true });
+  const encoded =
+    format === "avif"
+      ? await pipeline.avif({ quality: Math.max(40, quality - 10), effort: 4 }).toBuffer()
+      : await pipeline.webp({ quality }).toBuffer();
+
+  const root = await resolveUploadRoot();
+  const stored = `${safeBaseName(cleanName)}-${crypto.randomBytes(4).toString("hex")}.${format}`;
+  const relativePath = `${folder}/${stored}`;
+  const target = path.join(root, relativePath);
+  await fs.mkdir(path.dirname(target), { recursive: true });
+  await fs.writeFile(target, encoded);
+
+  const record = await new FileModel({
+    original_name: cleanName,
+    path: relativePath,
+    mime: `image/${format}`,
+    kind: "image",
+    size: encoded.length,
+    uploaded_by: input.uploadedBy,
   }).save();
   return toFileItem(record.toObject());
 }

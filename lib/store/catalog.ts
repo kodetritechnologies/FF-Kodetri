@@ -1,5 +1,6 @@
 import "server-only";
 import { connectDb } from "@/lib/db";
+import { publicCustomFieldsBatch } from "@/lib/custom-fields/server";
 import { mediaUrl } from "@/lib/files";
 import { siteCached } from "@/lib/site/site-cache";
 import { Brand } from "@/models/Brand";
@@ -34,6 +35,9 @@ export interface ShopCard {
   variable: boolean;
   badges: string[];
   brand: string;
+  shortDescription?: string;
+  categories?: Array<{ name: string; slug: string }>;
+  customFields?: Record<string, string | number | string[]>;
 }
 
 export interface ShopQuery {
@@ -62,13 +66,17 @@ async function images(ids: unknown[]): Promise<Map<string, string>> {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- lean product rows
 async function toCards(rows: any[]): Promise<ShopCard[]> {
-  const [files, brands, variants] = await Promise.all([
+  const catIds = [...new Set(rows.flatMap((row) => (row.categories ?? []).map(String)))];
+  const [files, brands, variants, categories, customFieldsList] = await Promise.all([
     images(rows.map((row) => row.featured_image)),
     Brand.find({ _id: { $in: rows.map((row) => row.brand).filter(Boolean) } }).select("name").lean(),
-    ProductVariant.find({ product: { $in: rows.map((row) => row._id) } }).select("product price").lean(),
+    ProductVariant.find({ product: { $in: rows.map((row) => row._id) } }).select("product price sale_price").lean(),
+    catIds.length ? Category.find({ _id: { $in: catIds } }).select("name slug").lean() : Promise.resolve([]),
+    publicCustomFieldsBatch("products", rows.map((row) => (row.custom_fields ?? {}) as Record<string, unknown>)),
   ]);
   const brandName = new Map(brands.map((brand) => [String(brand._id), brand.name]));
-  return rows.map((row) => ({
+  const catById = new Map(categories.map((cat) => [String(cat._id), { name: cat.name, slug: cat.slug }]));
+  return rows.map((row, index) => ({
     id: String(row._id),
     name: row.name,
     slug: row.slug,
@@ -81,6 +89,9 @@ async function toCards(rows: any[]): Promise<ShopCard[]> {
     variable: row.type === "variable",
     badges: [row.featured && "Featured", row.hot && "Hot", row.trending && "Trending", row.recommended && "Recommended"].filter(Boolean) as string[],
     brand: row.brand ? (brandName.get(String(row.brand)) ?? "") : "",
+    shortDescription: row.short_description ?? "",
+    categories: (row.categories ?? []).map((id: unknown) => catById.get(String(id))).filter((c: unknown): c is { name: string; slug: string } => Boolean(c)),
+    customFields: customFieldsList[index] ?? {},
   }));
 }
 

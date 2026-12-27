@@ -21,7 +21,7 @@ export default async function AdminRegisterPage() {
   await ensurePlatformBootstrapped();
   const reqHost = hdr.get("x-platform-host") || hdr.get("x-forwarded-host") || hdr.get("host");
   const originUrl = new URL(platformOrigin(reqHost));
-  const rootDomain = platformRootDomain();
+  const rootDomain = platformRootDomain(reqHost);
   const port = originUrl.port ? `:${originUrl.port}` : "";
   const scheme = originUrl.protocol;
 

@@ -7,7 +7,7 @@ import { createLogger } from "@/lib/logger";
 import { adminIdForWebsiteInMap, readHostMap } from "@/lib/platform/host-map-file";
 import { getWebsiteContext, resolveWebsiteContext } from "@/lib/tenant/context";
 import { globalFields, parseSection } from "./parse";
-import type { ThemeField, ThemeInfo, ThemeSectionDef } from "./types";
+import type { ThemeDataConfig, ThemeField, ThemeInfo, ThemeSectionDef } from "./types";
 
 const logger = createLogger("theme");
 
@@ -319,6 +319,10 @@ function loadFromDisk(id: string, dir: string): LoadedTheme {
               (/^[\w./-]+$/.test(item) && !item.includes(".."))),
         )
       : [];
+  const dataCfg =
+    manifest.data && typeof manifest.data === "object" && !Array.isArray(manifest.data)
+      ? (manifest.data as ThemeDataConfig)
+      : undefined;
   const info: ThemeInfo = {
     id,
     name: typeof manifest.name === "string" ? manifest.name : id,
@@ -326,6 +330,7 @@ function loadFromDisk(id: string, dir: string): LoadedTheme {
     author: typeof manifest.author === "string" ? manifest.author : "",
     css: list(manifest.css),
     js: list(manifest.js),
+    ...(dataCfg ? { data: dataCfg } : {}),
   };
 
   let layout = "<main data-content></main>";

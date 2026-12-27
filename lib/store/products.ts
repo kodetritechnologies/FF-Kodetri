@@ -69,6 +69,7 @@ export interface ProductInput {
   meta_description: string;
   /** Focus keyword, robots, canonical address and schema markup, already checked. */
   advanced: { focus_keyword: string; robots_meta: string; canonical_url: string; schema_markup: string };
+  custom_fields?: Record<string, unknown>;
   warehouse: string;
 }
 
@@ -234,6 +235,7 @@ export async function saveProduct(input: ProductInput, actor: { name: string }, 
     meta_title: plainText(String(input.meta_title ?? "")).slice(0, 200),
     meta_keywords: plainText(String(input.meta_keywords ?? "")).slice(0, 200),
     meta_description: plainText(String(input.meta_description ?? "")).slice(0, 300),
+    custom_fields: input.custom_fields ?? doc.custom_fields ?? {},
     ...input.advanced,
   });
   await doc.save();

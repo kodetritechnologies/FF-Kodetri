@@ -227,3 +227,78 @@ window.STORY_CHAPTERS = [
     ]
   }
 ];
+
+(function hydrateLaysFromDb() {
+  const db = window.__THEME_DATA__;
+  if (!db || db.preview) return;
+  window.LAYS_CURRENCY_SYMBOL = (db.site && db.site.currency && db.site.currency.symbol) || '$';
+
+  if (Array.isArray(db.products)) {
+    window.LAYS_FLAVORS = db.products.map((p, idx) => {
+      const cf = p.customFields || {};
+      const lines = cf.hero_lines
+        ? String(cf.hero_lines).split('|').map((s) => s.trim()).filter(Boolean)
+        : [p.name.toUpperCase()];
+      return {
+        id: p.slug,
+        index: cf.flavor_index || String(idx + 1).padStart(2, '0'),
+        slug: p.slug,
+        name: p.name,
+        lines: lines.length ? lines : [p.name.toUpperCase()],
+        note: cf.note || p.shortDescription || '',
+        color: cf.color || '#CF102D',
+        deep: cf.deep || '#690615',
+        glow: cf.glow || '#FF3654',
+        ink: cf.ink || '#FFFFFF',
+        cardInk: cf.card_ink || '#FFFFFF',
+        stitch: cf.stitch || 'rgba(255, 255, 255, 0.32)',
+        chipTint: cf.chip_tint || '#F5C443',
+        ingredientType: cf.ingredient_type || 'chili',
+        description: p.description || p.shortDescription || '',
+        price: Number(p.priceMin) || 2.49,
+        packImage: cf.pack_image || '',
+        cutoutImage: p.image || '',
+        meters: {
+          crunch: Number(cf.crunch_score) || 88,
+          heat: Number(cf.heat_score) || 50,
+          tang: Number(cf.tang_score) || 50,
+          richness: Number(cf.richness_score) || 75
+        }
+      };
+    });
+
+    const defIdx = db.products.findIndex((p) => String((p.customFields || {}).is_hero_default) === 'true');
+    const storyIdx = db.products.findIndex((p) => String((p.customFields || {}).is_story_specimen) === 'true');
+    window.DEFAULT_FLAVOR_INDEX = defIdx >= 0 ? defIdx : 0;
+    window.STORY_FLAVOR_INDEX = storyIdx >= 0 ? storyIdx : Math.min(window.LAYS_FLAVORS.length - 1, window.DEFAULT_FLAVOR_INDEX);
+  }
+
+  const chapters = db.modules && db.modules['crunch-chapters'];
+  if (Array.isArray(chapters)) {
+    const parsePos = (raw, fallback) => {
+      const nums = String(raw || '').split(',').map(Number).filter((n) => Number.isFinite(n));
+      return nums.length === 3 ? nums : fallback;
+    };
+    window.STORY_CHAPTERS = chapters.map((r, i) => ({
+      num: r.num || String(i + 1).padStart(2, '0'),
+      wireframe: String(i + 1),
+      eyebrow: r.eyebrow || '',
+      headline: [r.title || '', r.headline_2 || ''].filter(Boolean),
+      body: r.body || '',
+      scanMain: r.scan_main || '',
+      scanSub: r.scan_sub || '',
+      hotspots: [1, 2, 3]
+        .map((n, j) => {
+          const title = r['hotspot_' + n + '_title'];
+          const desc = r['hotspot_' + n + '_desc'];
+          if (!title && !desc) return null;
+          return {
+            title: title || '',
+            desc: desc || '',
+            local: parsePos(r['hotspot_' + n + '_pos'], [j === 1 ? -0.8 : 0.65, 0.5 - j * 0.6, 0.36])
+          };
+        })
+        .filter(Boolean)
+    }));
+  }
+})();

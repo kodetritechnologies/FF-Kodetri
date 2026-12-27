@@ -7,7 +7,7 @@ export const IMAGE_WIDTHS = [320, 480, 640, 800, 1024, 1280, 1600, 1920] as cons
 
 /** An uploaded photo that can be resized (GIF and SVG are sent as they are). */
 export function isResizable(url: string | null | undefined): url is string {
-  return typeof url === "string" && /^\/media\/[\w./%-]+\.(webp|jpe?g|png)$/i.test(url);
+  return typeof url === "string" && /^\/media\/[\w./%-]+\.(webp|avif|jpe?g|png)$/i.test(url);
 }
 
 /** "…?w=320 320w, …?w=480 480w, …" for an uploaded photo; undefined for anything else. */

@@ -3,7 +3,7 @@ import { cache } from "react";
 import { headers } from "next/headers";
 import { LRUCache } from "lru-cache";
 import { connectDb } from "@/lib/db";
-import { effectivePrimaryDomain, isPlatformHost, normalizeHost, slugFromHost, websiteOrigin } from "@/lib/platform/hosts";
+import { effectivePrimaryDomain, isLocalHost, isPlatformHost, normalizeHost, slugFromHost, websiteOrigin } from "@/lib/platform/hosts";
 import { readHostMap } from "@/lib/platform/host-map-file";
 
 async function loadTenantModels() {
@@ -38,11 +38,11 @@ type StoreState =
 
 const g = globalThis as typeof globalThis & {
   __websiteAls?: AsyncLocalStorage<StoreState>;
-  __websiteHostCache?: LRUCache<string, { value: WebsiteContext | null; mapStamp: number }>;
+  __websiteHostCacheV2?: LRUCache<string, { value: WebsiteContext | null; mapStamp: number }>;
 };
 
 const als = (g.__websiteAls ??= new AsyncLocalStorage<StoreState>());
-const hostCache = (g.__websiteHostCache ??= new LRUCache<string, { value: WebsiteContext | null; mapStamp: number }>({
+const hostCache = (g.__websiteHostCacheV2 ??= new LRUCache<string, { value: WebsiteContext | null; mapStamp: number }>({
   max: 2000,
   ttl: 30_000,
 }));
@@ -67,8 +67,16 @@ export function getWebsiteContext(): WebsiteContext | null {
 }
 
 export function clearWebsiteLookupCache(host?: string): void {
-  if (host) hostCache.delete(host.toLowerCase());
-  else hostCache.clear();
+  if (!host) {
+    hostCache.clear();
+    return;
+  }
+  const needle = host.split(",")[0]?.trim().toLowerCase().replace(/:\d{1,5}$/, "").replace(/\.$/, "");
+  if (!needle) return;
+  for (const key of hostCache.keys()) {
+    const bare = key.replace(/^__default__:/, "").replace(/:\d{1,5}$/, "");
+    if (bare === needle) hostCache.delete(key);
+  }
 }
 
 export function toWebsiteContext(
@@ -89,7 +97,7 @@ export function toWebsiteContext(
   adminActive: boolean,
   requestHostHeader?: string | null,
 ): WebsiteContext {
-  const primary = effectivePrimaryDomain(site.slug, site.primary_domain);
+  const primary = effectivePrimaryDomain(site.slug, site.primary_domain, requestHostHeader);
   return {
     websiteId: String(site._id),
     adminId: site.admin_id ? String(site.admin_id) : "",
@@ -198,10 +206,15 @@ export async function resolveWebsiteByHost(
   const platform = isPlatformHost(clean);
   if (platform && !options?.allowDefault) return null;
 
-  const cacheKey = platform ? `__default__:${clean}` : clean;
+  const effectiveHostHeader = (requestHostHeader ?? host ?? clean).split(",")[0]?.trim().toLowerCase().replace(/\.$/, "") || clean;
+  const cacheKey = platform ? `__default__:${effectiveHostHeader}` : effectiveHostHeader;
   const mapStamp = readHostMap().updatedAt;
   const cached = hostCache.get(cacheKey);
-  if (cached && cached.mapStamp === mapStamp) return cached.value;
+  if (cached && cached.mapStamp === mapStamp) {
+    if (!cached.value || !isLocalHost(clean) || isLocalHost(cached.value.primaryDomain)) {
+      return cached.value;
+    }
+  }
 
   await connectDb();
   const { Domain, Website } = await loadTenantModels();
@@ -232,7 +245,7 @@ export async function resolveWebsiteByHost(
   }
 
   const adminActive = await isWebsiteAdminActive(site);
-  const ctx = toWebsiteContext(site, adminActive, requestHostHeader);
+  const ctx = toWebsiteContext(site, adminActive, requestHostHeader ?? host);
   hostCache.set(cacheKey, { value: ctx, mapStamp });
   return ctx;
 }

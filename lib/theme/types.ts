@@ -44,6 +44,17 @@ export interface ThemeSectionDef {
   fields: ThemeField[];
 }
 
+export interface ThemeDataConfig {
+  products?: boolean | { limit?: number; category?: string; includeVariants?: boolean };
+  modules?: string[];
+  faqs?: string[];
+  sliders?: string[];
+  blogs?: boolean | { limit?: number };
+  categories?: boolean | string | string[];
+  brands?: boolean;
+  site?: boolean;
+}
+
 export interface ThemeInfo {
   id: string;
   name: string;
@@ -51,6 +62,7 @@ export interface ThemeInfo {
   author: string;
   css: string[];
   js: string[];
+  data?: ThemeDataConfig;
 }
 
 /** Prop key that holds a link field's address. The link's text is stored under the field name. */

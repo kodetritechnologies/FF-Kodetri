@@ -1,0 +1,902 @@
+/* ==========================================================================
+   ARUVI — Purpose-Built Mobile Layout (max-width: 767px)
+   Matches screenshots/15-phone-first.jpg and screenshots/16-phone-second.jpg.
+   Every section fits one screen cleanly above the bottom ticker ribbon.
+   ========================================================================== */
+
+@media (max-width: 767px) {
+  :root {
+    --ribbon-h: 32px;
+  }
+
+  body {
+    padding-bottom: var(--ribbon-h);
+  }
+
+  .aruvi-section {
+    height: calc(100svh - var(--ribbon-h));
+    min-height: 540px;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .section-heading {
+    font-size: clamp(26px, 7.2vw, 35px);
+  }
+
+  /* Compact Mobile Floating Bar */
+  .floating-nav-wrap {
+    top: 8px;
+    padding: 0 10px;
+  }
+
+  .floating-nav {
+    height: 46px;
+    padding: 5px 8px;
+  }
+
+  .nav-links-track,
+  .nav-visit-btn {
+    display: none;
+  }
+
+  .nav-mobile-toggle {
+    display: inline-flex;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+  }
+
+  /* Mobile Slide-Down Menu */
+  .mobile-menu-sheet {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    z-index: 6500;
+    background: linear-gradient(165deg, #2b0710 0%, #140808 100%);
+    color: #ffffff;
+    padding: 78px 24px 48px;
+    flex-direction: column;
+    justify-content: space-between;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-16px);
+    transition: opacity 0.3s ease, transform 0.35s var(--ease-cloth), visibility 0.3s;
+  }
+
+  .mobile-menu-sheet.is-open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .mobile-menu-links {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .mobile-menu-links a {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  }
+
+  /* 2. Hero Phone Layout (15-phone-first.jpg #1) */
+  .hero-section::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 170px;
+    background: linear-gradient(to top, rgba(16, 4, 14, 0.72) 0%, rgba(16, 4, 14, 0.28) 62%, transparent 100%);
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .hero-headline-layer {
+    top: 64px;
+    padding: 0 14px;
+  }
+
+  .hero-hl-col {
+    font-size: clamp(32px, 9.6vw, 44px);
+    line-height: 0.94;
+  }
+
+  .hero-model-layer {
+    height: 75%;
+    max-height: none;
+    bottom: 42px;
+  }
+
+  .hero-ui {
+    padding: 0 14px 12px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .hero-subcopy,
+  #hero-silk-subtitle {
+    display: none;
+  }
+
+  .hero-left {
+    order: 2;
+    max-width: none;
+  }
+
+  .hero-cta-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .hero-cta-row .btn-pill {
+    width: 100%;
+    justify-content: space-between;
+    height: 40px;
+    padding: 0 5px 0 14px;
+    font-size: 12.5px;
+  }
+
+  .hero-right {
+    order: 1;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 2px 10px;
+    text-align: left;
+  }
+
+  .hero-swatches-bar {
+    position: absolute;
+    right: 12px;
+    bottom: 124px;
+    flex-direction: column;
+    margin-bottom: 0;
+    z-index: 8;
+  }
+
+  .hero-arrow-btn {
+    display: none;
+  }
+
+  .hero-swatches {
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .hero-swatch {
+    width: 30px;
+    height: 30px;
+  }
+
+  .hero-silk-title {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: 18px;
+    line-height: 1.12;
+  }
+
+  .hero-silk-meta {
+    grid-column: 1;
+    grid-row: 2;
+    margin-top: 0;
+    font-size: 13px;
+  }
+
+  .hero-bag-row {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    justify-self: end;
+    align-self: center;
+    margin-top: 0;
+    gap: 6px;
+  }
+
+  .hero-bag-row #hero-add-btn {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 50%;
+    justify-content: center;
+    gap: 0;
+  }
+
+  .hero-bag-row #hero-add-btn > span:first-child {
+    display: none;
+  }
+
+  .hero-bag-row #hero-add-btn .pill-circle {
+    background: transparent;
+    color: var(--ink);
+    width: 100%;
+    height: 100%;
+    font-size: 17px;
+  }
+
+  .hero-bag-row #hero-add-btn.is-added .pill-circle {
+    background: transparent !important;
+    color: #ffffff !important;
+  }
+
+  .hero-bag-row .btn-circle {
+    width: 36px;
+    height: 36px;
+  }
+
+  /* 3. Six Moods Mobile (15-phone-first.jpg #2) */
+  .moods-section {
+    padding: 60px 16px 12px;
+  }
+
+  .moods-section .section-heading {
+    font-size: clamp(29px, 8.2vw, 37px);
+    line-height: 1.04;
+    max-width: 270px;
+  }
+
+  .section-header-split {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .header-right-caption {
+    text-align: left;
+    font-size: 12.5px;
+    max-width: 300px;
+  }
+
+  .moods-stage {
+    gap: 10px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    margin: 8px -16px 0;
+    padding: 0 9vw;
+  }
+
+  .moods-stage::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mood-arch-col {
+    flex: 0 0 76%;
+    scroll-snap-align: center;
+  }
+
+  .mood-arch-col.is-open {
+    flex: 0 0 82%;
+  }
+
+  /* 4. Try the Look Mobile (15-phone-first.jpg #3) */
+  .try-look-section {
+    padding: 58px 16px 10px;
+  }
+
+  .try-look-layout {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+    height: 100%;
+  }
+
+  .look-lineup-col {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    position: relative;
+  }
+
+  .look-head {
+    position: absolute;
+    top: 2px;
+    left: 0;
+    z-index: 12;
+    pointer-events: none;
+  }
+
+  .look-head .eyebrow,
+  .look-head-sub {
+    display: none;
+  }
+
+  .look-stage {
+    flex: 1;
+    min-height: 220px;
+    position: relative;
+  }
+
+  .look-model-slot {
+    height: 92%;
+    bottom: 2px;
+  }
+
+  .look-floor-reflection {
+    bottom: 0;
+  }
+
+  .look-nav-bar {
+    width: 100%;
+    justify-content: space-between;
+    padding: 2px 4px;
+    flex-shrink: 0;
+  }
+
+  .look-nav-bar .btn-circle {
+    width: 34px;
+    height: 34px;
+  }
+
+  #look-prev-btn {
+    background: var(--ink);
+    color: #ffffff;
+    border-color: var(--ink);
+  }
+
+  .look-pieces-col {
+    flex-shrink: 0;
+    padding-top: 0;
+    gap: 6px;
+  }
+
+  /* Horizontal row of 6 clean icon thumbnails + single selected detail row below */
+  .look-pieces-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+    align-items: center;
+  }
+
+  .look-piece-item[data-slot="saree"],
+  .look-piece-item[data-slot="blouse"],
+  .look-piece-item[data-slot="belt"] {
+    grid-column: auto;
+  }
+
+  .look-piece-thumb {
+    height: 46px !important;
+    padding: 2px;
+    border-radius: 8px;
+    background: #faf7f2;
+    border: 1.5px solid transparent;
+  }
+
+  .look-piece-item.is-focused .look-piece-thumb {
+    border-color: var(--kumkum);
+    background: #fff5f6;
+  }
+
+  .look-piece-meta {
+    display: none;
+  }
+
+  .look-mobile-active-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 2px 2px;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .look-mobile-active-name {
+    flex: 1;
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .look-mobile-active-price {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .look-summary-bar {
+    padding-top: 6px;
+    gap: 8px;
+  }
+
+  .look-bundle-pricing > div:first-child {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.08;
+  }
+
+  .look-bundle-pricing .price-now {
+    font-size: 18px;
+  }
+
+  .look-bundle-pricing .price-was {
+    margin-left: 0;
+    font-size: 11px;
+  }
+
+  .look-bundle-pricing .price-note {
+    display: none;
+  }
+
+  .look-bundle-actions {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .look-bundle-actions .btn-pill {
+    height: 38px;
+    padding: 0 5px 0 12px;
+    font-size: 12px;
+    gap: 6px;
+  }
+
+  .look-bundle-actions .btn-pill .pill-circle,
+  .bridal-right-actions .btn-pill .pill-circle {
+    width: 28px;
+    height: 28px;
+    font-size: 14px;
+  }
+
+  .look-bundle-actions .btn-circle {
+    width: 36px;
+    height: 36px;
+  }
+
+  /* 5. The Muse Mobile */
+  .muse-section {
+    padding: 60px 16px 14px;
+  }
+
+  .muse-bottom-bar {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .muse-info-card {
+    text-align: left;
+    max-width: none;
+  }
+
+  .muse-actions {
+    justify-content: flex-start;
+  }
+
+  /* 6. Forever Saree Mobile (16-phone-second.jpg #1) */
+  .forever-section {
+    padding: 58px 16px 10px;
+  }
+
+  .forever-arrows {
+    display: none;
+  }
+
+  .forever-filters-bar {
+    margin-top: 8px;
+    gap: 8px;
+  }
+
+  .filter-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    width: 100%;
+    scrollbar-width: none;
+  }
+
+  .filter-pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter-pill {
+    white-space: nowrap;
+    padding: 6px 12px;
+  }
+
+  .filter-dropdowns {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .forever-card {
+    width: 76vw;
+    max-width: 300px;
+    height: 50vh;
+    bottom: 10px;
+  }
+
+  /* 7. The Rack Mobile */
+  .rack-section {
+    padding: 58px 16px 12px;
+  }
+
+  .rack-header {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .rack-canvas-wrap {
+    margin: 0 -16px;
+  }
+
+  .rack-inspect-overlay {
+    padding: 62px 16px 18px;
+  }
+
+  .rack-inspect-topbar {
+    top: 62px;
+    right: 16px;
+  }
+
+  .rack-inspect-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .rack-inspect-card img {
+    max-height: 30vh;
+  }
+
+  /* 8. Reels Mobile */
+  .reels-section {
+    padding: 58px 16px 14px;
+  }
+
+  .reels-stage {
+    margin: 8px -16px 0;
+  }
+
+  .reel-card {
+    width: 64vw;
+    max-width: 260px;
+  }
+
+  /* 9. Bridal Mobile (16-phone-second.jpg #2) */
+  .bridal-section {
+    padding: 66px 16px 12px;
+  }
+
+  .bridal-section::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 116px;
+    background: linear-gradient(to top, #0a0605 58%, rgba(10, 6, 5, 0.72) 84%, transparent 100%);
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  .bridal-top-row {
+    position: static;
+    width: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .bridal-left-info {
+    max-width: none;
+    text-align: center;
+  }
+
+  .bridal-left-info .section-heading {
+    font-size: clamp(23px, 6.4vw, 29px);
+    white-space: nowrap;
+  }
+
+  .bridal-left-info .section-heading br {
+    display: none;
+  }
+
+  .bridal-left-info .section-heading .grad-shine-dark::before {
+    content: " ";
+  }
+
+  .bridal-left-info .eyebrow {
+    display: none;
+  }
+
+  .bridal-sub {
+    font-size: 11.5px;
+    line-height: 1.35;
+    max-width: 280px;
+    margin: 5px auto 0;
+  }
+
+  .bridal-lamp-count {
+    display: none;
+  }
+
+  .bridal-bride-img {
+    height: 58%;
+    margin-bottom: 84px;
+  }
+
+  .bridal-right-card {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 10px;
+    max-width: none;
+    z-index: 7;
+    text-align: left;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .bridal-right-card > div:first-child {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .bridal-saree-name {
+    font-size: 16px;
+    line-height: 1.12;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .bridal-saree-sub {
+    font-size: 11.5px;
+    margin-top: 2px;
+  }
+
+  .bridal-saree-price {
+    font-size: 16px;
+    margin-top: 3px;
+  }
+
+  .bridal-right-actions {
+    margin-top: 0;
+    flex-shrink: 0;
+  }
+
+  .bridal-right-actions .btn-pill {
+    height: 38px;
+    padding: 0 5px 0 12px;
+    font-size: 12px;
+    gap: 6px;
+  }
+
+  .bridal-lamps-row {
+    height: 84px;
+    margin-bottom: 82px;
+  }
+
+  .brass-lamp-btn {
+    width: 42px;
+    height: 80px;
+  }
+
+  .brass-lamp-img {
+    height: 70px;
+  }
+
+  .brass-lamp-flame {
+    top: 8px;
+    width: 20px;
+    height: 26px;
+  }
+
+  /* 10. The Loom Mobile (16-phone-second.jpg #3: Heading top -> Loom canvas middle -> Controls bottom!) */
+  .loom-section {
+    padding: 58px 16px 10px;
+  }
+
+  .loom-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 6px;
+    width: 100%;
+    height: 100%;
+  }
+
+  .loom-controls-col {
+    display: contents;
+  }
+
+  .loom-controls-col > * {
+    width: 100%;
+    max-width: 100%;
+    text-align: left;
+  }
+
+  .loom-controls-col > div:first-child {
+    order: 1;
+    flex-shrink: 0;
+  }
+
+  .loom-sub {
+    order: 2;
+    font-size: 12px;
+    line-height: 1.35;
+    margin: 0;
+    flex-shrink: 0;
+  }
+
+  .loom-canvas-col {
+    order: 3;
+    flex: 1;
+    height: auto;
+    min-height: 185px;
+    width: calc(100% + 32px);
+    margin: 0 -16px;
+  }
+
+  .loom-controls-col > div:nth-child(4) {
+    order: 4;
+    flex-shrink: 0;
+  }
+
+  .loom-slots-list {
+    order: 5;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    max-width: none;
+    padding-top: 4px;
+    flex-shrink: 0;
+  }
+
+  .loom-slot-row {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 4px 0;
+    gap: 2px;
+    border-bottom: none;
+  }
+
+  .loom-slot-dot,
+  .loom-slot-clear {
+    display: none;
+  }
+
+  .loom-slot-name {
+    font-size: 12px;
+    line-height: 1.2;
+  }
+
+  .loom-swatches-row {
+    width: 100%;
+    max-width: 100%;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 8px;
+    padding: 8px 2px 4px;
+    scrollbar-width: none;
+  }
+
+  .loom-swatches-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .loom-swatch-btn {
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+  }
+
+  .loom-price-bar {
+    order: 6;
+    width: 100%;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .loom-total-line {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .loom-total-now {
+    font-size: 20px;
+  }
+
+  .loom-finished-actions .btn-pill {
+    height: 38px;
+    padding: 0 5px 0 12px;
+    font-size: 12px;
+  }
+
+  /* 11. Footer Mobile */
+  .footer-content {
+    grid-template-columns: 1fr 1fr;
+    padding: 0 16px 76px;
+    gap: 12px 16px;
+  }
+
+  .footer-brand-col {
+    grid-column: 1 / -1;
+  }
+
+  .footer-tagline {
+    font-size: 16px;
+    margin-bottom: 10px;
+  }
+
+  .footer-col ul {
+    gap: 5px;
+  }
+
+  .footer-col a,
+  .footer-col button {
+    font-size: 12.5px;
+  }
+
+  .footer-bottom-badge {
+    right: 16px;
+    bottom: 16px;
+    font-size: 10px;
+    padding: 5px 10px;
+  }
+
+  /* Lightweight CSS Marquee on Phones (Pseudocode 18) */
+  .jelly-ribbon-canvas {
+    display: none;
+  }
+
+  .ribbon-css-track {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    white-space: nowrap;
+    width: max-content;
+    font-size: 11px;
+    color: rgba(255, 245, 232, 0.94);
+    animation: phoneRibbonScroll 36s linear infinite;
+  }
+
+  .ribbon-css-track span {
+    padding-right: 40px;
+  }
+
+  @keyframes phoneRibbonScroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+}
+
+/* Tablet Adjustments */
+@media (min-width: 768px) and (max-width: 1100px) {
+  .nav-link {
+    padding: 7px 8px;
+    font-size: 11.5px;
+  }
+
+  .nav-visit-btn {
+    display: none;
+  }
+
+  .try-look-layout {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .loom-layout {
+    grid-template-columns: 0.9fr 1.1fr;
+  }
+}

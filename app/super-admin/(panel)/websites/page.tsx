@@ -114,7 +114,7 @@ export default async function SuperAdminWebsitesPage({
                 const adminLabel = admin
                   ? `${admin.first_name} ${admin.last_name}`.trim() || admin.email
                   : site.admin_email || "—";
-                const primaryDomain = effectivePrimaryDomain(site.slug, site.primary_domain);
+                const primaryDomain = effectivePrimaryDomain(site.slug, site.primary_domain, reqHost);
                 const url = websiteOrigin(primaryDomain, reqHost);
                 return (
                   <tr key={String(site._id)}>

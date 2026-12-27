@@ -71,6 +71,8 @@ export default async function PanelLayout({ children }: { children: React.ReactN
       adminEmail={admin.email}
       adminAvatar={admin.avatar}
       roleName={admin.roleName}
+      impersonated={admin.isImpersonated}
+      impersonatedBy={admin.impersonatedBy}
       allowed={allowed}
       moduleNav={moduleNav}
       bell={bell}

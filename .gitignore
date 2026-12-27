@@ -2,3 +2,5 @@ node_modules/
 .next/
 logs/
 tsconfig.tsbuildinfo
+.env.production
+.env.production.local

@@ -3,6 +3,15 @@
   "name": "Wanderly — 3D Globe Travel",
   "version": "1.0.0",
   "author": "Wanderly",
+  "data": {
+    "modules": [
+      "wanderly-globe",
+      "wanderly-destinations",
+      "wanderly-counters",
+      "wanderly-steps"
+    ],
+    "site": true
+  },
   "css": [
     "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&family=Cormorant+Garamond:wght@600;700&display=swap",
     "assets/css/style.css",

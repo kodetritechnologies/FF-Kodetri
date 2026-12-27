@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { headers } from "next/headers";
 import { PageHeader } from "@/components/admin/page-header";
 import { connectDb } from "@/lib/db";
 import { requireSuperAdmin } from "@/lib/platform/auth";
+import { effectivePrimaryDomain } from "@/lib/platform/hosts";
 import { Admin } from "@/models/Admin";
 import { Website } from "@/models/Website";
 import { toggleAdminStatusAction } from "../actions";
@@ -30,6 +32,7 @@ export default async function SuperAdminAdminsPage({
     ];
   }
 
+  const reqHost = (await headers()).get("x-platform-host") || (await headers()).get("host");
   const [admins, allWebsites] = await Promise.all([
     Admin.find(filter)
       .sort({ is_primary: -1, created_at: -1 })
@@ -37,7 +40,7 @@ export default async function SuperAdminAdminsPage({
       .setOptions({ skipWebsiteScope: true })
       .lean(),
     Website.find({})
-      .select("_id name primary_domain status")
+      .select("_id slug name primary_domain status")
       .lean(),
   ]);
 
@@ -108,7 +111,7 @@ export default async function SuperAdminAdminsPage({
                             {site.name}
                           </Link>
                           <div className="small text-body-secondary">
-                            <code>{site.primary_domain}</code>
+                            <code>{effectivePrimaryDomain(site.slug, site.primary_domain, reqHost)}</code>
                           </div>
                         </>
                       ) : (

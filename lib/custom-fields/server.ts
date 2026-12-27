@@ -115,23 +115,49 @@ export async function readCustomFields(
  * set by the field (address, id, or a list of addresses).
  */
 export async function publicCustomFields(module: CustomFieldModule, saved: Record<string, unknown> | null | undefined): Promise<Record<string, string | number | string[]>> {
+  const [single] = await publicCustomFieldsBatch(module, [saved]);
+  return single;
+}
+
+/** Batch version of `publicCustomFields` so product catalogs resolve all file URLs in one query. */
+export async function publicCustomFieldsBatch(
+  module: CustomFieldModule,
+  rows: Array<Record<string, unknown> | null | undefined>,
+): Promise<Array<Record<string, string | number | string[]>>> {
+  if (rows.length === 0) return [];
   const groups = await customFieldGroups(module);
   const fields = groups.flatMap((group) => group.fields);
-  const data = saved ?? {};
-  const ids = fields.filter((field) => field.type === "file").flatMap((field) => [data[field.name]].flat().map(String)).filter(isId);
-  const files = ids.length ? await File.find({ _id: { $in: ids } }).select("path").lean() : [];
-  const url = new Map(files.map((file) => [String(file._id), mediaUrl(file.path)]));
-  const out: Record<string, string | number | string[]> = {};
-  for (const field of fields) {
-    const value = data[field.name];
-    if (field.type !== "file") {
-      out[field.name] = typeof value === "number" ? value : String(value ?? "");
-      continue;
+  if (fields.length === 0) return rows.map(() => ({}));
+
+  const fileFields = fields.filter((field) => field.type === "file");
+  const ids = new Set<string>();
+  for (const saved of rows) {
+    const data = saved ?? {};
+    for (const field of fileFields) {
+      for (const item of [data[field.name]].flat()) {
+        const s = String(item ?? "");
+        if (isId(s)) ids.add(s);
+      }
     }
-    const list = [value].flat().map(String).filter((item) => url.has(item));
-    if (field.file_return_type === "array") out[field.name] = list.map((item) => url.get(item)!);
-    else if (field.file_return_type === "id") out[field.name] = list[0] ?? "";
-    else out[field.name] = list[0] ? url.get(list[0])! : "";
   }
-  return out;
+
+  const files = ids.size ? await File.find({ _id: { $in: [...ids] } }).select("path").lean() : [];
+  const url = new Map(files.map((file) => [String(file._id), mediaUrl(file.path)]));
+
+  return rows.map((saved) => {
+    const data = saved ?? {};
+    const out: Record<string, string | number | string[]> = {};
+    for (const field of fields) {
+      const value = data[field.name];
+      if (field.type !== "file") {
+        out[field.name] = typeof value === "number" ? value : String(value ?? "");
+        continue;
+      }
+      const list = [value].flat().map(String).filter((item) => url.has(item));
+      if (field.file_return_type === "array") out[field.name] = list.map((item) => url.get(item)!);
+      else if (field.file_return_type === "id") out[field.name] = list[0] ?? "";
+      else out[field.name] = list[0] ? url.get(list[0])! : "";
+    }
+    return out;
+  });
 }

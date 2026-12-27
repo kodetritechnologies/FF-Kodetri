@@ -238,13 +238,13 @@
   const hotspotEls = Array.from(document.querySelectorAll('.hotspot-item'));
 
   function setStoryChapterUI(idx) {
-    if (idx === currentChapter) return;
+    if (idx === currentChapter || !CHAPTERS[idx]) return;
     currentChapter = idx;
     const ch = CHAPTERS[idx];
 
     storyWireNum.textContent = ch.wireframe;
     storyBadgeNum.textContent = ch.num;
-    storyTrackFill.style.width = ((idx + 1) / 4) * 100 + '%';
+    storyTrackFill.style.width = ((idx + 1) / Math.max(1, CHAPTERS.length)) * 100 + '%';
     storyEyebrow.textContent = ch.eyebrow;
     storyHeadline.innerHTML = ch.headline.map((l) => `<span>${l}</span>`).join('');
     storyBody.textContent = ch.body;
@@ -362,19 +362,23 @@
     const checkoutLabel = document.getElementById('checkout-label');
     const checkoutCompare = document.getElementById('checkout-compare');
     const checkoutPrice = document.getElementById('checkout-price');
+    const sym = window.LAYS_CURRENCY_SYMBOL || '$';
 
     if (checkoutBtn && checkoutLabel && checkoutCompare && checkoutPrice) {
+      const subtotal = boxItems.reduce((sum, fi) => sum + (Number(FLAVORS[fi] && FLAVORS[fi].price) || 2.49), 0);
       if (boxItems.length === 3) {
+        const discount = Number((subtotal * 0.2).toFixed(2));
+        const bundlePrice = Math.max(0, subtotal - discount);
         checkoutBtn.disabled = false;
         checkoutLabel.textContent = 'ADD TO BASKET';
         checkoutCompare.style.display = 'inline';
-        checkoutCompare.textContent = '$7.47';
-        checkoutPrice.textContent = '$5.98';
+        checkoutCompare.textContent = sym + subtotal.toFixed(2);
+        checkoutPrice.textContent = sym + bundlePrice.toFixed(2);
       } else {
         checkoutBtn.disabled = true;
         checkoutLabel.textContent = `PICK ${3 - boxItems.length} MORE`;
         checkoutCompare.style.display = 'none';
-        checkoutPrice.textContent = '$' + (boxItems.length * 2.49).toFixed(2);
+        checkoutPrice.textContent = sym + subtotal.toFixed(2);
       }
     }
   }
@@ -932,9 +936,10 @@
     }
     seedPreloaderDecor();
     applyFlavorTheme(FLAVORS[activeFlavorIdx], false);
-    const specimenEl = document.getElementById('story-specimen-name');
-    if (specimenEl && FLAVORS[window.STORY_FLAVOR_INDEX]) {
-      specimenEl.textContent = FLAVORS[window.STORY_FLAVOR_INDEX].name.toUpperCase();
+    const specIdx = typeof window.STORY_FLAVOR_INDEX === 'number' ? window.STORY_FLAVOR_INDEX : activeFlavorIdx;
+    const specEl = document.getElementById('story-specimen-name');
+    if (specEl && FLAVORS[specIdx]) {
+      specEl.textContent = String(FLAVORS[specIdx].name || '').toUpperCase();
     }
     const firstQa = document.querySelector('#qa-list details.qa-item');
     if (firstQa && !document.querySelector('#qa-list details.qa-item[open]')) {

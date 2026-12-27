@@ -6,6 +6,7 @@ import { logActivity } from "@/lib/activity";
 import { authorize } from "@/lib/auth/current";
 import type { RecordActionResult } from "@/lib/cms/record-actions";
 import { readAdvancedSeo } from "@/lib/cms/seo-input";
+import { readCustomFields } from "@/lib/custom-fields/server";
 import { connectDb } from "@/lib/db";
 import type { FormState } from "@/lib/form-state";
 import { getSite } from "@/lib/site";
@@ -30,6 +31,9 @@ export async function saveProductAction(_prev: FormState, form: FormData): Promi
   const id = text(form, "id");
   const actor = await authorize("Product", id ? "update" : "create");
   if (!actor) return { error: "You do not have permission to do this." };
+  await connectDb();
+  const before = isId(id) ? await Product.findOne({ _id: id, deleted_at: null }).select("custom_fields").lean() : null;
+  const custom = await readCustomFields("products", form, ((before?.custom_fields ?? {}) as Record<string, unknown>));
   const advanced = readAdvancedSeo(form);
   const variants = json<ProductInput["variants"]>(form, "variants", []).map((variant, index) => ({ ...variant, image: text(form, `variant_image_${index}`) }));
   const input: ProductInput = {
@@ -65,9 +69,13 @@ export async function saveProductAction(_prev: FormState, form: FormData): Promi
     meta_keywords: text(form, "meta_keywords"),
     meta_description: text(form, "meta_description"),
     advanced: advanced.values,
+    custom_fields: custom.values,
     warehouse: text(form, "warehouse"),
   };
-  if (Object.keys(advanced.errors).length) return { error: Object.values(advanced.errors)[0], fieldErrors: advanced.errors };
+  if (Object.keys(custom.errors).length || Object.keys(advanced.errors).length) {
+    const fieldErrors = { ...custom.errors, ...advanced.errors };
+    return { error: Object.values(fieldErrors)[0], fieldErrors };
+  }
   const result = await saveProduct(input, { name: actor.name }, (await getSite())?.timezone ?? "UTC");
   if (!result.ok) return { error: result.error, fieldErrors: result.fieldErrors };
   await logActivity({ module: "Product", action: result.created ? "created" : "updated", actorId: actor.id, actorName: actor.name, targetId: result.id, summary: `${result.created ? "Created" : "Updated"} product "${input.name.trim()}"` });

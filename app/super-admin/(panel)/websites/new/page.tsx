@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { headers } from "next/headers";
 import { PageHeader } from "@/components/admin/page-header";
 import { CURRENCIES } from "@/lib/install/data";
 import { requireSuperAdmin } from "@/lib/platform/auth";
@@ -18,6 +19,7 @@ export default async function SuperAdminNewWebsitePage({
 }) {
   await requireSuperAdmin();
   const sp = await searchParams;
+  const reqHost = (await headers()).get("x-platform-host") || (await headers()).get("host");
   const themes = installedThemes().map((id) => ({ id, name: loadTheme(id, null)?.info.name ?? id }));
   const zones = Intl.supportedValuesOf("timeZone");
 
@@ -49,7 +51,7 @@ export default async function SuperAdminNewWebsitePage({
             timezones={zones.includes("UTC") ? zones : ["UTC", ...zones]}
             currencies={CURRENCIES.map((c) => ({ code: c.code, name: c.name }))}
             defaultAdmin={defaultAdmin}
-            rootDomain={platformRootDomain()}
+            rootDomain={platformRootDomain(reqHost)}
             action={superCreateWebsiteAction}
           />
         </div>

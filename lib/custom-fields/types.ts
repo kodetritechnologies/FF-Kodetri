@@ -26,6 +26,7 @@ export interface CustomFieldDef {
 export const CUSTOM_FIELD_MODULES = [
   { value: "pages", label: "Pages" },
   { value: "blog", label: "Blog" },
+  { value: "products", label: "Products" },
 ] as const;
 
 export type CustomFieldModule = (typeof CUSTOM_FIELD_MODULES)[number]["value"];

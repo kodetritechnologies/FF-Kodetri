@@ -1,4 +1,4 @@
-import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
+import { Schema, deleteModel, model, models, type InferSchemaType, type Model } from "mongoose";
 import { timestamps } from "./plugins/timestamps";
 import { websiteScopePlugin } from "./plugins/website-scope";
 import { watchSiteContent } from "@/lib/site/site-cache";
@@ -55,6 +55,7 @@ const productSchema = new Schema(
     /** Total stock of all variants; null when any variant is unlimited. */
     stock: { type: Number, default: null },
     on_sale: { type: Boolean, default: false },
+    custom_fields: { type: Schema.Types.Mixed, default: {} },
     created_by: { type: String, default: "" },
     deleted_at: { type: Date, default: null, index: true },
   },
@@ -70,5 +71,9 @@ productSchema.index({ name: "text", short_description: "text" });
 export type ProductDoc = InferSchemaType<typeof productSchema>;
 
 watchSiteContent(productSchema);
+
+if (models.Product && !models.Product.schema.path("custom_fields")) {
+  deleteModel("Product");
+}
 
 export const Product: Model<ProductDoc> = (models.Product as Model<ProductDoc>) || model<ProductDoc>("Product", productSchema);

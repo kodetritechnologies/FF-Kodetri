@@ -779,9 +779,9 @@ async function applyData($: Doc, options: RenderOptions) {
       }
       fillItems($, $(element), rows ?? []);
     } else if (source === "products") {
-      // data-source="products:8", with data-category="mugs" and data-flag="featured" (store websites).
+      // data-source="products:8", with data-category="mugs" and data-flag="featured" (store websites or seeded themes).
       const site = await getSite();
-      if (site?.type !== "ecommerce") {
+      if (site?.type !== "ecommerce" && !(await Product.exists({ deleted_at: null }))) {
         if (!options.editing) $(element).empty();
         continue;
       }
@@ -793,21 +793,29 @@ async function applyData($: Doc, options: RenderOptions) {
         flag: (["featured", "hot", "trending", "recommended"].includes(flag) ? flag : undefined) as "featured" | undefined,
       });
       if (listing.items.length === 0 && options.editing) continue;
-      const symbol = site.currency?.symbol || (await getDefaultCurrency()).symbol;
+      const symbol = site?.currency?.symbol || (await getDefaultCurrency()).symbol;
       const money = (value: number) => `${symbol}${value.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
       fillItems(
         $,
         $(element),
-        listing.items.map((item) => ({
-          title: item.name,
-          url: `/product/${item.slug}`,
-          image: item.image ?? "",
-          alt: item.name,
-          price: `${item.variable && item.priceMin !== item.priceMax ? "From " : ""}${money(item.priceMin)}`,
-          mrp: item.onSale && !item.variable ? money(item.mrp) : "",
-          brand: item.brand ?? "",
-          badge: !item.inStock ? "Sold out" : item.onSale ? "Sale" : (item.badges[0] ?? ""),
-        })),
+        listing.items.map((item) => {
+          const extras: Record<string, string> = {};
+          for (const [k, v] of Object.entries(item.customFields ?? {})) {
+            extras[k] = Array.isArray(v) ? (v[0] ?? "") : String(v ?? "");
+          }
+          return {
+            ...extras,
+            title: item.name,
+            short_description: item.shortDescription ?? "",
+            url: `/product/${item.slug}`,
+            image: item.image ?? "",
+            alt: item.name,
+            price: `${item.variable && item.priceMin !== item.priceMax ? "From " : ""}${money(item.priceMin)}`,
+            mrp: item.onSale && !item.variable ? money(item.mrp) : "",
+            brand: item.brand ?? "",
+            badge: !item.inStock ? "Sold out" : item.onSale ? "Sale" : (item.badges[0] ?? ""),
+          };
+        }),
       );
     } else if (source === "faq") {
       const faq = arg ? await getFaq(arg) : null;
@@ -815,7 +823,23 @@ async function applyData($: Doc, options: RenderOptions) {
       fillItems(
         $,
         $(element),
-        (faq?.items ?? []).map((item) => ({ question: item.question, answer: item.answer })),
+        (faq?.items ?? []).map((item, index) => {
+          const n = String(index + 1);
+          const isFirst = index === 0;
+          return {
+            question: item.question,
+            answer: item.answer,
+            index: String(index),
+            number: n,
+            heading_id: `collapse-item-${n}`,
+            collapse_id: `collapse-${n}`,
+            collapse_target: `#collapse-${n}`,
+            first_card_class: isFirst ? "accordion-card style2 active" : "accordion-card style2",
+            first_btn_class: isFirst ? "accordion-button" : "accordion-button collapsed",
+            first_panel_class: isFirst ? "accordion-collapse collapse show" : "accordion-collapse collapse",
+            first_expanded: isFirst ? "true" : "false",
+          };
+        }),
       );
     } else if (source === "form") {
       const slug = String(element.attribs["data-form-slug"] || arg || "")
@@ -1360,6 +1384,7 @@ html, body { overflow-x: clip; }
 </head>
 <body>
 ${$layout.html() ?? ""}
+<script>window.__THEME_DATA__=${JSON.stringify({ themeId: theme.info.id, preview: true }).replace(/</g, "\\u003c")};</script>
 ${jsScripts}
 <script>
 document.addEventListener("click", function (e) {

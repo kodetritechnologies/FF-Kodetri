@@ -30,7 +30,10 @@ export default async function ShortcodesPage() {
     customFields: groups.flatMap((group) =>
       (Array.isArray(group.fields) ? (group.fields as Array<{ name?: string; label?: string }>) : [])
         .filter((field) => field.name)
-        .map((field) => ({ label: `${field.label || field.name} (${group.name}, ${group.module === "blog" ? "Blog" : "Pages"})`, code: `[custom-field name="${field.name}"]` })),
+        .map((field) => ({
+          label: `${field.label || field.name} (${group.name}, ${group.module === "blog" ? "Blog" : group.module === "products" ? "Products" : "Pages"})`,
+          code: `[custom-field name="${field.name}"]`,
+        })),
     ),
   };
   return <ShortcodeCards shortcodes={SHORTCODES} items={items} />;

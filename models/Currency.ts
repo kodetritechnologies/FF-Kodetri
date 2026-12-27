@@ -1,6 +1,7 @@
 import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
 import { timestamps } from "./plugins/timestamps";
 import { websiteScopePlugin } from "./plugins/website-scope";
+import { watchSiteContent } from "@/lib/site/site-cache";
 
 const currencySchema = new Schema(
   {
@@ -19,6 +20,8 @@ currencySchema.plugin(websiteScopePlugin);
 currencySchema.index({ website_id: 1, code: 1 }, { unique: true });
 
 export type CurrencyDoc = InferSchemaType<typeof currencySchema>;
+
+watchSiteContent(currencySchema);
 
 export const Currency: Model<CurrencyDoc> =
   (models.Currency as Model<CurrencyDoc>) || model<CurrencyDoc>("Currency", currencySchema);

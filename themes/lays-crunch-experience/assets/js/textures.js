@@ -37,7 +37,7 @@ window.PackTextures = (function () {
 
   function preloadRealPack(flavor) {
     const tex = createFrontTexture(flavor);
-    const realSrc = window.REAL_PACK_ASSETS && window.REAL_PACK_ASSETS[flavor.slug];
+    const realSrc = flavor.packImage || (window.REAL_PACK_ASSETS && window.REAL_PACK_ASSETS[flavor.slug]);
     if (!realSrc) return Promise.resolve(tex);
 
     return new Promise((resolve) => {

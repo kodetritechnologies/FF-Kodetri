@@ -1,0 +1,59 @@
+<section id="the-loom" class="aruvi-section section-light loom-section" data-section="The Loom Custom Weave" data-category="Interactive" data-icon="layers" data-nav="the-loom" aria-label="The Loom">
+  <div class="loom-layout">
+    <div class="loom-controls-col">
+      <div>
+        <span class="eyebrow" data-edit="eyebrow">Weave your own</span>
+        <h2 class="section-heading" data-edit-rich="heading">Three silks,<br><span class="grad-shine">one weave.</span></h2>
+      </div>
+      <p class="loom-sub" data-edit="subtitle">Move across the loom to throw the shuttle. Choose any three silks and take them home at 10% off.</p>
+
+      <div class="loom-slots-list">
+        <div class="loom-slot-row">
+          <span id="loom-dot-border" class="loom-slot-dot"></span>
+          <span class="loom-slot-role">Border</span>
+          <span id="loom-name-border" class="loom-slot-name">Koorai Rani Checks</span>
+          <button class="loom-slot-clear" data-loom-clear="0" type="button" aria-label="Clear border silk">×</button>
+        </div>
+        <div class="loom-slot-row">
+          <span id="loom-dot-body" class="loom-slot-dot"></span>
+          <span class="loom-slot-role">Body</span>
+          <span id="loom-name-body" class="loom-slot-name">Koorai Madras Checks</span>
+          <button class="loom-slot-clear" data-loom-clear="1" type="button" aria-label="Clear body silk">×</button>
+        </div>
+        <div class="loom-slot-row">
+          <span id="loom-dot-pallu" class="loom-slot-dot"></span>
+          <span class="loom-slot-role">Pallu</span>
+          <span id="loom-name-pallu" class="loom-slot-name is-empty">Waiting for a silk</span>
+          <button class="loom-slot-clear" data-loom-clear="2" type="button" aria-label="Clear pallu silk">×</button>
+        </div>
+      </div>
+
+      <div>
+        <div id="loom-picker-label" class="loom-picker-label">Now a silk for the pallu</div>
+        <div id="loom-swatches-row" class="loom-swatches-row" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="loom-price-bar">
+        <div class="loom-total-line">
+          <span id="loom-total-now" class="loom-total-now">₹31,770</span>
+          <span id="loom-total-was" class="loom-total-was">₹35,300</span>
+          <span id="loom-total-note" class="loom-total-note">1 more to weave</span>
+        </div>
+        <div id="loom-finished-actions" class="loom-finished-actions">
+          <button id="loom-add-three" class="btn-pill btn-kumkum" type="button">
+            <span data-edit="add_all_label">Add all three to bag</span>
+            <span class="pill-circle">↗</span>
+          </button>
+          <button id="loom-weave-another" class="btn-pill btn-outline" type="button">
+            <span data-edit="reset_label">Weave another</span>
+            <span class="pill-circle">↗</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="loom-canvas-col">
+      <canvas id="loom-canvas" class="loom-canvas"></canvas>
+    </div>
+  </div>
+</section>

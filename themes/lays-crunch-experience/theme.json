@@ -3,6 +3,13 @@
   "name": "Lay's Crunch Lab — 3D Flavor Experience",
   "version": "1.0.0",
   "author": "Lay's Crunch Lab",
+  "data": {
+    "products": { "limit": 100, "includeVariants": false },
+    "modules": ["crunch-chapters"],
+    "faqs": ["crunch-qa"],
+    "categories": "product",
+    "site": true
+  },
   "css": [
     "https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400..900;1,400..900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Pacifico&display=swap",
     "assets/css/styles.css"
