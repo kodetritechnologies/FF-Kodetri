@@ -1,0 +1,44 @@
+{
+  "id": "aruvi-saree",
+  "name": "ARUVI — Handwoven Kanjivaram & Heritage Silks",
+  "version": "1.0.0",
+  "author": "ARUVI Silk House",
+  "data": {
+    "products": { "limit": 200, "includeVariants": false },
+    "modules": [
+      "aruvi-moods",
+      "aruvi-muse",
+      "aruvi-reels",
+      "aruvi-bridal",
+      "aruvi-loom",
+      "aruvi-ticker"
+    ],
+    "categories": "product",
+    "site": true
+  },
+  "css": [
+    "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;800&display=swap",
+    "assets/css/styles.css",
+    "assets/css/mobile.css"
+  ],
+  "js": [
+    "assets/js/data.js",
+    "assets/js/stage.js",
+    "assets/js/silk-shader.js",
+    "assets/js/store.js",
+    "assets/js/opening.js",
+    "assets/js/navbar.js",
+    "assets/js/ribbon.js",
+    "assets/js/sections/hero.js",
+    "assets/js/sections/moods.js",
+    "assets/js/sections/try-look.js",
+    "assets/js/sections/muse.js",
+    "assets/js/sections/forever.js",
+    "assets/js/sections/rack.js",
+    "assets/js/sections/reels.js",
+    "assets/js/sections/bridal.js",
+    "assets/js/sections/loom.js",
+    "assets/js/sections/footer.js",
+    "assets/js/main.js"
+  ]
+}

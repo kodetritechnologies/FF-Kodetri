@@ -1,0 +1,50 @@
+<section id="the-rack" class="aruvi-section section-light rack-section" data-section="The Rack" data-category="Interactive" data-icon="tags" data-nav="the-rack" aria-label="The Rack">
+  <div class="rack-header">
+    <span class="eyebrow" data-edit="eyebrow">The Rack</span>
+    <h2 class="section-heading" data-edit-rich="heading">Every silk, <span class="grad-shine">on the rail.</span></h2>
+    <p class="rack-sub" data-edit="subtitle">Brush your hand through the silks, or take one off the rail.</p>
+  </div>
+
+  <div class="rack-canvas-wrap">
+    <canvas id="rack-canvas" class="rack-canvas"></canvas>
+  </div>
+
+  <div class="rack-cats-bar">
+    <button id="rack-scroll-left" class="btn-circle" type="button" aria-label="Move rail left">←</button>
+    <div id="rack-cats-pill" class="rack-cats-pill"></div>
+    <button id="rack-scroll-right" class="btn-circle" type="button" aria-label="Move rail right">→</button>
+  </div>
+
+  <div id="rack-inspect-overlay" class="rack-inspect-overlay" role="dialog" aria-label="Garment details">
+    <div class="rack-inspect-topbar">
+      <button id="rack-inspect-prev" class="btn-circle" type="button" aria-label="Previous piece">←</button>
+      <button id="rack-inspect-next" class="btn-circle" type="button" aria-label="Next piece">→</button>
+      <button id="rack-inspect-close" class="rack-inspect-close" type="button">Close ×</button>
+    </div>
+    <div class="rack-inspect-grid">
+      <div class="rack-inspect-visual">
+        <div id="rack-inspect-card" class="rack-inspect-card">
+          <img id="rack-inspect-img" src="assets/rack/rack-checks.webp" alt="">
+        </div>
+      </div>
+      <div>
+        <span id="rack-inspect-type" class="eyebrow">Silk saree</span>
+        <h3 id="rack-inspect-title" style="font-size:clamp(28px,3.2vw,44px);font-weight:800;letter-spacing:-0.03em;line-height:1.08;">Koorai Madras Checks</h3>
+        <div id="rack-inspect-price" style="font-size:24px;font-weight:800;color:var(--kumkum);margin-top:8px;">₹16,900</div>
+        <div class="rack-side-toggle">
+          <button id="rack-side-front" class="rack-side-btn is-active" type="button">Front</button>
+          <button id="rack-side-back" class="rack-side-btn" type="button">Back</button>
+        </div>
+        <div style="margin-top:18px;font-size:12.5px;color:var(--muted);">Blouse size</div>
+        <div id="rack-inspect-sizes" class="rack-sizes"></div>
+        <div style="margin-top:20px;display:flex;align-items:center;gap:10px;">
+          <button id="rack-inspect-add" class="btn-pill btn-kumkum" type="button">
+            <span>Select a size</span>
+            <span class="pill-circle">+</span>
+          </button>
+          <button id="rack-inspect-wish" class="btn-circle heart-btn" data-wish-btn type="button" aria-label="Wishlist piece">♡</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,74 @@
+{
+  "pages": [
+    {
+      "name": "Home",
+      "slug": "home",
+      "homepage": true,
+      "sections": [
+        "hero",
+        "trust-strip",
+        "benefits",
+        "features",
+        "smile-comparison",
+        "product-showcase",
+        "gallery",
+        "testimonials",
+        "faq",
+        "cta-band"
+      ]
+    },
+    {
+      "name": "About Us",
+      "slug": "about",
+      "sections": [
+        "about-hero",
+        "about-intro",
+        "mission-vision",
+        "about-philosophy",
+        "why-choose",
+        "cta-band"
+      ]
+    },
+    {
+      "name": "Product",
+      "slug": "product",
+      "sections": [
+        "product-detail",
+        "product-features",
+        "verified-disclosures",
+        "product-specs",
+        "product-care-guide",
+        "faq"
+      ]
+    },
+    {
+      "name": "Contact Us",
+      "slug": "contact",
+      "sections": [
+        "contact-hero",
+        "contact-main",
+        "office-map"
+      ]
+    }
+  ],
+  "menus": [
+    {
+      "location": "header-menu",
+      "items": [
+        { "text": "Home", "link": "/" },
+        { "text": "About Us", "link": "/about" },
+        { "text": "Product", "link": "/product" },
+        { "text": "Contact Us", "link": "/contact" }
+      ]
+    },
+    {
+      "location": "footer-menu",
+      "items": [
+        { "text": "Home", "link": "/" },
+        { "text": "About Us", "link": "/about" },
+        { "text": "Product (50ml)", "link": "/product" },
+        { "text": "Contact Us", "link": "/contact" }
+      ]
+    }
+  ]
+}
