@@ -1271,6 +1271,7 @@ export function renderThemePreviewHtml(
   theme: LoadedTheme,
   sample: PreviewSampleInput | null,
   themeIdOverride?: string,
+  previewOptions?: { hideScrollbar?: boolean },
 ): string {
   const assetPrefix = `/api/platform/theme-preview/${encodeURIComponent(themeIdOverride || theme.info.id)}/assets/`;
   const now = new Date();
@@ -1380,6 +1381,12 @@ ${cssLinks}
 <style>
 html, body { overflow-x: clip; }
 .preloader, #preloader, [data-preloader] { display: none !important; opacity: 0 !important; pointer-events: none !important; }
+${
+  previewOptions?.hideScrollbar
+    ? `html, body, * { scrollbar-width: none !important; -ms-overflow-style: none !important; }
+html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }`
+    : ""
+}
 </style>
 </head>
 <body>

@@ -1,0 +1,28 @@
+{
+  "id": "magic-teeth-cleaner",
+  "name": "Magic Teeth Cleaner — Dental Care Store",
+  "version": "1.0.0",
+  "author": "Alpha Lifestyle",
+  "data": {
+    "products": { "limit": 50, "includeVariants": false },
+    "modules": [
+      "mtc-trust-strip",
+      "mtc-benefits",
+      "mtc-features",
+      "mtc-specs",
+      "mtc-testimonials"
+    ],
+    "faqs": ["magic-teeth-qa"],
+    "categories": "product",
+    "site": true
+  },
+  "css": [
+    "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap",
+    "assets/css/styles.css"
+  ],
+  "js": [
+    "assets/js/config.js",
+    "assets/js/components.js",
+    "assets/js/app.js"
+  ]
+}

@@ -10,7 +10,7 @@ function escHtml(value: string): string {
     .replace(/"/g, "&quot;");
 }
 
-function renderBuiltinPreviewHtml(siteName: string, siteType: string): string {
+function renderBuiltinPreviewHtml(siteName: string, siteType: string, hideScrollbar = false): string {
   const safeName = escHtml(siteName.trim().slice(0, 80) || "Your Website");
   const isStore = siteType === "ecommerce";
   const heroLead = isStore
@@ -38,6 +38,12 @@ function renderBuiltinPreviewHtml(siteName: string, siteType: string): string {
 <link rel="stylesheet" href="/site/site.css">
 <style>
 .site-hero { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #fff; padding: 4.5rem 1.5rem; }
+${
+  hideScrollbar
+    ? `html, body, * { scrollbar-width: none !important; -ms-overflow-style: none !important; }
+html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }`
+    : ""
+}
 </style>
 </head>
 <body class="bg-white">
@@ -96,17 +102,18 @@ export async function GET(
   const url = new URL(request.url);
   const siteName = url.searchParams.get("siteName") ?? "";
   const siteType = url.searchParams.get("type") ?? "informative";
+  const hideScrollbar = url.searchParams.get("hideScrollbar") === "1";
 
   let html: string;
   if (themeId === "builtin") {
-    html = renderBuiltinPreviewHtml(siteName, siteType);
+    html = renderBuiltinPreviewHtml(siteName, siteType, hideScrollbar);
   } else {
     const entry = catalogThemes().find((item) => item.id === themeId);
     if (!entry) return new Response("Theme not found", { status: 404 });
     const loaded = loadTheme(entry.id, entry.siteId, entry.adminId);
     if (!loaded) return new Response("Theme could not be loaded", { status: 404 });
     const sample = themeSample(entry.id, entry.siteId, entry.adminId);
-    html = renderThemePreviewHtml(loaded, sample, entry.id);
+    html = renderThemePreviewHtml(loaded, sample, entry.id, { hideScrollbar });
   }
 
   return new Response(html, {

@@ -5,6 +5,11 @@ import { useEffect, useRef, useState } from "react";
 const DESKTOP_VIEWPORT_W = 1280;
 const DESKTOP_VIEWPORT_H = 820;
 
+const PHONE_SCREEN_W = 375;
+const PHONE_SCREEN_H = 680;
+const PHONE_FRAME_W = 399; // 375 screen + 12px bezel left/right
+const PHONE_FRAME_H = 748; // 28px top bar + 680px iframe + 16px bottom bar + 24px vertical bezel
+
 export function buildThemePreviewSrc(
   themeId: string,
   options?: { siteName?: string; siteType?: "informative" | "ecommerce" },
@@ -17,6 +22,247 @@ export function buildThemePreviewSrc(
         )}`
       : "";
   return `/api/platform/theme-preview/${encodeURIComponent(slug)}${query}`;
+}
+
+function appendPreviewFlag(src: string, flag: string): string {
+  return src.includes("?") ? `${src}&${flag}` : `${src}?${flag}`;
+}
+
+function injectHideScrollbar(iframe: HTMLIFrameElement | null) {
+  try {
+    const doc = iframe?.contentDocument;
+    if (!doc?.head || doc.getElementById("platform-preview-hide-scrollbar")) return;
+    const style = doc.createElement("style");
+    style.id = "platform-preview-hide-scrollbar";
+    style.textContent = `
+      html, body, * {
+        scrollbar-width: none !important;
+        -ms-overflow-style: none !important;
+      }
+      html::-webkit-scrollbar,
+      body::-webkit-scrollbar,
+      *::-webkit-scrollbar {
+        display: none !important;
+        width: 0 !important;
+        height: 0 !important;
+      }
+    `;
+    doc.head.appendChild(style);
+  } catch {
+    // Ignore cross-origin frame access if external
+  }
+}
+
+function MobilePhoneMockup({
+  src,
+  title,
+  scale,
+  onLoad,
+}: {
+  src: string;
+  title: string;
+  scale: number;
+  onLoad?: () => void;
+}) {
+  const scaledW = Math.round(PHONE_FRAME_W * scale);
+  const scaledH = Math.round(PHONE_FRAME_H * scale);
+
+  return (
+    <div
+      style={{
+        width: scaledW,
+        height: scaledH,
+        position: "relative",
+        flexShrink: 0,
+      }}
+    >
+      <div
+        style={{
+          width: PHONE_FRAME_W,
+          height: PHONE_FRAME_H,
+          transform: `scale(${scale})`,
+          transformOrigin: "top left",
+          borderRadius: 46,
+          padding: 12,
+          background: "linear-gradient(145deg, #2b313d 0%, #151821 55%, #0c0e14 100%)",
+          boxShadow:
+            "inset 0 0 0 1.5px rgba(255,255,255,0.16), 0 24px 48px rgba(15, 23, 42, 0.34), 0 4px 14px rgba(15, 23, 42, 0.18)",
+          position: "relative",
+          display: "flex",
+          flexDirection: "column",
+        }}
+      >
+        {/* Left Side Volume Rockers */}
+        <span
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            left: -3,
+            top: 108,
+            width: 3,
+            height: 28,
+            borderRadius: "3px 0 0 3px",
+            background: "#2d3340",
+          }}
+        />
+        <span
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            left: -3,
+            top: 152,
+            width: 3,
+            height: 46,
+            borderRadius: "3px 0 0 3px",
+            background: "#2d3340",
+          }}
+        />
+        <span
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            left: -3,
+            top: 208,
+            width: 3,
+            height: 46,
+            borderRadius: "3px 0 0 3px",
+            background: "#2d3340",
+          }}
+        />
+        {/* Right Side Power Button */}
+        <span
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            right: -3,
+            top: 164,
+            width: 3,
+            height: 64,
+            borderRadius: "0 3px 3px 0",
+            background: "#2d3340",
+          }}
+        />
+
+        {/* Inner Phone Screen */}
+        <div
+          style={{
+            flex: 1,
+            background: "#ffffff",
+            borderRadius: 36,
+            overflow: "hidden",
+            display: "flex",
+            flexDirection: "column",
+            boxShadow: "inset 0 0 0 1px rgba(15, 23, 42, 0.08)",
+          }}
+        >
+          {/* Phone Top Status Bar & Dynamic Island */}
+          <div
+            aria-hidden="true"
+            style={{
+              height: 28,
+              background: "#ffffff",
+              borderBottom: "1px solid rgba(15, 23, 42, 0.06)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              paddingInline: 20,
+              flexShrink: 0,
+              userSelect: "none",
+            }}
+          >
+            <span style={{ fontSize: 11, fontWeight: 700, color: "#0f172a", letterSpacing: "0.02em" }}>
+              9:41
+            </span>
+            <span
+              style={{
+                width: 82,
+                height: 18,
+                borderRadius: 999,
+                background: "#0f1218",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "flex-end",
+                paddingRight: 7,
+              }}
+            >
+              <span
+                style={{
+                  width: 7,
+                  height: 7,
+                  borderRadius: "50%",
+                  background: "radial-gradient(circle at 35% 35%, #38bdf8, #1e293b 70%)",
+                }}
+              />
+            </span>
+            <span className="d-inline-flex align-items-center gap-1" style={{ color: "#0f172a" }}>
+              <span
+                style={{
+                  display: "inline-block",
+                  width: 14,
+                  height: 8,
+                  border: "1.2px solid #0f172a",
+                  borderRadius: 2.5,
+                  padding: 1,
+                }}
+              >
+                <span
+                  style={{
+                    display: "block",
+                    width: "100%",
+                    height: "100%",
+                    background: "#0f172a",
+                    borderRadius: 1,
+                  }}
+                />
+              </span>
+            </span>
+          </div>
+
+          {/* Mobile Viewport Iframe (scrollbar hidden) */}
+          <iframe
+            src={src}
+            title={title}
+            sandbox="allow-scripts allow-same-origin"
+            onLoad={(e) => {
+              injectHideScrollbar(e.currentTarget);
+              onLoad?.();
+            }}
+            style={{
+              width: PHONE_SCREEN_W,
+              height: PHONE_SCREEN_H,
+              flex: 1,
+              border: 0,
+              display: "block",
+              background: "#fff",
+            }}
+          />
+
+          {/* Bottom Home Indicator */}
+          <div
+            aria-hidden="true"
+            style={{
+              height: 16,
+              background: "#ffffff",
+              borderTop: "1px solid rgba(15, 23, 42, 0.05)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              flexShrink: 0,
+            }}
+          >
+            <span
+              style={{
+                width: 112,
+                height: 4,
+                borderRadius: 999,
+                background: "rgba(15, 23, 42, 0.28)",
+              }}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export function ThemePreviewFrame({
@@ -45,17 +291,25 @@ export function ThemePreviewFrame({
     return () => ro.disconnect();
   }, []);
 
-  const previewKey = `${previewSrc}:${viewport}`;
+  const embedSrc = appendPreviewFlag(previewSrc, "hideScrollbar=1");
+  const previewKey = `${embedSrc}:${viewport}`;
   const loading = loadedKey !== previewKey;
   const desktopScale = Math.min(1, Math.max(0.2, containerWidth / DESKTOP_VIEWPORT_W));
   const desktopHeight = Math.max(260, Math.round(DESKTOP_VIEWPORT_H * desktopScale));
 
+  const mobileStageH = 500;
+  const mobileScale = Math.min(
+    (mobileStageH - 24) / PHONE_FRAME_H,
+    Math.max(0.35, (containerWidth - 24) / PHONE_FRAME_W),
+    1,
+  );
+
   return (
     <div
       ref={frameWrapRef}
-      className="position-relative bg-body-tertiary d-flex justify-content-center"
+      className="position-relative bg-body-tertiary d-flex align-items-center justify-content-center"
       style={{
-        height: viewport === "desktop" ? desktopHeight : 440,
+        height: viewport === "desktop" ? desktopHeight : mobileStageH,
         overflow: "hidden",
       }}
     >
@@ -84,27 +338,24 @@ export function ThemePreviewFrame({
         >
           <iframe
             key={previewKey}
-            src={previewSrc}
+            src={embedSrc}
             title={`${title} desktop preview`}
             sandbox="allow-scripts allow-same-origin"
-            onLoad={() => setLoadedKey(previewKey)}
+            onLoad={(e) => {
+              injectHideScrollbar(e.currentTarget);
+              setLoadedKey(previewKey);
+            }}
             style={{ width: DESKTOP_VIEWPORT_W, height: DESKTOP_VIEWPORT_H, border: 0 }}
           />
         </div>
       ) : (
-        <div
-          className="my-2 border border-dark border-4 rounded-4 bg-white overflow-hidden shadow"
-          style={{ width: 360, height: 420 }}
-        >
-          <iframe
-            key={previewKey}
-            src={previewSrc}
-            title={`${title} mobile preview`}
-            sandbox="allow-scripts allow-same-origin"
-            onLoad={() => setLoadedKey(previewKey)}
-            style={{ width: "100%", height: "100%", border: 0 }}
-          />
-        </div>
+        <MobilePhoneMockup
+          key={previewKey}
+          src={embedSrc}
+          title={`${title} mobile preview`}
+          scale={mobileScale}
+          onLoad={() => setLoadedKey(previewKey)}
+        />
       )}
     </div>
   );
@@ -124,8 +375,32 @@ export function ThemePreviewModal({
   subtitle?: string;
 }) {
   const [modalViewport, setModalViewport] = useState<"desktop" | "mobile">("desktop");
+  const modalBodyRef = useRef<HTMLDivElement | null>(null);
+  const [bodyBox, setBodyBox] = useState({ width: 1000, height: 760 });
+
+  useEffect(() => {
+    if (!open) return;
+    const el = modalBodyRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const update = () => {
+      if (el.clientWidth > 0 && el.clientHeight > 0) {
+        setBodyBox({ width: el.clientWidth, height: el.clientHeight });
+      }
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [open, modalViewport]);
 
   if (!open) return null;
+
+  const embedSrc = appendPreviewFlag(previewSrc, "hideScrollbar=1");
+  const mobileScale = Math.min(
+    1,
+    Math.max(0.42, (bodyBox.height - 28) / PHONE_FRAME_H),
+    Math.max(0.42, (bodyBox.width - 28) / PHONE_FRAME_W),
+  );
 
   return (
     <div
@@ -166,19 +441,33 @@ export function ThemePreviewModal({
             </button>
           </div>
         </div>
-        <div className="card-body p-0 overflow-hidden bg-body-tertiary d-flex justify-content-center" style={{ flex: 1 }}>
-          <iframe
-            key={`${previewSrc}:${modalViewport}`}
-            src={previewSrc}
-            title={`${themeName} interactive preview`}
-            sandbox="allow-scripts allow-same-origin"
-            className={modalViewport === "mobile" ? "my-3 border border-dark border-4 rounded-4 shadow bg-white" : "bg-white"}
-            style={{
-              width: modalViewport === "mobile" ? 390 : "100%",
-              height: modalViewport === "mobile" ? "calc(100% - 2rem)" : "100%",
-              border: 0,
-            }}
-          />
+        <div
+          ref={modalBodyRef}
+          className="card-body p-0 overflow-hidden bg-body-tertiary d-flex align-items-center justify-content-center"
+          style={{ flex: 1 }}
+        >
+          {modalViewport === "mobile" ? (
+            <MobilePhoneMockup
+              key={`${embedSrc}:mobile`}
+              src={embedSrc}
+              title={`${themeName} mobile preview`}
+              scale={mobileScale}
+            />
+          ) : (
+            <iframe
+              key={`${embedSrc}:desktop`}
+              src={embedSrc}
+              title={`${themeName} interactive preview`}
+              sandbox="allow-scripts allow-same-origin"
+              className="bg-white"
+              onLoad={(e) => injectHideScrollbar(e.currentTarget)}
+              style={{
+                width: "100%",
+                height: "100%",
+                border: 0,
+              }}
+            />
+          )}
         </div>
       </div>
     </div>
@@ -211,6 +500,7 @@ export function ThemeMiniPreview({
   }, []);
 
   const src = buildThemePreviewSrc(themeId);
+  const thumbSrc = appendPreviewFlag(src, "hideScrollbar=1");
   const scale = Math.min(1, Math.max(0.18, wrapWidth / DESKTOP_VIEWPORT_W));
 
   return (
@@ -246,11 +536,14 @@ export function ThemeMiniPreview({
           }}
         >
           <iframe
-            src={src}
+            src={thumbSrc}
             title={`${themeName} thumbnail`}
             sandbox="allow-scripts allow-same-origin"
             loading="lazy"
-            onLoad={() => setLoaded(true)}
+            onLoad={(e) => {
+              injectHideScrollbar(e.currentTarget);
+              setLoaded(true);
+            }}
             style={{ width: DESKTOP_VIEWPORT_W, height: DESKTOP_VIEWPORT_H, border: 0 }}
           />
         </div>

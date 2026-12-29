@@ -1415,6 +1415,498 @@ async function seedFlyrootsAll(): Promise<void> {
  * PUBLIC ORCHESTRATOR
  * ========================================================================== */
 
+/* ============================================================================
+ * 6. MAGIC TEETH CLEANER SEEDS (Product + Custom Fields + 5 Modules + FAQ + Form)
+ * ========================================================================== */
+
+async function seedMagicTeethCleaner(): Promise<void> {
+  const resolveAsset = createThemeAssetResolver("magic-teeth-cleaner");
+
+  await ensureCustomFieldGroup({
+    name: "Magic Teeth Product Details",
+    slug: "magic-teeth-product-details",
+    module: "products",
+    fields: [
+      { label: "Tagline", name: "tagline", type: "text", defaultValue: "Whiter Teeth • Fresher Breath • Better Smile" },
+      { label: "Net Weight", name: "net_weight", type: "text", defaultValue: "50ml" },
+      { label: "SKU Code", name: "sku", type: "text", defaultValue: "MTC-50ML-001" },
+      {
+        label: "Formula Label Statement",
+        name: "formula_statement",
+        type: "text",
+        defaultValue: "100% Natural Formula (as printed on product packaging)",
+      },
+      { label: "Contact Person", name: "contact_person", type: "text", defaultValue: "Manish Patidar" },
+      { label: "Support Phone", name: "support_phone", type: "text", defaultValue: "+91 83052 23355" },
+      { label: "WhatsApp Number (digits)", name: "whatsapp_number", type: "text", defaultValue: "918305223355" },
+      { label: "Support Email", name: "support_email", type: "text", defaultValue: "support@magicteethcleaner.example" },
+      {
+        label: "Support Address",
+        name: "support_address",
+        type: "textarea",
+        defaultValue: "301 Amar Tower, Infront of Sayaji Hotel, Indore – 452010",
+      },
+      {
+        label: "Support Hours",
+        name: "support_hours",
+        type: "text",
+        defaultValue: "Monday – Saturday, 10:00 AM – 7:00 PM IST",
+      },
+      {
+        label: "Google Maps Embed URL",
+        name: "google_maps_embed_url",
+        type: "textarea",
+        defaultValue:
+          "https://maps.google.com/maps?q=Amar%20Tower%2C%20Sayaji%20Hotel%2C%20Indore%20452010&t=&z=16&ie=UTF8&iwloc=&output=embed",
+      },
+      {
+        label: "Google Maps Link URL",
+        name: "google_maps_link_url",
+        type: "text",
+        defaultValue: "https://www.google.com/maps/search/?api=1&query=Amar+Tower+Sayaji+Hotel+Indore+452010",
+      },
+      { label: "Verified Ingredients (one per line)", name: "verified_ingredients", type: "textarea", defaultValue: "" },
+      {
+        label: "Ingredients Disclosure Note",
+        name: "verified_ingredients_note",
+        type: "textarea",
+        defaultValue:
+          "Packaging indicates '100% Natural Formula'. Detailed verified ingredient listing will appear here once finalized manufacturer ingredient documentation is added in Product Custom Fields.",
+      },
+      {
+        label: "Directions Packaging Guidance",
+        name: "directions_label_guidance",
+        type: "text",
+        defaultValue: "Safe & Gentle — For daily use (printed on packaging).",
+      },
+      { label: "Verified Directions Steps (one per line)", name: "verified_directions", type: "textarea", defaultValue: "" },
+      {
+        label: "Directions Disclosure Note",
+        name: "verified_directions_note",
+        type: "textarea",
+        defaultValue:
+          "Always follow the verified usage instructions printed on your delivered Magic Teeth Cleaner 50ml packaging or insert. Need assistance before ordering? Reach out to our customer care team via WhatsApp or phone.",
+      },
+      { label: "Razorpay Key ID (optional)", name: "razorpay_key_id", type: "text", defaultValue: "" },
+    ],
+  });
+
+  const { bySlug } = await ensureCategories(
+    "product",
+    [{ name: "Oral Care", slug: "oral-care", isFeatured: true, imagePath: "assets/images/bottle-main.webp" }],
+    resolveAsset,
+  );
+
+  await ensureProducts(
+    [
+      {
+        name: "Magic Teeth Cleaner – 50ml",
+        slug: "magic-teeth-cleaner-50ml",
+        sku: "MTC-50ML-001",
+        price: 999,
+        mrp: 999,
+        featured: true,
+        hot: true,
+        trending: true,
+        recommended: true,
+        categorySlugs: ["oral-care"],
+        imagePath: "assets/images/bottle-main.webp",
+        galleryPaths: [
+          "assets/images/bottle-main.webp",
+          "assets/images/box-packaging.webp",
+          "assets/images/bottle-label-detail.webp",
+          "assets/images/box-side-panel.webp",
+        ],
+        shortDescription:
+          "Preserve a confident daily routine with the sealed 50ml glass bottle of Magic Teeth Cleaner. Easy to order online with transparent pricing, Cash on Delivery, or direct WhatsApp assistance.",
+        description:
+          "Magic Teeth Cleaner (50ml) is a gentle daily dental-care solution packaged in a clear 50ml glass bottle. Formulated to support everyday smile care, it helps gently remove surface stains from daily food and beverages while promoting fresh breath.",
+        customFields: {
+          tagline: "Whiter Teeth • Fresher Breath • Better Smile",
+          net_weight: "50ml",
+          sku: "MTC-50ML-001",
+          formula_statement: "100% Natural Formula (as printed on product packaging)",
+          contact_person: "Manish Patidar",
+          support_phone: "+91 83052 23355",
+          whatsapp_number: "918305223355",
+          support_email: "support@magicteethcleaner.example",
+          support_address: "301 Amar Tower, Infront of Sayaji Hotel, Indore – 452010",
+          support_hours: "Monday – Saturday, 10:00 AM – 7:00 PM IST",
+          google_maps_embed_url:
+            "https://maps.google.com/maps?q=Amar%20Tower%2C%20Sayaji%20Hotel%2C%20Indore%20452010&t=&z=16&ie=UTF8&iwloc=&output=embed",
+          google_maps_link_url:
+            "https://www.google.com/maps/search/?api=1&query=Amar+Tower+Sayaji+Hotel+Indore+452010",
+          verified_ingredients: "",
+          verified_ingredients_note:
+            "Packaging indicates '100% Natural Formula'. Detailed verified ingredient listing will appear here once finalized manufacturer ingredient documentation is added in Product Custom Fields.",
+          directions_label_guidance: "Safe & Gentle — For daily use (printed on packaging).",
+          verified_directions: "",
+          verified_directions_note:
+            "Always follow the verified usage instructions printed on your delivered Magic Teeth Cleaner 50ml packaging or insert. Need assistance before ordering? Reach out to our customer care team via WhatsApp or phone.",
+          razorpay_key_id: "",
+        },
+      },
+    ],
+    bySlug,
+    resolveAsset,
+  );
+
+  await ensureFaq({
+    slug: "magic-teeth-qa",
+    title: "Magic Teeth Cleaner FAQs",
+    items: [
+      {
+        question: "What is Magic Teeth Cleaner and what size does it come in?",
+        answer:
+          "Magic Teeth Cleaner is an everyday oral-care liquid formula designed for gentle daily use to help remove surface stains and support fresh breath. Each bottle contains 50ml (NET WT. 50 ml) in sealed retail box packaging priced at MRP ₹999.",
+      },
+      {
+        question: "Is Magic Teeth Cleaner designed for daily use?",
+        answer:
+          "Yes. As indicated on the official product packaging ('Safe & Gentle — For daily use'), it is intended to complement a gentle daily oral-care routine. Always follow the manufacturer instructions printed on your product package.",
+      },
+      {
+        question: "How can I place an order for Magic Teeth Cleaner?",
+        answer:
+          "You can add the 50ml pack directly to your shopping cart on this website and complete checkout, use the 'Buy Now' button for immediate checkout, or click 'Order on WhatsApp' to send a pre-filled order message straight to our official support desk (+91 83052 23355).",
+      },
+      {
+        question: "Are online payments like Razorpay supported?",
+        answer:
+          "Cash on Delivery and WhatsApp-assisted UPI/order confirmation are ready immediately, and the checkout architecture is pre-configured for Razorpay online payments whenever your merchant key is activated.",
+      },
+      {
+        question: "Where can I view detailed ingredients and usage instructions?",
+        answer:
+          "Verified product details appear on the Product page and on the physical retail packaging. Only verified manufacturer-provided ingredients and usage directions are published on our site. Feel free to contact our support team at +91 83052 23355 if you have product questions before ordering.",
+      },
+    ],
+  });
+
+  await ensureForm({
+    name: "Contact Us",
+    slug: "contact",
+    successMessage: "Thank you for reaching out! Our Alpha Lifestyle customer support team will respond shortly.",
+    fields: [
+      { type: "text", name: "name", label: "Full Name", placeholder: "Enter your full name", required: true, width: 12 },
+      { type: "text", name: "phone", label: "Phone Number", placeholder: "+91 98765 43210", required: true, width: 6 },
+      { type: "email", name: "email", label: "Email Address", placeholder: "you@example.com", required: true, width: 6 },
+      {
+        type: "textarea",
+        name: "message",
+        label: "Message",
+        placeholder: "Write your question, order inquiry, or message...",
+        required: true,
+        rows: 5,
+        width: 12,
+      },
+    ],
+  });
+
+  const specs: ModuleSeedSpec[] = [
+    {
+      name: "Trust Assurances",
+      slug: "mtc-trust-strip",
+      icon: "shield-check",
+      slugKey: "title",
+      layout: [
+        col("c_main", 12, [
+          {
+            id: "s_main",
+            title: "Trust Item",
+            rows: [
+              [[6, txt("f1", "Title", "title", { required: true, show_column: true, enable_search: true })], [6, txt("f2", "Subtitle", "subtitle", { show_column: true })]],
+              [[6, txt("f3", "Icon Key (shield, bottle, whatsapp, truck)", "icon_key", { default_value: "shield" })], [6, num("f4", "Sort Order", "sort_order", { default_value: "1", show_column: true })]],
+            ],
+          },
+        ]),
+      ],
+      records: [
+        { values: { title: "Gentle Daily Formula", subtitle: "Designed for comfortable everyday care", icon_key: "shield", sort_order: "1" } },
+        { values: { title: "50ml Sealed Glass Bottle", subtitle: "Authentic Alpha Lifestyle packaging", icon_key: "bottle", sort_order: "2" } },
+        { values: { title: "WhatsApp Order Desk", subtitle: "Direct guidance at +91 83052 23355", icon_key: "whatsapp", sort_order: "3" } },
+        { values: { title: "Pan-India Dispatch", subtitle: "COD & WhatsApp-assisted checkout", icon_key: "truck", sort_order: "4" } },
+      ],
+    },
+    {
+      name: "Oral-Care Benefits",
+      slug: "mtc-benefits",
+      icon: "award",
+      slugKey: "title",
+      layout: [
+        col("c_main", 12, [
+          {
+            id: "s_main",
+            title: "Benefit Card",
+            rows: [
+              [[12, txt("f1", "Title", "title", { required: true, show_column: true, enable_search: true })]],
+              [[12, area("f2", "Description", "description")]],
+              [
+                [5, txt("f3", "Icon CSS Class", "icon_class", { default_value: "card__icon" })],
+                [4, txt("f4", "Icon Key (sparkles, wind, leaf, clock)", "icon_key", { default_value: "sparkles" })],
+                [3, num("f5", "Sort Order", "sort_order", { default_value: "1", show_column: true })],
+              ],
+            ],
+          },
+        ]),
+      ],
+      records: [
+        {
+          values: {
+            title: "Helps Remove Surface Stains",
+            description: "Assists in gently lifting everyday tea, coffee, and food surface stains to support natural tooth brightness.",
+            icon_class: "card__icon",
+            icon_key: "sparkles",
+            sort_order: "1",
+          },
+        },
+        {
+          values: {
+            title: "Supports Fresh Breath",
+            description: "Targets odor-causing buildup for a crisp, clean mouthfeel that keeps your breath feeling refreshed.",
+            icon_class: "card__icon card__icon--green",
+            icon_key: "wind",
+            sort_order: "2",
+          },
+        },
+        {
+          values: {
+            title: "Gentle Dental-Care Formula",
+            description: "Labeled 100% Natural Formula on packaging and crafted to be safe and gentle for regular daily hygiene.",
+            icon_class: "card__icon",
+            icon_key: "leaf",
+            sort_order: "3",
+          },
+        },
+        {
+          values: {
+            title: "Easy Daily-Use Experience",
+            description: "Clean 50ml glass bottle format fits effortlessly on your bathroom shelf or inside a travel pouch.",
+            icon_class: "card__icon card__icon--green",
+            icon_key: "clock",
+            sort_order: "4",
+          },
+        },
+      ],
+    },
+    {
+      name: "Features & Highlights",
+      slug: "mtc-features",
+      icon: "stars",
+      slugKey: "title",
+      layout: [
+        col("c_main", 12, [
+          {
+            id: "s_main",
+            title: "Feature Card",
+            rows: [
+              [[8, txt("f1", "Title", "title", { required: true, show_column: true, enable_search: true })], [4, txt("f2", "Section Group (home, product, why-choose)", "section_group", { default_value: "home", show_column: true })]],
+              [[12, area("f3", "Description", "description")]],
+              [
+                [5, txt("f4", "Icon CSS Class", "icon_class", { default_value: "card__icon" })],
+                [4, txt("f5", "Icon Key (tooth, herb, label, sparkles, wind, shield, tag, pack, phone)", "icon_key", { default_value: "tooth" })],
+                [3, num("f6", "Sort Order", "sort_order", { default_value: "1", show_column: true })],
+              ],
+            ],
+          },
+        ]),
+      ],
+      records: [
+        {
+          values: {
+            title: "Restores Natural Clean Look",
+            description: "Supports cleaner-looking teeth by gently caring for daily surface buildup without aggressive grit.",
+            section_group: "home",
+            icon_class: "card__icon",
+            icon_key: "tooth",
+            sort_order: "1",
+          },
+        },
+        {
+          values: {
+            title: "100% Natural Formula Label",
+            description: "Clearly identified on both bottle and box packaging for customers seeking gentle botanical-focused daily care.",
+            section_group: "home",
+            icon_class: "card__icon card__icon--green",
+            icon_key: "herb",
+            sort_order: "2",
+          },
+        },
+        {
+          values: {
+            title: "Sealed 50ml Glass Bottle",
+            description: "Transparent glass container with wide top and crisp wrap-around waterproof-style label inside a protective box.",
+            section_group: "home",
+            icon_class: "card__icon",
+            icon_key: "label",
+            sort_order: "3",
+          },
+        },
+        {
+          values: {
+            title: "Surface Stain Care",
+            description: "Helps diminish day-to-day surface dullness from beverages and meals for a cleaner tooth surface.",
+            section_group: "product",
+            icon_class: "card__icon",
+            icon_key: "sparkles",
+            sort_order: "1",
+          },
+        },
+        {
+          values: {
+            title: "Fresh Breath Confidence",
+            description: "Helps neutralize unpleasant mouth odors so your breath stays clean and welcoming.",
+            section_group: "product",
+            icon_class: "card__icon card__icon--green",
+            icon_key: "wind",
+            sort_order: "2",
+          },
+        },
+        {
+          values: {
+            title: "Gentle Daily Packaging",
+            description: "Sturdy 50ml transparent bottle enclosed in a labelled protective carton for safe storage.",
+            section_group: "product",
+            icon_class: "card__icon",
+            icon_key: "shield",
+            sort_order: "3",
+          },
+        },
+        {
+          values: {
+            title: "Safe & Gentle Focus",
+            description: "Formulated and labeled for gentle daily oral-care comfort without harsh sensations.",
+            section_group: "why-choose",
+            icon_class: "card__icon",
+            icon_key: "shield",
+            sort_order: "1",
+          },
+        },
+        {
+          values: {
+            title: "Clear ₹999 Pricing",
+            description: "One transparent MRP of ₹999 for the full 50ml sealed pack with zero hidden charges.",
+            section_group: "why-choose",
+            icon_class: "card__icon card__icon--green",
+            icon_key: "tag",
+            sort_order: "2",
+          },
+        },
+        {
+          values: {
+            title: "Authentic Packaging",
+            description: "Crisp bottle and retail box design with clear product highlights printed right on the pack.",
+            section_group: "why-choose",
+            icon_class: "card__icon",
+            icon_key: "pack",
+            sort_order: "3",
+          },
+        },
+        {
+          values: {
+            title: "Real Support Team",
+            description: "Direct access to our support desk via phone, WhatsApp, and our contact page whenever you need help.",
+            section_group: "why-choose",
+            icon_class: "card__icon card__icon--green",
+            icon_key: "phone",
+            sort_order: "4",
+          },
+        },
+      ],
+    },
+    {
+      name: "Product Specifications",
+      slug: "mtc-specs",
+      icon: "list-check",
+      slugKey: "spec_label",
+      layout: [
+        col("c_main", 12, [
+          {
+            id: "s_main",
+            title: "Specification Row",
+            rows: [
+              [[5, txt("f1", "Specification Label", "spec_label", { required: true, show_column: true })], [5, txt("f2", "Specification Value", "spec_value", { required: true, show_column: true })], [2, num("f3", "Sort Order", "sort_order", { default_value: "1", show_column: true })]],
+            ],
+          },
+        ]),
+      ],
+      records: [
+        { values: { spec_label: "Product Name", spec_value: "Magic Teeth Cleaner", sort_order: "1" } },
+        { values: { spec_label: "Net Volume / Size", spec_value: "50ml (NET WT. 50 ml)", sort_order: "2" } },
+        { values: { spec_label: "Maximum Retail Price (MRP)", spec_value: "₹999 (Inclusive of applicable taxes)", sort_order: "3" } },
+        { values: { spec_label: "Brand Tagline", spec_value: "A Cleaner Smile Every Day", sort_order: "4" } },
+        { values: { spec_label: "Packaging Statement", spec_value: "100% Natural Formula • Removes Stains • Fights Bad Breath • Safe & Gentle", sort_order: "5" } },
+        { values: { spec_label: "Container & Carton", spec_value: "Clear Glass Bottle (50ml) inside Sealed Printed Retail Box", sort_order: "6" } },
+        { values: { spec_label: "Brand / Support House", spec_value: "Alpha Lifestyle (+91 83052 23355)", sort_order: "7" } },
+      ],
+    },
+    {
+      name: "Customer Testimonials",
+      slug: "mtc-testimonials",
+      icon: "chat-quote",
+      slugKey: "title",
+      layout: [
+        col("c_main", 12, [
+          {
+            id: "s_main",
+            title: "Testimonial Entry",
+            rows: [
+              [[6, txt("f1", "Headline / Title", "title", { required: true, show_column: true, enable_search: true })], [6, txt("f2", "Badge (leave empty for live reviews)", "badge", { default_value: "Sample Review Placeholder" })]],
+              [[12, area("f3", "Quote", "quote", { required: true })]],
+              [
+                [5, txt("f4", "Author Name", "author_name", { required: true, show_column: true })],
+                [4, txt("f5", "Location / Note", "location", { show_column: true })],
+                [3, num("f6", "Rating (1-5) / Order", "rating", { default_value: "5" })],
+              ],
+              [[12, num("f7", "Sort Order", "sort_order", { default_value: "1", show_column: true })]],
+            ],
+          },
+        ]),
+      ],
+      records: [
+        {
+          values: {
+            title: "Clean & Refreshing Daily Feel",
+            badge: "Sample Review Placeholder",
+            quote:
+              "Sample placeholder review: Really appreciate the clean 50ml glass bottle packaging and gentle daily experience without harsh aftertaste.",
+            author_name: "Aarav S.",
+            location: "Indore, MP • Sample Preview Entry",
+            rating: "5",
+            sort_order: "1",
+          },
+        },
+        {
+          values: {
+            title: "Easy Addition to Morning Routine",
+            badge: "Sample Review Placeholder",
+            quote:
+              "Sample placeholder review: Breath feels noticeably fresher and ordering directly through WhatsApp support was quick and transparent.",
+            author_name: "Priya M.",
+            location: "Pune, MH • Sample Preview Entry",
+            rating: "5",
+            sort_order: "2",
+          },
+        },
+        {
+          values: {
+            title: "Well Packaged & Simple to Use",
+            badge: "Sample Review Placeholder",
+            quote:
+              "Sample placeholder review: Neat packaging with clear branding and helpful customer care when checking delivery timelines.",
+            author_name: "Rohan K.",
+            location: "Jaipur, RJ • Sample Preview Entry",
+            rating: "5",
+            sort_order: "3",
+          },
+        },
+      ],
+    },
+  ];
+
+  await seedModulesFromSpecs(specs, resolveAsset);
+}
+
 export async function seedThemeResources(themeId: string): Promise<void> {
   const cleanId = String(themeId ?? "").trim();
   if (!cleanId) return;
@@ -1436,6 +1928,9 @@ export async function seedThemeResources(themeId: string): Promise<void> {
     case "flyroots":
       await seedFlyrootsAll();
       break;
+    case "magic-teeth-cleaner":
+      await seedMagicTeethCleaner();
+      break;
     default:
       break;
   }
@@ -1450,6 +1945,7 @@ const SUPPORTED_SEED_THEMES = new Set([
   "tour-travel-third",
   "travel",
   "flyroots",
+  "magic-teeth-cleaner",
 ]);
 
 /**
