@@ -28,34 +28,45 @@ export async function requireCustomer(back: string): Promise<CurrentCustomer> {
 }
 
 export function AccountShell({ title, active, customer, children }: { title: string; active: string; customer: CurrentCustomer; children: React.ReactNode }) {
+  const initial = (customer.name || customer.email || "A").trim().charAt(0).toUpperCase();
   return (
     <BuiltinScope>
       <PageTitle title={title} trail={active === "/account" ? [] : [{ href: "/account", label: "My Account" }]} />
-      <div className="container py-4">
-        <div className="row g-4">
+      <div className="container py-4 py-lg-5">
+        <div className="row g-4 align-items-start">
           <aside className="col-lg-3">
-            <div className="card">
-              <div className="card-body">
-                <div className="fw-semibold">{customer.name}</div>
-                <div className="small text-body-secondary text-break">{customer.email || customer.phone}</div>
+            <div className="card site-acct-sidebar">
+              <div className="site-acct-user">
+                <div className="site-acct-avatar" aria-hidden="true">
+                  {initial}
+                </div>
+                <div className="min-w-0">
+                  <div className="fw-bold text-truncate">{customer.name}</div>
+                  <div className="small text-body-secondary text-truncate">{customer.email || customer.phone}</div>
+                </div>
               </div>
-              <div className="list-group list-group-flush">
+              <nav className="site-acct-nav" aria-label="Account navigation">
                 {LINKS.map((link) => (
-                  <Link key={link.href} href={link.href} className={`list-group-item list-group-item-action ${active === link.href ? "active" : ""}`} aria-current={active === link.href ? "page" : undefined}>
-                    <i className={`bi bi-${link.icon} me-2`} aria-hidden="true" />
-                    {link.label}
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    className={`site-acct-link ${active === link.href ? "is-active" : ""}`}
+                    aria-current={active === link.href ? "page" : undefined}
+                  >
+                    <i className={`bi bi-${link.icon}`} aria-hidden="true" />
+                    <span>{link.label}</span>
                   </Link>
                 ))}
-                <form action={logoutAction}>
-                  <button type="submit" className="list-group-item list-group-item-action text-danger">
-                    <i className="bi bi-box-arrow-right me-2" aria-hidden="true" />
-                    Sign out
+                <form action={logoutAction} className="mt-2 pt-2 border-top">
+                  <button type="submit" className="site-acct-link site-acct-signout w-100 text-start">
+                    <i className="bi bi-box-arrow-right" aria-hidden="true" />
+                    <span>Sign out</span>
                   </button>
                 </form>
-              </div>
+              </nav>
             </div>
           </aside>
-          <div className="col-lg-9">{children}</div>
+          <div className="col-lg-9 u-stack">{children}</div>
         </div>
       </div>
     </BuiltinScope>

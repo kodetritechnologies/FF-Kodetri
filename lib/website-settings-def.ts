@@ -1,5 +1,6 @@
 /** Website Setting (Store Setting on the reference screen): what each card stores. Plain data for both sides. */
 export const LOGO_FIELDS = [
+  { key: "favicon", label: "Favicon (Browser Tab Icon)" },
   { key: "primary_logo", label: "Primary Logo" },
   { key: "secondary_logo", label: "Secondary Logo" },
   { key: "header_logo_light", label: "Header Logo (Light)" },

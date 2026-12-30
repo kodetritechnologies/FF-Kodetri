@@ -71,7 +71,7 @@ export function writeRequestLogConfig(config: RequestLogConfig, websiteId?: stri
   cachedByFile.delete(file);
 }
 
-const SKIP = /^\/(media|site|vendor|themes|uploads|fonts)\/|^\/(favicon\.ico|apple-touch-icon[^/]*)$|^\/api\/(health|track)(\/|$)|^\/api\/admin\/notifications(\/|$)|^\/\.well-known\/|\.(css|js|map|png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|mp4|webm)$/i;
+const SKIP = /^\/(media|site|vendor|themes|uploads|fonts)\/|^\/(favicon\.ico|apple-touch-icon[^/]*)$|^\/api\/(health|track|site\/icon)(\/|$)|^\/api\/admin\/notifications(\/|$)|^\/\.well-known\/|\.(css|js|map|png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|mp4|webm)$/i;
 const BOT = /bot|crawl|spider|slurp|facebookexternalhit|preview|headless|lighthouse|monitor|uptime|curl|wget|python|httpx|axios|node-fetch|undici|go-http|java\/|okhttp|libwww|scrapy|puppeteer|playwright|selenium/i;
 
 export function requestKind(pathname: string): SpoolEntry["kind"] {

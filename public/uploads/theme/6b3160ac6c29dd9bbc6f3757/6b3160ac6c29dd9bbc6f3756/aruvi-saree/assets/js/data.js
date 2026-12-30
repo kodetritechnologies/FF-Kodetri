@@ -574,11 +574,26 @@
 
     const products = Array.isArray(db.products) ? db.products : null;
     if (products) {
+      const variantMap = {};
+      products.forEach((p) => {
+        const vid = Array.isArray(p.variants) && p.variants[0] ? String(p.variants[0].id || '') : '';
+        if (!vid) return;
+        variantMap[p.slug] = vid;
+        variantMap[p.slug + '-saree'] = vid;
+        variantMap['look-' + p.slug + '-full'] = vid;
+        variantMap['look-' + p.slug] = vid;
+        if (p.id) variantMap[String(p.id)] = vid;
+      });
+      data.productVariantMap = variantMap;
+      data.fallbackVariantId = (products.find((p) => Array.isArray(p.variants) && p.variants[0])?.variants?.[0]?.id || '');
+
       const heroProds = products.filter((p) => String((p.customFields || {}).is_hero_silk) === 'true');
       data.silks = heroProds.map((p) => {
         const cf = p.customFields || {};
+        const vid = Array.isArray(p.variants) && p.variants[0] ? String(p.variants[0].id || '') : '';
         return {
           id: p.slug,
+          variantId: vid,
           name: p.name,
           subtitle: cf.hero_subtitle || p.shortDescription || '',
           price: Number(p.priceMin) || 0,
@@ -638,8 +653,10 @@
       data.allSarees = foreverProds.map((p) => {
         const cf = p.customFields || {};
         const catKind = (p.categories || []).find((c) => c.slug !== 'forever-sarees');
+        const vid = Array.isArray(p.variants) && p.variants[0] ? String(p.variants[0].id || '') : '';
         return {
           id: p.slug,
+          variantId: vid,
           name: p.name,
           kind: cf.silk_type || (catKind ? catKind.name : 'Kanjivaram'),
           colour: cf.colour_group || 'Gold & Ivory',
@@ -659,8 +676,10 @@
       data.rackItems = rackProds.map((p) => {
         const cf = p.customFields || {};
         const sizes = String(cf.sizes || 'Free Drape, 34, 36, 38, 40').split(',').map((s) => s.trim()).filter(Boolean);
+        const vid = Array.isArray(p.variants) && p.variants[0] ? String(p.variants[0].id || '') : '';
         return {
           id: p.slug,
+          variantId: vid,
           name: p.name,
           typeLabel: cf.silk_type || p.shortDescription || 'Silk saree',
           cats: (p.categories || []).map((c) => c.slug),

@@ -2,12 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { placeOrderAction, quoteAction, regionsAction, verifyRazorpayAction } from "@/app/(site)/store-actions";
+import { placeOrderAction, quoteAction, verifyRazorpayAction } from "@/app/(site)/store-actions";
+import { RegionSelect, type RegionOption } from "./region-select";
 import { DONATION_PRESETS, MAX_DONATION } from "@/lib/store/donation-def";
 import type { Quote } from "@/lib/store/orders";
 import { money } from "./money";
 
-type Option = { id: string; name: string };
+type Option = RegionOption;
 
 declare global {
   interface Window {
@@ -26,33 +27,6 @@ function loadRazorpay(): Promise<void> {
   });
 }
 
-function RegionSelect({ id, label, parent, value, onChange }: { id: string; label: string; parent: string | null | undefined; value: string; onChange: (value: string) => void }) {
-  const [options, setOptions] = useState<Option[]>([]);
-  useEffect(() => {
-    let live = true;
-    if (parent === undefined) return;
-    void regionsAction(parent).then((rows) => live && setOptions(rows));
-    return () => {
-      live = false;
-    };
-  }, [parent]);
-  return (
-    <div>
-      <label htmlFor={id} className="form-label small">
-        {label}
-      </label>
-      <select id={id} className="form-select" value={value} disabled={parent === undefined} onChange={(event) => onChange(event.target.value)}>
-        <option value="">Select {label.toLowerCase()}</option>
-        {options.map((option) => (
-          <option key={option.id} value={option.id}>
-            {option.name}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
-}
-
 export function CheckoutView({
   customer,
   addresses,
@@ -60,6 +34,7 @@ export function CheckoutView({
   online,
   codPrepay,
   symbol,
+  initialCountries,
 }: {
   customer: { name: string; phone: string };
   addresses: Array<{ id: string; label: string; countryId: string; stateId: string; isDefault: boolean }>;
@@ -67,6 +42,7 @@ export function CheckoutView({
   online: Option[];
   codPrepay: number;
   symbol: string;
+  initialCountries?: RegionOption[];
 }) {
   const router = useRouter();
   const [addressId, setAddressId] = useState(addresses.find((row) => row.isDefault)?.id ?? addresses[0]?.id ?? "new");
@@ -157,12 +133,12 @@ export function CheckoutView({
             {addresses.length ? (
               <div className="u-stack">
                 {addresses.map((row) => (
-                  <label key={row.id} className="form-check border rounded p-2 ps-5 mb-0" data-testid="saved-address">
+                  <label key={row.id} className={`form-check border rounded p-2 ps-5 mb-0 store-choice ${addressId === row.id ? "is-selected" : ""}`} data-testid="saved-address">
                     <input className="form-check-input" type="radio" name="address" checked={addressId === row.id} onChange={() => setAddressId(row.id)} />
                     <span className="small">{row.label}</span>
                   </label>
                 ))}
-                <label className="form-check border rounded p-2 ps-5 mb-0">
+                <label className={`form-check border rounded p-2 ps-5 mb-0 store-choice ${addressId === "new" ? "is-selected" : ""}`}>
                   <input className="form-check-input" type="radio" name="address" checked={addressId === "new"} onChange={() => setAddressId("new")} />
                   <span className="small">Use a new address</span>
                 </label>
@@ -176,7 +152,7 @@ export function CheckoutView({
                 <div className="col-md-6">{field("landmark", "Landmark (optional)")}</div>
                 <div className="col-md-6">{field("city", "City", { autoComplete: "address-level2" })}</div>
                 <div className="col-md-4">
-                  <RegionSelect id="co-country" label="Country" parent={null} value={form.country_id} onChange={(value) => setForm({ ...form, country_id: value, state_id: "" })} />
+                  <RegionSelect id="co-country" label="Country" parent={null} initialOptions={initialCountries} value={form.country_id} onChange={(value) => setForm({ ...form, country_id: value, state_id: "" })} />
                 </div>
                 <div className="col-md-4">
                   <RegionSelect id="co-state" label="State" parent={form.country_id || undefined} value={form.state_id} onChange={(value) => setForm({ ...form, state_id: value })} />
@@ -197,7 +173,7 @@ export function CheckoutView({
             <h2 className="h5 mb-0">Payment</h2>
             {methods.length === 0 ? <div className="alert alert-warning mb-0">No payment method is available. Please contact the store.</div> : null}
             {methods.map((option) => (
-              <label key={option.id} className="form-check border rounded p-2 ps-5 mb-0" data-testid="pay-method">
+              <label key={option.id} className={`form-check border rounded p-2 ps-5 mb-0 store-choice ${method === option.id ? "is-selected" : ""}`} data-testid="pay-method">
                 <input className="form-check-input" type="radio" name="method" value={option.id} checked={method === option.id} onChange={() => setMethod(option.id)} />
                 <span>{option.name}</span>
               </label>

@@ -141,7 +141,12 @@ export function proxy(request: NextRequest) {
         note(307);
         return NextResponse.redirect(new URL("/admin/login?suspended=1", request.url));
       }
-    } else if (!pathname.startsWith("/vendor/") && !pathname.startsWith("/site/") && pathname !== "/api/health") {
+    } else if (
+      !pathname.startsWith("/vendor/") &&
+      !pathname.startsWith("/site/") &&
+      pathname !== "/api/health" &&
+      pathname !== "/api/site/icon"
+    ) {
       note(503);
       return new NextResponse(
         '<!doctype html><html><body style="font-family:system-ui,sans-serif;max-width:520px;margin:6rem auto;padding:2rem;text-align:center"><h1>Website unavailable</h1><p style="color:#64748b">This website is currently unavailable. Please check back later.</p></body></html>',

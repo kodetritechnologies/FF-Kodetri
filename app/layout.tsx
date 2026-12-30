@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { platformIconsMetadata } from "@/lib/site/favicon";
 
 export const metadata: Metadata = {
   title: { default: "Standalone", template: "%s · Standalone" },
   description: "Single-website builder",
+  icons: platformIconsMetadata(),
 };
 
 /**

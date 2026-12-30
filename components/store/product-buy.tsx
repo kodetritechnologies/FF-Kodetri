@@ -152,7 +152,14 @@ export function ProductBuy({ product, symbol, signedIn, saved: initiallySaved, i
             aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
             onClick={async () => {
               if (!signedIn) {
-                router.push(`/account/login?next=${encodeURIComponent(window.location.pathname)}`);
+                if (typeof window.openSiteAuthModal === "function") {
+                  window.openSiteAuthModal({
+                    tab: "login",
+                    banner: "Sign in or create an account to save products to your wishlist.",
+                  });
+                } else {
+                  router.push(`/account/login?next=${encodeURIComponent(window.location.pathname)}`);
+                }
                 return;
               }
               const result = await toggleWishlistAction(product.id);

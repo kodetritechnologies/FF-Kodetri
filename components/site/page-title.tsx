@@ -1,3 +1,5 @@
+import fs from "fs";
+import path from "path";
 import Link from "next/link";
 import { resolveActiveTheme } from "@/lib/theme/loader";
 
@@ -13,6 +15,29 @@ export async function PageTitle({
 }) {
   const theme = await resolveActiveTheme();
   if (theme) {
+    if (theme.info.id === "magic-teeth-cleaner") {
+      return (
+        <section className="page-hero mtc-page-hero">
+          <div className="container">
+            <nav aria-label="Breadcrumb" className="mtc-breadcrumb">
+              <Link href="/">Home</Link>
+              {trail.map((crumb) => (
+                <span key={crumb.href} className="mtc-breadcrumb__item">
+                  <span aria-hidden="true">/</span>
+                  <Link href={crumb.href}>{crumb.label}</Link>
+                </span>
+              ))}
+              <span aria-hidden="true">/</span>
+              <span aria-current="page" className="mtc-breadcrumb__current">
+                {title}
+              </span>
+            </nav>
+            <h1 className="page-hero__title">{title}</h1>
+            {meta ? <div className="page-hero__subtitle mt-2">{meta}</div> : null}
+          </div>
+        </section>
+      );
+    }
     if (theme.info.id === "flyroots") {
       return (
         <section className="ahero pdhero">
@@ -43,36 +68,65 @@ export async function PageTitle({
         </section>
       );
     }
-    return (
-      <div
-        className="breadcumb-wrapper"
-        style={{
-          backgroundImage:
-            'linear-gradient(180deg, rgba(17,61,72,0.58), rgba(11,31,42,0.72)), url("/theme/assets/img/bg/breadcumb-bg.jpg")',
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-        }}
-      >
-        <div className="container">
-          <div className="breadcumb-content">
-            <h1 className="breadcumb-title">{title}</h1>
-            <ul className="breadcumb-menu">
-              <li>
-                <Link href="/">Home</Link>
-              </li>
-              {trail.map((crumb) => (
-                <li key={crumb.href}>
-                  <Link href={crumb.href}>{crumb.label}</Link>
+    const hasTourmBanner =
+      theme.info.id === "tour-travel-third" ||
+      theme.info.id === "travel" ||
+      fs.existsSync(path.join(/* turbopackIgnore: true */ theme.dir, "assets", "img", "bg", "breadcumb-bg.jpg"));
+
+    if (hasTourmBanner) {
+      return (
+        <div
+          className="breadcumb-wrapper"
+          style={{
+            backgroundImage:
+              'linear-gradient(180deg, rgba(17,61,72,0.58), rgba(11,31,42,0.72)), url("/theme/assets/img/bg/breadcumb-bg.jpg")',
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+          }}
+        >
+          <div className="container">
+            <div className="breadcumb-content">
+              <h1 className="breadcumb-title">{title}</h1>
+              <ul className="breadcumb-menu">
+                <li>
+                  <Link href="/">Home</Link>
                 </li>
-              ))}
-              <li>
-                <span>{title}</span>
-              </li>
-            </ul>
-            {meta ? <div className="mt-3 text-white small">{meta}</div> : null}
+                {trail.map((crumb) => (
+                  <li key={crumb.href}>
+                    <Link href={crumb.href}>{crumb.label}</Link>
+                  </li>
+                ))}
+                <li>
+                  <span>{title}</span>
+                </li>
+              </ul>
+              {meta ? <div className="mt-3 text-white small">{meta}</div> : null}
+            </div>
           </div>
         </div>
-      </div>
+      );
+    }
+
+    return (
+      <section className="site-page-banner">
+        <div className="container">
+          <nav aria-label="Breadcrumb" className="site-page-breadcrumb">
+            <Link href="/">Home</Link>
+            {trail.map((crumb) => (
+              <span key={crumb.href} className="site-page-breadcrumb-item">
+                <span aria-hidden="true">/</span>
+                <Link href={crumb.href}>{crumb.label}</Link>
+              </span>
+            ))}
+            <span aria-hidden="true">/</span>
+            <span aria-current="page" className="site-page-breadcrumb-current">
+              {title}
+            </span>
+          </nav>
+          <h1 className="site-page-title">{title}</h1>
+          {meta ? <div className="site-page-meta mt-2">{meta}</div> : null}
+        </div>
+      </section>
     );
   }
 

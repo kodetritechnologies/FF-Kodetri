@@ -11,6 +11,7 @@ import { RecaptchaTags } from "./recaptcha-tags";
 import { SiteExtras } from "./site-extras";
 import { SitePopup } from "./site-popup";
 import { StoreDock } from "@/components/store/store-dock";
+import { StoreAuthHost } from "@/components/store/store-auth-host";
 import { ThemeFrame } from "./theme-frame";
 import { ThemeScripts } from "./theme-scripts";
 
@@ -51,6 +52,7 @@ export async function ThemedLayout({ children }: { children: React.ReactNode }) 
       ) : null}
       <ThemeFrame nodes={nodes}>{children}</ThemeFrame>
       <StoreDock />
+      <StoreAuthHost />
       <SitePopup />
       <RecaptchaTags />
       <SiteExtras />

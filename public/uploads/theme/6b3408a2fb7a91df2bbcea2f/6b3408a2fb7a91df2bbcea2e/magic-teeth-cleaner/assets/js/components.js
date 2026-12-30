@@ -137,6 +137,23 @@
       '    <div class="lightbox__caption" id="lightbox-caption"></div>' +
       "  </div>" +
       "</div>" +
+      '<div class="auth-backdrop" id="mtc-auth-backdrop" aria-hidden="true"></div>' +
+      '<div class="auth-modal" id="mtc-auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-heading" aria-hidden="true">' +
+      '  <div class="auth-modal__dialog">' +
+      '    <div class="auth-modal__header">' +
+      "      <div>" +
+      '        <span class="eyebrow eyebrow--green" style="font-size:0.7rem;padding:4px 10px;">Customer Account</span>' +
+      '        <h2 class="auth-modal__title" id="auth-modal-heading">Sign In or Create Account</h2>' +
+      "      </div>" +
+      '      <button type="button" class="icon-close" id="close-auth-btn" aria-label="Close account window">&times;</button>' +
+      "    </div>" +
+      '    <div class="auth-modal__tabs" role="tablist" aria-label="Sign in or Sign up">' +
+      '      <button type="button" class="auth-tab is-active" id="auth-tab-login" data-auth-tab="login" role="tab" aria-selected="true">Sign In</button>' +
+      '      <button type="button" class="auth-tab" id="auth-tab-register" data-auth-tab="register" role="tab" aria-selected="false">Create Account</button>' +
+      "    </div>" +
+      '    <div class="auth-modal__body" id="mtc-auth-body"></div>' +
+      "  </div>" +
+      "</div>" +
       '<div class="toast" id="site-toast" role="status" aria-live="polite"></div>';
     document.body.appendChild(container);
   }

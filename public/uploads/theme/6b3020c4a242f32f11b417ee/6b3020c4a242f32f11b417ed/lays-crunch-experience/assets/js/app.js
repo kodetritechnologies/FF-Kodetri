@@ -40,6 +40,75 @@
 
   const toastEl = document.getElementById('toast');
   let toastTimer = null;
+  const serverStoreState = {
+    loaded: false,
+    isStore: false,
+    signedIn: false,
+    customer: null
+  };
+
+  function isPreviewMode() {
+    return Boolean(window.__THEME_DATA__ && window.__THEME_DATA__.preview === true);
+  }
+
+  function isLiveLaysStore() {
+    if (isPreviewMode()) return false;
+    if (serverStoreState.loaded) return Boolean(serverStoreState.isStore);
+    const db = window.__THEME_DATA__;
+    return Boolean(db && db.site && db.site.type === 'ecommerce' && FLAVORS.some((f) => f && f.variantId));
+  }
+
+  function syncLaysStoreHeader() {
+    const acctPill = document.getElementById('lays-account-pill');
+    const live = isLiveLaysStore();
+    if (acctPill) {
+      acctPill.hidden = !live;
+      if (live) {
+        const isSignedIn = Boolean(
+          serverStoreState.signedIn || (window.__SITE_AUTH__ && window.__SITE_AUTH__.signedIn)
+        );
+        const cust = serverStoreState.customer || (window.__SITE_AUTH__ && window.__SITE_AUTH__.customer) || null;
+        if (isSignedIn && cust && cust.name) {
+          const cleanName = String(cust.name).trim();
+          const initial = cleanName.charAt(0).toUpperCase() || 'A';
+          acctPill.href = '/account';
+          acctPill.textContent = initial;
+          acctPill.classList.add('is-avatar');
+          acctPill.title = 'My Account (' + cleanName + ')';
+          acctPill.setAttribute('aria-label', 'My Account (' + cleanName + ')');
+        } else {
+          acctPill.href = '/account/login';
+          acctPill.textContent = 'Sign in';
+          acctPill.classList.remove('is-avatar');
+          acctPill.title = 'Sign in';
+        }
+      }
+    }
+    const disclaimerEl = document.querySelector('.box-disclaimer');
+    if (disclaimerEl && live) {
+      disclaimerEl.textContent = 'REAL STORE CHECKOUT — COD & ONLINE GATEWAYS';
+    }
+  }
+
+  function refreshLaysStoreSession() {
+    syncLaysStoreHeader();
+    if (isPreviewMode() || typeof window.fetch !== 'function') return Promise.resolve(null);
+    return window
+      .fetch('/api/site/cart', { method: 'GET', credentials: 'same-origin', cache: 'no-store' })
+      .then((res) => res.json().catch(() => null))
+      .then((body) => {
+        if (body && body.ok && body.data) {
+          serverStoreState.loaded = true;
+          serverStoreState.isStore = Boolean(body.data.isStore);
+          serverStoreState.signedIn = Boolean(body.data.signedIn);
+          serverStoreState.customer = body.data.customer || null;
+          syncLaysStoreHeader();
+          return body.data;
+        }
+        return null;
+      })
+      .catch(() => null);
+  }
 
   function showToast(msg) {
     if (!toastEl) return;
@@ -700,17 +769,78 @@
       });
     }
 
-    // Checkout Modal
+    // Checkout Modal or Live Store /checkout
     const checkoutTrigger = document.getElementById('box-checkout-btn');
-    if (checkoutTrigger && checkoutModal) {
-      checkoutTrigger.addEventListener('click', () => {
+    if (checkoutTrigger) {
+      checkoutTrigger.addEventListener('click', async () => {
         if (boxItems.length < 3) return;
-        const wrap = document.getElementById('checkout-summary-bags');
-        if (wrap) {
-          wrap.innerHTML = boxItems.map((fi) => `<img src="${window.CrunchScene.getSnapshot(fi)}" alt="${FLAVORS[fi].name}" />`).join('');
+        const flavorIds = boxItems.map((fi) => FLAVORS[fi] && FLAVORS[fi].variantId).filter(Boolean);
+        if (isLiveLaysStore() && flavorIds.length > 0) {
+          const labelEl = document.getElementById('checkout-label');
+          const prevLabel = labelEl ? labelEl.textContent : 'ADD TO BASKET';
+          checkoutTrigger.disabled = true;
+          if (labelEl) labelEl.textContent = 'SAVING PACK...';
+
+          const grouped = new Map();
+          flavorIds.forEach((vid) => grouped.set(vid, (grouped.get(vid) || 0) + 1));
+
+          let lastData = null;
+          let failedMsg = '';
+          for (const [vid, qty] of grouped.entries()) {
+            try {
+              const res = await window.fetch('/api/site/cart', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'add', variantId: vid, quantity: qty })
+              });
+              const json = await res.json().catch(() => null);
+              if (!res.ok || !json || !json.ok) {
+                failedMsg = (json && json.error && json.error.message) || 'Could not add bundle to cart.';
+                break;
+              }
+              lastData = json.data;
+            } catch {
+              failedMsg = 'Connection error. Please try again.';
+              break;
+            }
+          }
+
+          checkoutTrigger.disabled = false;
+          if (labelEl) labelEl.textContent = prevLabel;
+          if (failedMsg) {
+            showToast(failedMsg);
+            return;
+          }
+
+          window.CrunchAudio.playCrunch();
+          const isSignedIn = Boolean(
+            (lastData && lastData.signedIn) ||
+              serverStoreState.signedIn ||
+              (window.__SITE_AUTH__ && window.__SITE_AUTH__.signedIn)
+          );
+          if (isSignedIn) {
+            window.location.assign('/checkout');
+          } else if (typeof window.openSiteAuthModal === 'function') {
+            window.openSiteAuthModal({
+              tab: 'login',
+              next: '/checkout',
+              banner: 'Sign in or create an account to checkout your 3-Pack — items are saved in your cart.'
+            });
+          } else {
+            window.location.assign('/account/login?next=%2Fcheckout');
+          }
+          return;
         }
-        checkoutModal.hidden = false;
-        window.CrunchAudio.playCrunch();
+
+        if (checkoutModal) {
+          const wrap = document.getElementById('checkout-summary-bags');
+          if (wrap) {
+            wrap.innerHTML = boxItems.map((fi) => `<img src="${window.CrunchScene.getSnapshot(fi)}" alt="${FLAVORS[fi].name}" />`).join('');
+          }
+          checkoutModal.hidden = false;
+          window.CrunchAudio.playCrunch();
+        }
       });
     }
 
@@ -950,6 +1080,17 @@
     initHeroInteractions();
     initStoryRail();
     initModalsAndForms();
+    void refreshLaysStoreSession();
+    window.addEventListener('site-auth:changed', (event) => {
+      const detail = event && event.detail ? event.detail : null;
+      if (detail && typeof detail === 'object') {
+        serverStoreState.loaded = true;
+        serverStoreState.isStore = true;
+        serverStoreState.signedIn = Boolean(detail.signedIn);
+        serverStoreState.customer = detail.customer || null;
+        syncLaysStoreHeader();
+      }
+    });
 
     const bootStart = performance.now();
     const safetyTimer = setTimeout(() => {

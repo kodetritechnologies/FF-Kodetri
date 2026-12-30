@@ -52,8 +52,13 @@
       websiteDisplay: "www.magicteethcleaner.com"
     },
 
+    store: {
+      enabled: false
+    },
+
     product: {
       id: "magic-teeth-cleaner-50ml",
+      variantId: "",
       sku: "MTC-50ML-001",
       name: "Magic Teeth Cleaner",
       fullName: "Magic Teeth Cleaner – 50ml",
@@ -201,9 +206,14 @@
     var td = global.__THEME_DATA__;
     if (!td || typeof td !== "object") return;
 
-    if (td.site && td.site.currency) {
-      if (td.site.currency.symbol) SITE_CONFIG.product.currencySymbol = String(td.site.currency.symbol);
-      if (td.site.currency.code) SITE_CONFIG.product.currencyCode = String(td.site.currency.code);
+    if (td.site) {
+      if (td.site.type === "ecommerce") {
+        SITE_CONFIG.store.enabled = true;
+      }
+      if (td.site.currency) {
+        if (td.site.currency.symbol) SITE_CONFIG.product.currencySymbol = String(td.site.currency.symbol);
+        if (td.site.currency.code) SITE_CONFIG.product.currencyCode = String(td.site.currency.code);
+      }
     }
 
     if (Array.isArray(td.products) && td.products.length > 0) {
@@ -214,7 +224,17 @@
 
       if (prod) {
         var cf = prod.customFields && typeof prod.customFields === "object" ? prod.customFields : {};
+        if (prod.id) SITE_CONFIG.product.productId = String(prod.id);
         if (prod.slug) SITE_CONFIG.product.id = String(prod.slug);
+        if (Array.isArray(prod.variants) && prod.variants.length > 0) {
+          SITE_CONFIG.product.variantId = String(prod.variants[0].id || "");
+          if (Number(prod.variants[0].price) > 0) {
+            SITE_CONFIG.product.price = Number(prod.variants[0].price);
+          }
+          if (Number(prod.variants[0].mrp) > 0) {
+            SITE_CONFIG.product.mrp = Number(prod.variants[0].mrp);
+          }
+        }
         if (prod.name) {
           SITE_CONFIG.product.name = String(prod.name);
           SITE_CONFIG.product.fullName = String(prod.name);

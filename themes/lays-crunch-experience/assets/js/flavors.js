@@ -239,8 +239,10 @@ window.STORY_CHAPTERS = [
       const lines = cf.hero_lines
         ? String(cf.hero_lines).split('|').map((s) => s.trim()).filter(Boolean)
         : [p.name.toUpperCase()];
+      const firstVariantId = Array.isArray(p.variants) && p.variants[0] ? String(p.variants[0].id || '') : '';
       return {
         id: p.slug,
+        variantId: firstVariantId,
         index: cf.flavor_index || String(idx + 1).padStart(2, '0'),
         slug: p.slug,
         name: p.name,

@@ -3,6 +3,7 @@ import { createHmac, randomInt, timingSafeEqual } from "crypto";
 import { cookies, headers } from "next/headers";
 import { cache } from "react";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
+import { getAuthOtpCode } from "@/lib/auth/otp";
 import { hashToken, newToken } from "@/lib/auth/tokens";
 import { getEnv } from "@/lib/config/env";
 import { connectDb } from "@/lib/db";
@@ -13,6 +14,7 @@ import { activeCredential } from "@/lib/credentials";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { getSite, getSiteUrl } from "@/lib/site";
 import { getWebsiteSettings } from "@/lib/website-settings";
+import { notify } from "@/lib/notifications";
 import { Customer } from "@/models/Customer";
 import { apiIdentity } from "./api-identity";
 import { getRegisterFields } from "./register-form";
@@ -32,13 +34,36 @@ export type AuthMethod = "email_password" | "email_otp" | "mobile_otp";
 
 export class CustomerAuthError extends Error {}
 
+function isLocalHostString(raw: string): boolean {
+  const clean = raw.trim().toLowerCase().replace(/^https?:\/\//, "").split("/")[0]?.split(":")[0] ?? "";
+  return clean === "localhost" || clean === "127.0.0.1" || clean.endsWith(".localhost");
+}
+
+/** True on local dev or localhost runs so fixed 123456 OTP works without external mail/SMS setup. */
+export async function isLocalAuthEnvironment(): Promise<boolean> {
+  if (process.env.NODE_ENV !== "production") return true;
+  try {
+    const h = await headers();
+    const host = h.get("x-forwarded-host") || h.get("host") || "";
+    if (host && isLocalHostString(host)) return true;
+  } catch {
+    // Ignore outside request context
+  }
+  return isLocalHostString(getEnv().APP_URL);
+}
+
 /** How customers sign in (Website Setting → Customer Authentication Method). */
 export async function authMethod(): Promise<AuthMethod> {
   const settings = await getWebsiteSettings();
   const method = settings.auth_preference?.method;
   if (method === "email_otp") return "email_otp";
-  // Mobile codes need an SMS service; without one the store falls back to email and password.
-  if (method === "mobile_otp" && (await activeCredential("twilio").catch(() => null))) return "mobile_otp";
+  // Mobile codes need an SMS service in production; on localhost we allow mobile_otp with the fixed local code.
+  if (
+    method === "mobile_otp" &&
+    ((await isLocalAuthEnvironment()) || (await activeCredential("twilio").catch(() => null)))
+  ) {
+    return "mobile_otp";
+  }
   return "email_password";
 }
 
@@ -118,6 +143,26 @@ async function logAttempt(customer: { _id: unknown } | null, who: string, succes
 
 const emailOk = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
+function deriveNameFromLogin(who: string, method: AuthMethod): string {
+  if (method === "mobile_otp") {
+    const digits = who.replace(/\D/g, "");
+    return digits.length >= 4 ? `Customer ${digits.slice(-4)}` : "Customer";
+  }
+  const localPart = who.split("@")[0] ?? "";
+  const cleaned = localPart
+    .replace(/[._-]+/g, " ")
+    .replace(/[^a-zA-Z0-9\s]/g, " ")
+    .trim()
+    .replace(/\s+/g, " ");
+  if (!cleaned) return "Customer";
+  return cleaned
+    .split(" ")
+    .slice(0, 4)
+    .map((w) => (w ? w.charAt(0).toUpperCase() + w.slice(1) : ""))
+    .join(" ")
+    .slice(0, 120);
+}
+
 /** Create an account. Email and password stores ask for a password; code stores send a code. */
 export async function registerCustomer(input: { name: string; email: string; phone: string; password: string; marketing: boolean; extra?: unknown }): Promise<{ next: "signed_in" | "code"; who?: string }> {
   const method = await authMethod();
@@ -157,17 +202,25 @@ export async function registerCustomer(input: { name: string; email: string; pho
 const codeHash = (customerId: string, code: string) => createHmac("sha256", getEnv().JWT_SECRET).update(`customer-code:${customerId}:${code}`).digest("hex");
 
 async function sendCode(customer: { _id: unknown; name: string; email?: string | null; phone?: string | null }, method: AuthMethod) {
-  const code = String(randomInt(100000, 1000000));
+  const localEnv = await isLocalAuthEnvironment();
+  const code = localEnv ? getAuthOtpCode() : String(randomInt(100000, 1000000));
   await Customer.updateOne({ _id: customer._id }, { $set: { login_code_hash: codeHash(String(customer._id), code), login_code_expires: new Date(Date.now() + CODE_MINUTES * 60_000), login_code_attempts: 0 } });
   const site = await getSite();
-  if (method === "mobile_otp" && customer.phone) await sendSms(customer.phone, `${code} is your ${site?.name ?? "store"} sign-in code. It is valid for ${CODE_MINUTES} minutes.`);
-  else if (customer.email)
-    await sendMail({
-      to: customer.email,
-      subject: `${code} is your ${site?.name ?? "store"} sign-in code`,
-      text: `Hello ${customer.name},\n\nYour sign-in code is: ${code}\n\nIt is valid for ${CODE_MINUTES} minutes. Never share it with anyone. If you did not try to sign in, you can ignore this email.`,
-      source: "Customer sign-in code",
-    });
+  const dispatch = async () => {
+    if (method === "mobile_otp" && customer.phone) await sendSms(customer.phone, `${code} is your ${site?.name ?? "store"} sign-in code. It is valid for ${CODE_MINUTES} minutes.`);
+    else if (customer.email)
+      await sendMail({
+        to: customer.email,
+        subject: `${code} is your ${site?.name ?? "store"} sign-in code`,
+        text: `Hello ${customer.name},\n\nYour sign-in code is: ${code}\n\nIt is valid for ${CODE_MINUTES} minutes. Never share it with anyone. If you did not try to sign in, you can ignore this email.`,
+        source: "Customer sign-in code",
+      });
+  };
+  if (localEnv) {
+    await dispatch().catch(() => {});
+  } else {
+    await dispatch();
+  }
 }
 
 async function findByLogin(who: string, method: AuthMethod) {
@@ -211,36 +264,105 @@ export async function signInWithPassword(who: string, password: string): Promise
   await logAttempt(customer, who, true, "password");
 }
 
-/** Code sign-in, step 1. Answers the same whether or not the account exists. */
-export async function requestCode(who: string): Promise<void> {
+/** Code sign-in / auto-register, step 1. First-time customers are automatically created cleanly. */
+export async function requestCode(who: string): Promise<{ isNew: boolean }> {
   const method = await authMethod();
+  const localEnv = await isLocalAuthEnvironment();
   const meta = await requestMeta();
-  await limited("customer-code-ip", meta.ip, 10);
-  await limited("customer-code", who.toLowerCase(), 5);
-  const customer = await findByLogin(who, method);
-  if (!customer || customer.status !== "active") return;
+  await limited("customer-code-ip", meta.ip, localEnv ? 120 : 10);
+
+  const raw = who.trim();
+  let email = "";
+  let phone = "";
+  if (method === "mobile_otp") {
+    const normalized = normalizePhone(raw);
+    if (!normalized) {
+      throw new CustomerAuthError("Enter your mobile number with the country code, e.g. +919812345678.");
+    }
+    phone = normalized;
+  } else {
+    email = raw.toLowerCase().slice(0, 150);
+    if (!emailOk(email)) {
+      throw new CustomerAuthError("Please enter a valid email address.");
+    }
+  }
+
+  await limited("customer-code", (phone || email).toLowerCase(), localEnv ? 60 : 5);
+  let customer = await findByLogin(phone || email, method);
+  let isNew = false;
+
+  if (customer) {
+    assertUsable(customer);
+  } else {
+    isNew = true;
+    try {
+      customer = await Customer.create({
+        name: deriveNameFromLogin(method === "mobile_otp" ? phone : email, method),
+        email: method === "mobile_otp" ? null : email,
+        phone: method === "mobile_otp" ? phone : "",
+        password_hash: "",
+        marketing_opt_in: false,
+        extra: {},
+        created_by: "otp_pending",
+      });
+    } catch (error) {
+      if ((error as { code?: number })?.code === 11000) {
+        customer = await findByLogin(phone || email, method);
+      } else {
+        throw error;
+      }
+    }
+    if (!customer) throw new CustomerAuthError("Could not start verification. Please try again.");
+  }
+
   await sendCode(customer, method);
+  return { isNew };
 }
 
-/** Code sign-in, step 2. */
+/** Code sign-in / auto-register, step 2. */
 export async function verifyCode(who: string, code: string): Promise<void> {
   const method = await authMethod();
+  const localEnv = await isLocalAuthEnvironment();
   const meta = await requestMeta();
-  await limited("customer-code-verify", meta.ip, 20);
+  await limited("customer-code-verify", meta.ip, localEnv ? 120 : 20);
+  const cleanCode = code.replace(/\s+/g, "").trim();
   const customer = await findByLogin(who, method);
   const wrong = new CustomerAuthError("This code is not correct. Please check it and try again.");
   if (!customer) throw wrong;
   assertUsable(customer);
   if (!customer.login_code_hash || !customer.login_code_expires || customer.login_code_expires < new Date()) throw new CustomerAuthError("This code has expired. Please ask for a new one.");
-  if (!/^\d{6}$/.test(code.trim()) || !sameHash(codeHash(String(customer._id), code.trim()), customer.login_code_hash)) {
+  if (!/^\d{6}$/.test(cleanCode) || !sameHash(codeHash(String(customer._id), cleanCode), customer.login_code_hash)) {
     const attempts = (customer.login_code_attempts ?? 0) + 1;
     await Customer.updateOne({ _id: customer._id }, { $set: attempts >= 5 ? { login_code_hash: "", login_code_attempts: 0 } : { login_code_attempts: attempts } });
     await failed(customer, who, "bad_code");
     throw attempts >= 5 ? new CustomerAuthError("Too many wrong codes. Please ask for a new one.") : wrong;
   }
-  await Customer.updateOne({ _id: customer._id }, { $set: { login_code_hash: "", login_code_expires: null, login_code_attempts: 0, ...(method === "email_otp" ? { email_verified_at: new Date() } : {}) } });
+  const wasPendingNew = customer.created_by === "otp_pending";
+  await Customer.updateOne(
+    { _id: customer._id },
+    {
+      $set: {
+        login_code_hash: "",
+        login_code_expires: null,
+        login_code_attempts: 0,
+        ...(wasPendingNew ? { created_by: "otp_auto" } : {}),
+        ...(method === "email_otp" || !customer.email_verified_at ? { email_verified_at: new Date() } : {}),
+      },
+    },
+  );
   await startSession(String(customer._id));
-  await logAttempt(customer, who, true, method);
+  await logAttempt(customer, who, true, wasPendingNew ? `${method}_register` : method);
+  if (wasPendingNew) {
+    void notify(
+      "customer_registration",
+      {
+        subject: `New customer: ${customer.name}`,
+        text: `${customer.name} (${customer.email || customer.phone}) joined via OTP.`,
+        link: "/admin/customers",
+      },
+      { inbox: { module: "Customer", icon: "person-plus", href: "/admin/customers" } },
+    );
+  }
 }
 
 /** "Forgot password": emails a link valid for one hour (same answer for unknown emails). */

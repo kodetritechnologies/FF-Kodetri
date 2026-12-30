@@ -7,6 +7,7 @@ import { mediaUrl } from "@/lib/files";
 import { isId } from "@/lib/master/common";
 import { can } from "@/lib/permissions";
 import { getSiteUrl } from "@/lib/site";
+import { ensureWebsiteRegions } from "@/lib/store/regions-seed";
 import { Currency } from "@/models/Currency";
 import { File } from "@/models/File";
 import { Region } from "@/models/Region";
@@ -21,6 +22,7 @@ export async function RegionScreen({ id, searchParams }: { id?: string; searchPa
   const params = await searchParams;
 
   await connectDb();
+  await ensureWebsiteRegions();
   const [record, regions, currencies, siteUrl] = await Promise.all([
     id ? Region.findById(id).lean() : null,
     Region.find({}).sort({ name: 1 }).limit(5000).lean(),

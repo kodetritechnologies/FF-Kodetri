@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "author": "ARUVI Silk House",
   "data": {
-    "products": { "limit": 200, "includeVariants": false },
+    "products": { "limit": 200, "includeVariants": true },
     "modules": [
       "aruvi-moods",
       "aruvi-muse",

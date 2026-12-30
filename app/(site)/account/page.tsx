@@ -34,50 +34,100 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
       ],
     }),
   ]);
+  const firstName = customer.name.trim().split(/\s+/)[0] || customer.name;
+  const stats = [
+    { label: "Orders", value: count, href: "/account/orders", icon: "bag-check", tone: "primary" },
+    { label: "Wishlist", value: wishlist?.items.length ?? 0, href: "/account/wishlist", icon: "heart", tone: "rose" },
+    { label: "Coupons", value: couponsCount, href: "/account/coupons", icon: "ticket-perforated", tone: "amber" },
+    { label: "Tickets", value: ticketsCount, href: "/account/support-tickets", icon: "headset", tone: "emerald" },
+  ] as const;
+
   return (
     <AccountShell title="My Account" active="/account" customer={customer}>
       {(await searchParams).reset ? (
-        <AutoDismissAlert className="alert alert-success" clearUrlParams>
+        <AutoDismissAlert className="alert alert-success mb-0" clearUrlParams>
           Your new password is saved.
         </AutoDismissAlert>
       ) : null}
-      <h2 className="h5">Hello, {customer.name}</h2>
-      <div className="row g-3 my-2">
-        {[
-          { label: "Orders", value: count, href: "/account/orders", icon: "bag-check" },
-          { label: "Wishlist", value: wishlist?.items.length ?? 0, href: "/account/wishlist", icon: "heart" },
-          { label: "Coupons", value: couponsCount, href: "/account/coupons", icon: "ticket-perforated" },
-          { label: "Tickets", value: ticketsCount, href: "/account/support-tickets", icon: "headset" },
-        ].map((card) => (
-          <div key={card.label} className="col-6 col-md-3">
-            <Link href={card.href} className="card text-decoration-none h-100">
+
+      <div className="card site-acct-welcome">
+        <div className="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div>
+            <span className="site-acct-kicker">Customer Portal</span>
+            <h2 className="h4 fw-bold mb-1 mt-1">Hello, {firstName}</h2>
+            <p className="small text-body-secondary mb-0">
+              Track your orders, manage saved delivery addresses, and check coupons in one place.
+            </p>
+          </div>
+          <Link href="/shop" className="btn btn-primary btn-sm">
+            Continue Shopping →
+          </Link>
+        </div>
+      </div>
+
+      <div className="row g-3">
+        {stats.map((card) => (
+          <div key={card.label} className="col-6 col-xl-3">
+            <Link href={card.href} className="card site-acct-stat text-decoration-none h-100">
               <div className="card-body d-flex align-items-center gap-3">
-                <i className={`bi bi-${card.icon} fs-3 text-primary`} aria-hidden="true" />
+                <div className={`site-acct-stat-icon is-${card.tone}`} aria-hidden="true">
+                  <i className={`bi bi-${card.icon}`} />
+                </div>
                 <div>
-                  <div className="fs-5 fw-semibold text-body">{card.value}</div>
-                  <div className="small text-body-secondary">{card.label}</div>
+                  <div className="fs-4 fw-bold lh-1 mb-1 text-body">{card.value}</div>
+                  <div className="small fw-semibold text-body-secondary">{card.label}</div>
                 </div>
               </div>
             </Link>
           </div>
         ))}
       </div>
-      <h3 className="h6 mt-4">Recent orders</h3>
-      {orders.length === 0 ? (
-        <p className="text-body-secondary">
-          No orders yet. <Link href="/shop">Start shopping</Link>
-        </p>
-      ) : (
-        <div className="list-group">
-          {orders.map((order) => (
-            <Link key={order.number} href={`/account/orders/${encodeURIComponent(order.number)}`} className="list-group-item list-group-item-action d-flex justify-content-between align-items-center flex-wrap gap-2">
-              <span className="fw-semibold">#{order.number}</span>
-              <OrderBadges status={order.status} payment={order.payment_status} />
-              <span>{money(order.currency?.symbol ?? "", order.total)}</span>
-            </Link>
-          ))}
+
+      <div className="card site-acct-orders-card">
+        <div className="card-header d-flex justify-content-between align-items-center gap-2">
+          <h3 className="h6 fw-bold mb-0">Recent Orders</h3>
+          <Link href="/account/orders" className="small text-decoration-none fw-semibold">
+            View all →
+          </Link>
         </div>
-      )}
+        {orders.length === 0 ? (
+          <div className="card-body text-center py-5">
+            <i className="bi bi-bag fs-2 text-body-secondary d-block mb-2" aria-hidden="true" />
+            <p className="text-body-secondary mb-3">You have not placed any orders yet.</p>
+            <Link href="/shop" className="btn btn-outline-primary btn-sm">
+              Start Shopping
+            </Link>
+          </div>
+        ) : (
+          <div className="site-acct-order-list">
+            {orders.map((order) => (
+              <Link
+                key={order.number}
+                href={`/account/orders/${encodeURIComponent(order.number)}`}
+                className="site-acct-order-row text-decoration-none"
+              >
+                <div>
+                  <div className="fw-bold text-body">#{order.number}</div>
+                  <div className="small text-body-secondary">
+                    {new Date(order.created_at).toLocaleDateString("en-GB", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })}
+                  </div>
+                </div>
+                <OrderBadges status={order.status} payment={order.payment_status} />
+                <div className="d-flex align-items-center gap-3 ms-auto">
+                  <strong className="text-body">{money(order.currency?.symbol ?? "", order.total)}</strong>
+                  <span className="small fw-semibold site-acct-view-pill">
+                    View <i className="bi bi-arrow-right-short" aria-hidden="true" />
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
     </AccountShell>
   );
 }

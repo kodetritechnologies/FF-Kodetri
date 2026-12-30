@@ -72,19 +72,27 @@ export function SiteHeader({
   siteName,
   items,
   logo = "",
+  isStore = false,
+  cartCount = 0,
+  customerName = "",
 }: {
   siteName: string;
   items: NavLink[];
   logo?: string;
+  isStore?: boolean;
+  cartCount?: number;
+  customerName?: string;
 }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const close = () => setOpen(false);
+  const trimmedName = customerName.trim();
+  const initial = trimmedName ? trimmedName.charAt(0).toUpperCase() : "";
 
   return (
     <header className="site-header">
       <nav
-        className="container d-flex flex-wrap align-items-center justify-content-between py-3"
+        className="container-fluid px-3 px-lg-4 d-flex flex-wrap align-items-center justify-content-between gap-2 py-3"
         aria-label="Main"
       >
         <Link href="/" className="site-brand" onClick={close}>
@@ -95,19 +103,47 @@ export function SiteHeader({
             siteName
           )}
         </Link>
-        {items.length > 0 ? (
-          <button
-            type="button"
-            className="site-toggler d-lg-none"
-            aria-expanded={open}
-            aria-controls="site-menu"
-            aria-label="Menu"
-            onClick={() => setOpen((value) => !value)}
-          >
-            <i className={`bi bi-${open ? "x-lg" : "list"}`} aria-hidden="true" />
-          </button>
-        ) : null}
-        <ul id="site-menu" className={`site-menu list-unstyled mb-0 ${open ? "is-open" : ""}`}>
+        <div className="d-flex align-items-center gap-2 order-lg-3">
+          {isStore ? (
+            <div className="site-hdr-actions">
+              <button
+                type="button"
+                className="site-hdr-cart"
+                data-store-cart-open
+                aria-label="Open shopping cart"
+                title="Shopping Cart"
+              >
+                <i className="bi bi-cart3" aria-hidden="true" />
+                <span className="site-hdr-badge" data-store-cart-count>
+                  {cartCount}
+                </span>
+              </button>
+              <Link
+                href={trimmedName ? "/account" : "/account/login"}
+                data-store-account
+                className={`site-hdr-account ${trimmedName ? "is-avatar" : ""}`}
+                aria-label={trimmedName ? `My Account (${trimmedName})` : "Sign in"}
+                title={trimmedName || "Sign in"}
+                onClick={close}
+              >
+                <span data-store-account-label>{initial || "Sign in"}</span>
+              </Link>
+            </div>
+          ) : null}
+          {items.length > 0 ? (
+            <button
+              type="button"
+              className="site-toggler d-lg-none"
+              aria-expanded={open}
+              aria-controls="site-menu"
+              aria-label="Menu"
+              onClick={() => setOpen((value) => !value)}
+            >
+              <i className={`bi bi-${open ? "x-lg" : "list"}`} aria-hidden="true" />
+            </button>
+          ) : null}
+        </div>
+        <ul id="site-menu" className={`site-menu list-unstyled mb-0 order-lg-2 ${open ? "is-open" : ""}`}>
           {items.map((item) => (
             <li key={item.id} className={item.children.length ? "has-children" : undefined}>
               <MenuLink

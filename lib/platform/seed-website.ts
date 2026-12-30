@@ -15,6 +15,7 @@ import { syncHostMap } from "@/lib/platform/host-map";
 import { RESERVED_SITE_SLUGS, SITE_SLUG_RE, slugifyWebsiteName } from "@/lib/platform/register-schema";
 import { SCOPED_MODELS } from "@/lib/platform/scoped-models";
 import { encryptSecret } from "@/lib/security/crypto";
+import { ensureWebsiteRegions } from "@/lib/store/regions-seed";
 import { runWithoutWebsiteScope, runWithWebsite, toWebsiteContext } from "@/lib/tenant/context";
 import { importThemeSample } from "@/lib/theme/choice";
 import {
@@ -308,7 +309,7 @@ export async function ensureWebsiteDefaults(
     }
 
     if (!(await Setting.exists({ key: "payments" }))) {
-      const payments = {} as PaymentSettings;
+      const payments = {} as Record<string, unknown>;
       for (const gw of PAYMENT_GATEWAYS) {
         const chosen = options?.paymentGateways?.[gw.id];
         const enabled = Boolean(chosen?.enabled && chosen.publicKey && chosen.secret);
@@ -318,8 +319,21 @@ export async function ensureWebsiteDefaults(
           secretEncrypted: enabled ? encryptSecret(chosen!.secret) : "",
         };
       }
-      await Setting.updateOne({ key: "payments" }, { $set: { value: payments } }, { upsert: true });
+      if (ctx.type === "ecommerce") {
+        payments.cod = {
+          enabled: true,
+          values: { cod_prepayment_type: "fixed", cod_prepayment_amount: "" },
+          secrets: {},
+        };
+      }
+      await Setting.updateOne(
+        { key: "payments" },
+        { $set: { value: payments as PaymentSettings } },
+        { upsert: true },
+      );
     }
+
+    await ensureWebsiteRegions();
 
     const theme = options?.theme ?? ctx.theme ?? "";
     if (!(await Setting.exists({ key: "active-theme" }))) {

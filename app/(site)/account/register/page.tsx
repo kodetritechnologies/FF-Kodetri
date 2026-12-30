@@ -12,9 +12,14 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
   await requireStore();
   if (await currentCustomer()) redirect("/account");
   const next = (await searchParams).next ?? "/account";
+  const safeNext = typeof next === "string" && /^\/(?!\/)[\w\-./?=&%]*$/.test(next) ? next : "/account";
+  const method = await authMethod();
+  if (method !== "email_password") {
+    redirect(safeNext !== "/account" ? `/account/login?next=${encodeURIComponent(safeNext)}` : "/account/login");
+  }
   return (
     <AuthCard title="Create Account">
-      <RegisterForm method={await authMethod()} fields={await getRegisterFields()} next={typeof next === "string" && /^\/(?!\/)[\w\-./?=&%]*$/.test(next) ? next : "/account"} />
+      <RegisterForm method={method} fields={await getRegisterFields()} next={safeNext} />
     </AuthCard>
   );
 }

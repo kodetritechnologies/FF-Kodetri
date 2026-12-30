@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { CodeBoxes } from "@/components/admin/code-boxes";
 import { useState } from "react";
 import { FieldNote, FormMessage, SubmitButton, keptValue, useFormAction } from "@/components/admin/form";
 import { AutoDismissAlert } from "@/components/ui/auto-dismiss-alert";
@@ -10,7 +11,7 @@ import { forgotAction, loginAction, registerAction, resetAction } from "./action
 
 type Method = "email_password" | "email_otp" | "mobile_otp";
 
-export function LoginForm({ method, next, who: initialWho, sent }: { method: Method; next: string; who: string; sent: boolean }) {
+export function LoginForm({ method, next, who: initialWho, sent, isLocalOtp = false }: { method: Method; next: string; who: string; sent: boolean; isLocalOtp?: boolean }) {
   const [state, action, fieldsKey] = useFormAction(loginAction);
   const [who, setWho] = useState(initialWho);
   // Once a code was asked for, the code box stays (also after a wrong code).
@@ -20,7 +21,7 @@ export function LoginForm({ method, next, who: initialWho, sent }: { method: Met
       <FormMessage state={state} />
       {sent && !state.ok && !state.error ? (
         <AutoDismissAlert className="alert alert-success small" clearUrlParams>
-          A 6-digit code is on its way. Enter it below.
+          {isLocalOtp ? "Local dev OTP is 123456. Enter it below to sign in." : "A 6-digit code is on its way. Enter it below."}
         </AutoDismissAlert>
       ) : null}
       <input type="hidden" name="next" value={next} />
@@ -45,17 +46,23 @@ export function LoginForm({ method, next, who: initialWho, sent }: { method: Met
         </div>
       ) : codeStep ? (
         <div>
-          <label htmlFor="code" className="form-label">
-            6-digit code
-          </label>
-          <input id="code" name="code" className="form-control text-center fs-5" inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="\d{6}" />
-          <div className="form-text">Did not get it? Send the form without a code to get a new one.</div>
+          <label className="form-label d-block text-center">6-digit code</label>
+          {isLocalOtp ? (
+            <div className="small fw-semibold text-success text-center mb-1">Local Mode OTP: 123456</div>
+          ) : null}
+          <CodeBoxes name="code" autoSubmit />
+          <div className="form-text text-center">Did not get it? Send the form with empty boxes to resend OTP.</div>
         </div>
       ) : null}
-      <SubmitButton>{method === "email_password" ? "Sign In" : codeStep ? "Verify & Sign In" : "Send Code"}</SubmitButton>
-      <div className="text-center small">
-        New here? <Link href={`/account/register${next !== "/account" ? `?next=${encodeURIComponent(next)}` : ""}`}>Create an account</Link>
-      </div>
+      {method !== "email_password" && !codeStep ? (
+        <div className="form-text">First time here? Entering your {method === "mobile_otp" ? "mobile number" : "email"} automatically creates your account.</div>
+      ) : null}
+      <SubmitButton>{method === "email_password" ? "Sign In" : codeStep ? "Verify & Continue" : "Send Code"}</SubmitButton>
+      {method === "email_password" ? (
+        <div className="text-center small">
+          New here? <Link href={`/account/register${next !== "/account" ? `?next=${encodeURIComponent(next)}` : ""}`}>Create an account</Link>
+        </div>
+      ) : null}
     </form>
   );
 }

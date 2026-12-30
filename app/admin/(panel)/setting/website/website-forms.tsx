@@ -748,9 +748,9 @@ export function WebsiteSettingsForms({
             ))}
           </div>
           <div className="form-text">
-            The Header Logo (Light) shows in the website header, and Admin Panel Logo (falling back
-            to Header or Primary Logo) shows in the admin sidebar header. Themes can show any of
-            these logos.
+            Favicon shows in the browser tab (falling back to Primary, Header, or active theme logo
+            if unset). Header Logo (Light) shows in the website header, and Admin Panel Logo shows
+            in the admin sidebar header.
           </div>
         </Card>
 

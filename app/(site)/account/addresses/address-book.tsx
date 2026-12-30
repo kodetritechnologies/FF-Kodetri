@@ -2,40 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { regionsAction } from "@/app/(site)/store-actions";
+import { RegionSelect, type RegionOption } from "@/components/store/region-select";
 import { deleteAddressAction, saveAddressAction, type AddressForm } from "../actions";
 
 type Row = AddressForm & { id: string; state: string; country: string };
 const BLANK: AddressForm = { name: "", phone: "", line1: "", landmark: "", city: "", pincode: "", country_id: "", state_id: "", type: "both", is_default: false };
 
-function Regions({ parent, value, onChange, label, id }: { parent: string | null | undefined; value: string; onChange: (value: string) => void; label: string; id: string }) {
-  const [options, setOptions] = useState<Array<{ id: string; name: string }>>([]);
-  useEffect(() => {
-    let live = true;
-    if (parent === undefined) return;
-    void regionsAction(parent).then((rows) => live && setOptions(rows));
-    return () => {
-      live = false;
-    };
-  }, [parent]);
-  return (
-    <div>
-      <label htmlFor={id} className="form-label small">
-        {label}
-      </label>
-      <select id={id} className="form-select" value={value} disabled={parent === undefined} onChange={(event) => onChange(event.target.value)}>
-        <option value="">Select {label.toLowerCase()}</option>
-        {options.map((option) => (
-          <option key={option.id} value={option.id}>
-            {option.name}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
-}
-
-export function AddressBook({ addresses }: { addresses: Row[] }) {
+export function AddressBook({ addresses, initialCountries }: { addresses: Row[]; initialCountries?: RegionOption[] }) {
   const router = useRouter();
   const [editing, setEditing] = useState<AddressForm | null>(null);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
@@ -106,10 +79,10 @@ export function AddressBook({ addresses }: { addresses: Row[] }) {
             <div className="col-md-6">{input("landmark", "Landmark (optional)")}</div>
             <div className="col-md-6">{input("city", "City")}</div>
             <div className="col-md-4">
-              <Regions id="ad-country" label="Country" parent={null} value={editing.country_id} onChange={(value) => set({ country_id: value, state_id: "" })} />
+              <RegionSelect id="ad-country" label="Country" parent={null} initialOptions={initialCountries} value={editing.country_id} onChange={(value) => set({ country_id: value, state_id: "" })} />
             </div>
             <div className="col-md-4">
-              <Regions id="ad-state" label="State" parent={editing.country_id || undefined} value={editing.state_id} onChange={(value) => set({ state_id: value })} />
+              <RegionSelect id="ad-state" label="State" parent={editing.country_id || undefined} value={editing.state_id} onChange={(value) => set({ state_id: value })} />
             </div>
             <div className="col-md-4">{input("pincode", "PIN / ZIP code")}</div>
             <div className="col-12 form-check ms-2">

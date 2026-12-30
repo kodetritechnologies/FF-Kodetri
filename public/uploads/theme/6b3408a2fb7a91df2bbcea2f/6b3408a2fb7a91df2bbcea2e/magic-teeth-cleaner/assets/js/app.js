@@ -11,6 +11,26 @@
   var lastOrderRecord = null;
   var toastTimer = null;
   var globalEventsBound = false;
+  var storeState = {
+    loaded: false,
+    isStore: false,
+    signedIn: false,
+    customer: null,
+    cart: null,
+    paymentMethods: null
+  };
+
+  function isPreviewMode() {
+    return Boolean(global.__THEME_DATA__ && global.__THEME_DATA__.preview === true);
+  }
+
+  function isRealStore() {
+    if (isPreviewMode()) return false;
+    var cfg = getCfg();
+    if (!cfg || !cfg.product || !cfg.product.variantId) return false;
+    if (storeState.loaded) return Boolean(storeState.isStore);
+    return Boolean(cfg.store && cfg.store.enabled);
+  }
 
   function getCfg() {
     return global.SITE_CONFIG;
@@ -33,10 +53,129 @@
     if (path.indexOf("/about") === 0) return "about";
     if (path.indexOf("/product") === 0) return "product";
     if (path.indexOf("/contact") === 0) return "contact";
+    if (path.indexOf("/checkout") === 0) return "checkout";
+    if (path.indexOf("/cart") === 0) return "cart";
+    if (path.indexOf("/account") === 0) return "account";
     return "home";
   }
 
-  /* ------------------ Cart Storage & Helpers ------------------ */
+  /* ------------------ Cart Storage & Store API Sync ------------------ */
+
+  function syncAccountNavUI() {
+    var cfg = getCfg();
+    var showStoreUi = !isPreviewMode() && (storeState.loaded ? storeState.isStore : Boolean(cfg && cfg.store && cfg.store.enabled));
+    var headerLink = document.getElementById("header-account-link");
+    var headerLabel = document.getElementById("header-account-label");
+    var mobileLink = document.getElementById("mobile-account-link");
+    var footerLink = document.getElementById("footer-account-link");
+
+    [headerLink, mobileLink, footerLink].forEach(function (el) {
+      if (el) el.hidden = !showStoreUi;
+    });
+
+    if (!showStoreUi) return;
+
+    if (storeState.signedIn && storeState.customer) {
+      var rawName = String(storeState.customer.name || "Account").trim();
+      var firstName = rawName.split(/\s+/)[0] || "Account";
+      var initial = rawName.charAt(0).toUpperCase() || "A";
+      if (headerLink) {
+        headerLink.href = "/account";
+        headerLink.classList.add("is-avatar");
+        headerLink.title = "My Account (" + rawName + ")";
+        headerLink.setAttribute("aria-label", "My Account (" + rawName + ")");
+      }
+      if (headerLabel) headerLabel.textContent = initial;
+      if (mobileLink) {
+        mobileLink.href = "/account";
+        mobileLink.textContent = "My Account (" + firstName + ")";
+      }
+    } else {
+      var currentTarget = (global.location.pathname || "/") + (global.location.search || "");
+      var loginHref = "/account/login?next=" + encodeURIComponent(currentTarget);
+      if (headerLink) {
+        headerLink.href = loginHref;
+        headerLink.classList.remove("is-avatar");
+        headerLink.title = "Sign in";
+        headerLink.setAttribute("aria-label", "Sign in");
+      }
+      if (headerLabel) headerLabel.textContent = "Sign in";
+      if (mobileLink) {
+        mobileLink.href = loginHref;
+        mobileLink.textContent = "Sign in / My Orders";
+      }
+    }
+  }
+
+  function applyServerStorePayload(data) {
+    if (!data || typeof data !== "object") return;
+    storeState.loaded = true;
+    storeState.isStore = Boolean(data.isStore);
+    storeState.signedIn = Boolean(data.signedIn);
+    storeState.customer = data.customer || null;
+    storeState.cart = data.cart || null;
+    storeState.paymentMethods = data.paymentMethods || null;
+    syncAccountNavUI();
+    updateCartBadge();
+    var drawer = document.getElementById("cart-drawer");
+    if (drawer && drawer.classList.contains("is-open")) {
+      renderDrawerContent();
+    }
+  }
+
+  function syncStoreSession() {
+    syncAccountNavUI();
+    if (isPreviewMode() || typeof global.fetch !== "function") return;
+    global
+      .fetch("/api/site/cart", {
+        method: "GET",
+        credentials: "same-origin",
+        cache: "no-store"
+      })
+      .then(function (res) {
+        return res.json().catch(function () { return null; });
+      })
+      .then(function (body) {
+        if (body && body.ok && body.data) {
+          applyServerStorePayload(body.data);
+        }
+      })
+      .catch(function () {
+        // Ignore network errors silently
+      });
+  }
+
+  function serverCartMutate(action, variantId, quantity) {
+    return global
+      .fetch("/api/site/cart", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: action,
+          variantId: variantId,
+          quantity: quantity
+        })
+      })
+      .then(function (res) {
+        return res
+          .json()
+          .catch(function () { return null; })
+          .then(function (body) {
+            if (!res.ok || !body || !body.ok) {
+              var msg = (body && body.error && body.error.message) || "Could not update cart.";
+              showToast(msg);
+              return null;
+            }
+            applyServerStorePayload(body.data);
+            return body.data;
+          });
+      })
+      .catch(function () {
+        showToast("Connection error. Please try again.");
+        return null;
+      });
+  }
 
   function readCart() {
     try {
@@ -59,6 +198,9 @@
   }
 
   function getCartCount() {
+    if (isRealStore() && storeState.cart) {
+      return Number(storeState.cart.count) || 0;
+    }
     return readCart().reduce(function (sum, item) {
       return sum + (Number(item.qty) || 0);
     }, 0);
@@ -66,6 +208,28 @@
 
   function getCartTotals() {
     var cfg = getCfg();
+    if (isRealStore() && storeState.cart) {
+      var mapped = (Array.isArray(storeState.cart.lines) ? storeState.cart.lines : []).map(function (line) {
+        return {
+          id: String(line.variant || ""),
+          variantId: String(line.variant || ""),
+          sku: String(line.sku || ""),
+          name: String(line.name || "") + (line.variantName ? " (" + line.variantName + ")" : ""),
+          size: cfg.product.size,
+          price: Number(line.unitPrice) || cfg.product.price,
+          image: line.image || cfg.product.images.bottleMain,
+          qty: Number(line.quantity) || 1
+        };
+      });
+      var serverSub = Number(storeState.cart.subtotal) || 0;
+      return {
+        items: mapped,
+        subtotal: serverSub,
+        shipping: 0,
+        total: serverSub
+      };
+    }
+
     var items = readCart();
     var subtotal = items.reduce(function (sum, item) {
       return sum + (Number(item.price) || cfg.product.price) * (Number(item.qty) || 1);
@@ -83,6 +247,628 @@
     var badge = document.getElementById("header-cart-count");
     if (badge) {
       badge.textContent = String(getCartCount());
+    }
+  }
+
+  function handleAddToCart(qtyToAdd, triggerEl) {
+    var cfg = getCfg();
+    var qty = Math.max(1, Math.min(20, parseInt(qtyToAdd, 10) || 1));
+    if (isRealStore()) {
+      if (triggerEl && triggerEl.tagName === "BUTTON") triggerEl.disabled = true;
+      serverCartMutate("add", cfg.product.variantId, qty)
+        .then(function (data) {
+          if (data) {
+            openDrawer("cart");
+            showToast("Added " + qty + " × " + cfg.product.fullName + " to your cart.");
+          }
+        })
+        .finally(function () {
+          if (triggerEl && triggerEl.tagName === "BUTTON") triggerEl.disabled = false;
+        });
+      return;
+    }
+
+    addProductToCart(qty, false);
+    openDrawer("cart");
+    showToast("Added " + qty + " × " + cfg.product.fullName + " to cart.");
+  }
+
+  function handleBuyNow(qtyToAdd, triggerEl) {
+    var cfg = getCfg();
+    var qty = Math.max(1, Math.min(20, parseInt(qtyToAdd, 10) || 1));
+    if (isRealStore()) {
+      var prevText = triggerEl ? triggerEl.textContent : "";
+      if (triggerEl && triggerEl.tagName === "BUTTON") {
+        triggerEl.disabled = true;
+        triggerEl.textContent = "Opening Checkout...";
+      }
+      serverCartMutate("replace", cfg.product.variantId, qty).then(function (data) {
+        if (triggerEl && triggerEl.tagName === "BUTTON") {
+          triggerEl.disabled = false;
+          triggerEl.textContent = prevText;
+        }
+        if (!data) return;
+        if (data.signedIn) {
+          global.location.assign("/checkout");
+        } else {
+          openAuthModal({
+            tab: "login",
+            redirectTo: "/checkout",
+            bannerMsg: "Sign in or create an account to continue to Checkout — your item is saved in your cart."
+          });
+        }
+      });
+      return;
+    }
+
+    addProductToCart(qty, true);
+    openDrawer("checkout");
+  }
+
+  /* ------------------ Customer Auth Modal (Sign In / Sign Up / Local OTP) ------------------ */
+
+  var authModalState = {
+    loaded: false,
+    tab: "login",
+    step: "form",
+    method: "email_password",
+    isLocalOtp: false,
+    registerFields: [],
+    pendingWho: "",
+    redirectTo: "",
+    bannerMsg: "",
+    errorMsg: "",
+    infoMsg: "",
+    busy: false
+  };
+
+  function ensureAuthConfig(force) {
+    if ((authModalState.loaded && !force) || isPreviewMode() || typeof global.fetch !== "function") {
+      return Promise.resolve(authModalState);
+    }
+    return global
+      .fetch("/api/site/auth", {
+        method: "GET",
+        credentials: "same-origin",
+        cache: "no-store"
+      })
+      .then(function (res) {
+        return res.json().catch(function () { return null; });
+      })
+      .then(function (body) {
+        if (body && body.ok && body.data) {
+          authModalState.loaded = true;
+          authModalState.method = body.data.method || "email_password";
+          authModalState.isLocalOtp = Boolean(body.data.isLocalOtp);
+          authModalState.registerFields = Array.isArray(body.data.registerFields) ? body.data.registerFields : [];
+          if (body.data.signedIn) {
+            storeState.signedIn = true;
+            storeState.customer = body.data.customer || storeState.customer;
+            syncAccountNavUI();
+          }
+        }
+        return authModalState;
+      })
+      .catch(function () {
+        return authModalState;
+      });
+  }
+
+  function openAuthModal(opts) {
+    var options = opts || {};
+    if (typeof global.openSiteAuthModal === "function") {
+      closeDrawer();
+      global.openSiteAuthModal({
+        tab: options.tab === "register" ? "register" : "login",
+        next: options.redirectTo || "",
+        banner: options.bannerMsg || ""
+      });
+      return;
+    }
+
+    authModalState.tab = options.tab === "register" ? "register" : "login";
+    authModalState.step = "form";
+    authModalState.pendingWho = "";
+    authModalState.redirectTo = options.redirectTo || "";
+    authModalState.bannerMsg = options.bannerMsg || "";
+    authModalState.errorMsg = "";
+    authModalState.infoMsg = "";
+    authModalState.busy = false;
+
+    closeDrawer();
+    renderAuthModal();
+    var modal = document.getElementById("mtc-auth-modal");
+    var backdrop = document.getElementById("mtc-auth-backdrop");
+    if (modal && backdrop) {
+      modal.classList.add("is-open");
+      backdrop.classList.add("is-open");
+      modal.setAttribute("aria-hidden", "false");
+      backdrop.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+    ensureAuthConfig(false).then(function () {
+      var m = document.getElementById("mtc-auth-modal");
+      if (m && m.classList.contains("is-open")) {
+        renderAuthModal();
+      }
+    });
+  }
+
+  function closeAuthModal() {
+    var modal = document.getElementById("mtc-auth-modal");
+    var backdrop = document.getElementById("mtc-auth-backdrop");
+    if (modal && backdrop) {
+      modal.classList.remove("is-open");
+      backdrop.classList.remove("is-open");
+      modal.setAttribute("aria-hidden", "true");
+      backdrop.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+  }
+
+  function renderExtraRegisterField(UI, field) {
+    var id = "mtc-reg-extra-" + UI.escapeHtml(field.key);
+    var reqMark = field.required ? " *" : "";
+    var reqAttr = field.required ? " required" : "";
+    var ph = UI.escapeHtml(field.placeholder || "");
+    if (field.type === "textarea") {
+      return (
+        '<div class="form-group">' +
+        '  <label class="form-label" for="' + id + '">' + UI.escapeHtml(field.label) + reqMark + "</label>" +
+        '  <textarea class="form-control" id="' + id + '" name="extra_' + UI.escapeHtml(field.key) + '" rows="2" placeholder="' + ph + '"' + reqAttr + "></textarea>" +
+        "</div>"
+      );
+    }
+    if (field.type === "select") {
+      return (
+        '<div class="form-group">' +
+        '  <label class="form-label" for="' + id + '">' + UI.escapeHtml(field.label) + reqMark + "</label>" +
+        '  <select class="form-control" id="' + id + '" name="extra_' + UI.escapeHtml(field.key) + '"' + reqAttr + ">" +
+        '    <option value="">Choose an option</option>' +
+        (field.options || [])
+          .map(function (o) {
+            return '<option value="' + UI.escapeHtml(o) + '">' + UI.escapeHtml(o) + "</option>";
+          })
+          .join("") +
+        "  </select>" +
+        "</div>"
+      );
+    }
+    if (field.type === "agree") {
+      return (
+        '<label class="auth-check">' +
+        '  <input type="checkbox" id="' + id + '" name="extra_' + UI.escapeHtml(field.key) + '"' + reqAttr + ">" +
+        "  <span>" + UI.escapeHtml(field.label) + reqMark + "</span>" +
+        "</label>"
+      );
+    }
+    var inputType = field.type === "phone" ? "tel" : field.type === "number" || field.type === "email" || field.type === "date" ? field.type : "text";
+    if (field.type === "radio" || field.type === "checkbox") {
+      var multi = field.type === "checkbox";
+      return (
+        '<div class="form-group">' +
+        '  <span class="form-label">' + UI.escapeHtml(field.label) + reqMark + "</span>" +
+        '  <div class="auth-choice-list">' +
+        (field.options || [])
+          .map(function (o, i) {
+            return (
+              '<label class="auth-check">' +
+              '  <input type="' + (multi ? "checkbox" : "radio") + '" name="extra_' + UI.escapeHtml(field.key) + '" value="' + UI.escapeHtml(o) + '"' + (!multi && field.required && i === 0 ? " required" : "") + ">" +
+              "  <span>" + UI.escapeHtml(o) + "</span>" +
+              "</label>"
+            );
+          })
+          .join("") +
+        "  </div>" +
+        "</div>"
+      );
+    }
+    return (
+      '<div class="form-group">' +
+      '  <label class="form-label" for="' + id + '">' + UI.escapeHtml(field.label) + reqMark + "</label>" +
+      '  <input class="form-control" id="' + id + '" name="extra_' + UI.escapeHtml(field.key) + '" type="' + inputType + '" placeholder="' + ph + '"' + reqAttr + ">" +
+      "</div>"
+    );
+  }
+
+  function renderAuthModal() {
+    var UI = getUI();
+    var body = document.getElementById("mtc-auth-body");
+    var heading = document.getElementById("auth-modal-heading");
+    var tabLogin = document.getElementById("auth-tab-login");
+    var tabReg = document.getElementById("auth-tab-register");
+    var tabsBar = document.querySelector("#mtc-auth-modal .auth-modal__tabs");
+    if (!body || !heading) return;
+
+    var method = authModalState.method || "email_password";
+    var isOtpMode = method !== "email_password";
+    if (tabsBar) {
+      tabsBar.style.display = authModalState.step === "code" || isOtpMode ? "none" : "grid";
+    }
+    if (tabLogin && tabReg) {
+      tabLogin.classList.toggle("is-active", authModalState.tab === "login");
+      tabLogin.setAttribute("aria-selected", authModalState.tab === "login" ? "true" : "false");
+      tabReg.classList.toggle("is-active", authModalState.tab === "register");
+      tabReg.setAttribute("aria-selected", authModalState.tab === "register" ? "true" : "false");
+    }
+    var alertsHtml = "";
+    if (authModalState.bannerMsg) {
+      alertsHtml += '<div class="auth-alert auth-alert--info">' + UI.escapeHtml(authModalState.bannerMsg) + "</div>";
+    }
+    if (authModalState.infoMsg) {
+      alertsHtml += '<div class="auth-alert auth-alert--success">' + UI.escapeHtml(authModalState.infoMsg) + "</div>";
+    }
+    if (authModalState.errorMsg) {
+      alertsHtml += '<div class="auth-alert auth-alert--error" role="alert">' + UI.escapeHtml(authModalState.errorMsg) + "</div>";
+    }
+
+    if (authModalState.step === "code") {
+      heading.textContent = "Verify 6-Digit OTP";
+      body.innerHTML =
+        alertsHtml +
+        '<p style="margin:0 0 12px;color:var(--color-muted);font-size:0.92rem;">' +
+        "Enter the 6-digit verification code sent to <strong>" +
+        UI.escapeHtml(authModalState.pendingWho) +
+        "</strong>." +
+        "</p>" +
+        (authModalState.isLocalOtp
+          ? '<div class="auth-otp-hint">Local Environment OTP: <strong>123456</strong></div>'
+          : "") +
+        '<form id="mtc-auth-otp-form" novalidate>' +
+        '  <div class="form-group">' +
+        '    <label class="form-label">6-Digit OTP *</label>' +
+        '    <input type="hidden" id="mtc-auth-code" name="code" value="">' +
+        '    <div class="auth-otp-boxes" id="mtc-auth-otp-boxes">' +
+        '      <input class="auth-otp-box" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-label="Digit 1">' +
+        '      <input class="auth-otp-box" type="text" inputmode="numeric" maxlength="6" aria-label="Digit 2">' +
+        '      <input class="auth-otp-box" type="text" inputmode="numeric" maxlength="6" aria-label="Digit 3">' +
+        '      <input class="auth-otp-box" type="text" inputmode="numeric" maxlength="6" aria-label="Digit 4">' +
+        '      <input class="auth-otp-box" type="text" inputmode="numeric" maxlength="6" aria-label="Digit 5">' +
+        '      <input class="auth-otp-box" type="text" inputmode="numeric" maxlength="6" aria-label="Digit 6">' +
+        "    </div>" +
+        "  </div>" +
+        '  <button type="submit" class="btn btn--primary btn--lg btn--block" id="mtc-auth-submit"' +
+        (authModalState.busy ? " disabled" : "") +
+        ">" +
+        (authModalState.busy
+          ? "Verifying..."
+          : authModalState.redirectTo === "/checkout"
+            ? "Verify &amp; Continue to Checkout"
+            : "Verify &amp; Continue") +
+        "</button>" +
+        "</form>" +
+        '<div class="auth-modal__links">' +
+        '  <button type="button" class="auth-link-btn" id="mtc-auth-resend">Resend OTP</button>' +
+        '  <button type="button" class="auth-link-btn" id="mtc-auth-change">Use a different ' +
+        (method === "mobile_otp" ? "number" : "email") +
+        "</button>" +
+        "</div>";
+
+      var firstBox = document.querySelector("#mtc-auth-otp-boxes .auth-otp-box");
+      if (firstBox) setTimeout(function () { firstBox.focus(); }, 20);
+      bindAuthModalFormEvents();
+      return;
+    }
+
+    if (isOtpMode || authModalState.tab === "login") {
+      heading.textContent = isOtpMode ? "Sign In / Register" : "Sign In to Your Account";
+      var isMobileOtp = method === "mobile_otp";
+      body.innerHTML =
+        alertsHtml +
+        '<form id="mtc-auth-login-form" novalidate>' +
+        '  <div class="form-group">' +
+        '    <label class="form-label" for="mtc-login-who">' +
+        (isMobileOtp ? "Mobile Number *" : "Email Address *") +
+        "</label>" +
+        '    <input class="form-control" id="mtc-login-who" name="who" type="' +
+        (isMobileOtp ? "tel" : "email") +
+        '" autocomplete="' +
+        (isMobileOtp ? "tel" : "email") +
+        '" placeholder="' +
+        (isMobileOtp ? "+91 98765 43210" : "you@example.com") +
+        '" value="' +
+        UI.escapeHtml(authModalState.pendingWho) +
+        '" required>' +
+        "  </div>" +
+        (method === "email_password"
+          ? '<div class="form-group">' +
+            '  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+            '    <label class="form-label" for="mtc-login-pass" style="margin-bottom:0;">Password *</label>' +
+            '    <a href="/account/forgot-password" style="font-size:0.82rem;color:var(--color-royal);font-weight:700;">Forgot password?</a>' +
+            "  </div>" +
+            '  <input class="form-control" id="mtc-login-pass" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>' +
+            "</div>"
+          : '<p style="margin:0 0 16px;font-size:0.84rem;color:var(--color-muted);">' +
+            (authModalState.isLocalOtp
+              ? "First time here? Account is created automatically after verifying OTP (Local OTP: <strong>123456</strong>)."
+              : "First time here? Entering your email or mobile number creates your account automatically after OTP.") +
+            "</p>") +
+        '  <button type="submit" class="btn btn--primary btn--lg btn--block" id="mtc-auth-submit"' +
+        (authModalState.busy ? " disabled" : "") +
+        ">" +
+        (authModalState.busy
+          ? "Please wait..."
+          : method === "email_password"
+            ? authModalState.redirectTo === "/checkout"
+              ? "Sign In &amp; Continue to Checkout"
+              : "Sign In"
+            : "Send 6-Digit OTP") +
+        "</button>" +
+        "</form>" +
+        (!isOtpMode
+          ? '<div class="auth-modal__switch">New customer? <button type="button" class="auth-link-btn" data-auth-tab="register">Create an account</button></div>'
+          : "");
+
+      bindAuthModalFormEvents();
+      return;
+    }
+
+    heading.textContent = "Create Customer Account";
+    var extraHtml = (authModalState.registerFields || [])
+      .map(function (f) {
+        return renderExtraRegisterField(UI, f);
+      })
+      .join("");
+
+    body.innerHTML =
+      alertsHtml +
+      '<form id="mtc-auth-register-form" novalidate>' +
+      '  <div class="form-group">' +
+      '    <label class="form-label" for="mtc-reg-name">Full Name *</label>' +
+      '    <input class="form-control" id="mtc-reg-name" name="name" type="text" autocomplete="name" placeholder="Enter your full name" required>' +
+      "  </div>" +
+      (method !== "mobile_otp"
+        ? '<div class="form-group">' +
+          '  <label class="form-label" for="mtc-reg-email">Email Address *</label>' +
+          '  <input class="form-control" id="mtc-reg-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>' +
+          "</div>"
+        : "") +
+      '  <div class="form-group">' +
+      '    <label class="form-label" for="mtc-reg-phone">Mobile Number ' +
+      (method === "mobile_otp" ? "*" : '<span style="font-weight:500;color:var(--color-muted);">(with +91)</span>') +
+      "</label>" +
+      '    <input class="form-control" id="mtc-reg-phone" name="phone" type="tel" autocomplete="tel" placeholder="+91 98765 43210"' +
+      (method === "mobile_otp" ? " required" : "") +
+      ">" +
+      "  </div>" +
+      (method === "email_password"
+        ? '<div class="form-row-2">' +
+          '  <div class="form-group">' +
+          '    <label class="form-label" for="mtc-reg-pass">Password *</label>' +
+          '    <input class="form-control" id="mtc-reg-pass" name="password" type="password" autocomplete="new-password" placeholder="Min 8 chars" required>' +
+          "  </div>" +
+          '  <div class="form-group">' +
+          '    <label class="form-label" for="mtc-reg-confirm">Confirm Password *</label>' +
+          '    <input class="form-control" id="mtc-reg-confirm" name="confirm" type="password" autocomplete="new-password" placeholder="Confirm password" required>' +
+          "  </div>" +
+          "</div>"
+        : "") +
+      extraHtml +
+      '  <label class="auth-check" style="margin-bottom:16px;">' +
+      '    <input type="checkbox" id="mtc-reg-marketing" name="marketing">' +
+      "    <span>Send me offers and oral-care updates</span>" +
+      "  </label>" +
+      '  <button type="submit" class="btn btn--primary btn--lg btn--block" id="mtc-auth-submit"' +
+      (authModalState.busy ? " disabled" : "") +
+      ">" +
+      (authModalState.busy
+        ? "Creating Account..."
+        : method === "email_password"
+          ? authModalState.redirectTo === "/checkout"
+            ? "Create Account &amp; Continue to Checkout"
+            : "Create Account"
+          : "Create Account &amp; Send OTP") +
+      "</button>" +
+      "</form>" +
+      '<div class="auth-modal__switch">Already have an account? <button type="button" class="auth-link-btn" data-auth-tab="login">Sign in instead</button></div>';
+
+    bindAuthModalFormEvents();
+  }
+
+  function submitSiteAuth(payload) {
+    authModalState.busy = true;
+    authModalState.errorMsg = "";
+    authModalState.infoMsg = "";
+    renderAuthModal();
+
+    return global
+      .fetch("/api/site/auth", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      })
+      .then(function (res) {
+        return res
+          .json()
+          .catch(function () { return null; })
+          .then(function (body) {
+            authModalState.busy = false;
+            if (!res.ok || !body || !body.ok) {
+              var msg = (body && body.error && body.error.message) || "Authentication failed. Please check your details.";
+              if (body && body.error && body.error.details && typeof body.error.details === "object") {
+                var firstErr = Object.values(body.error.details)[0];
+                if (firstErr) msg = String(firstErr);
+              }
+              authModalState.errorMsg = msg;
+              renderAuthModal();
+              return;
+            }
+            var data = body.data || {};
+            if (data.isLocalOtp !== undefined) authModalState.isLocalOtp = Boolean(data.isLocalOtp);
+            if (data.method) authModalState.method = data.method;
+
+            if (data.signedIn) {
+              applyServerStorePayload(data);
+              var target = authModalState.redirectTo;
+              closeAuthModal();
+              if (target) {
+                global.location.assign(target);
+              } else {
+                var name = (data.customer && data.customer.name) || "";
+                showToast("Welcome" + (name ? ", " + name.split(/\s+/)[0] : "") + "!");
+              }
+              return;
+            }
+
+            if (data.step === "code") {
+              authModalState.step = "code";
+              authModalState.pendingWho = data.who || authModalState.pendingWho;
+              authModalState.infoMsg = data.message || "Enter the 6-digit OTP to continue.";
+              renderAuthModal();
+            }
+          });
+      })
+      .catch(function () {
+        authModalState.busy = false;
+        authModalState.errorMsg = "Network error. Please try again.";
+        renderAuthModal();
+      });
+  }
+
+  function bindAuthModalFormEvents() {
+    var loginForm = document.getElementById("mtc-auth-login-form");
+    if (loginForm) {
+      loginForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var who = String((document.getElementById("mtc-login-who") || {}).value || "").trim();
+        var passEl = document.getElementById("mtc-login-pass");
+        var password = passEl ? String(passEl.value || "") : "";
+        authModalState.pendingWho = who;
+        if (!who) {
+          authModalState.errorMsg = authModalState.method === "mobile_otp" ? "Please enter your mobile number." : "Please enter your email address.";
+          renderAuthModal();
+          return;
+        }
+        submitSiteAuth({ action: "login", who: who, password: password });
+      });
+    }
+
+    var otpForm = document.getElementById("mtc-auth-otp-form");
+    var otpBoxes = Array.prototype.slice.call(document.querySelectorAll("#mtc-auth-otp-boxes .auth-otp-box"));
+    var hiddenCode = document.getElementById("mtc-auth-code");
+
+    function syncBoxesCode(shouldAutoSubmit) {
+      var joined = otpBoxes.map(function (b) { return String(b.value || "").replace(/\D/g, "").slice(0, 1); }).join("");
+      if (hiddenCode) hiddenCode.value = joined;
+      if (shouldAutoSubmit && joined.length === 6) {
+        submitSiteAuth({ action: "login", who: authModalState.pendingWho, code: joined });
+      }
+      return joined;
+    }
+
+    otpBoxes.forEach(function (box, idx) {
+      box.addEventListener("input", function () {
+        var digits = String(box.value || "").replace(/\D/g, "");
+        if (digits.length > 1) {
+          for (var j = 0; j < digits.length && idx + j < otpBoxes.length; j++) {
+            otpBoxes[idx + j].value = digits.charAt(j);
+          }
+          var nextFocus = Math.min(otpBoxes.length - 1, idx + digits.length);
+          otpBoxes[nextFocus].focus();
+          syncBoxesCode(true);
+          return;
+        }
+        box.value = digits;
+        if (digits && idx < otpBoxes.length - 1) {
+          otpBoxes[idx + 1].focus();
+        }
+        syncBoxesCode(true);
+      });
+      box.addEventListener("keydown", function (ev) {
+        if (ev.key === "Backspace" && !box.value && idx > 0) {
+          otpBoxes[idx - 1].value = "";
+          otpBoxes[idx - 1].focus();
+          syncBoxesCode(false);
+        } else if (ev.key === "ArrowLeft" && idx > 0) {
+          otpBoxes[idx - 1].focus();
+        } else if (ev.key === "ArrowRight" && idx < otpBoxes.length - 1) {
+          otpBoxes[idx + 1].focus();
+        }
+      });
+      box.addEventListener("paste", function (ev) {
+        ev.preventDefault();
+        var pasted = ((ev.clipboardData && ev.clipboardData.getData("text")) || "").replace(/\D/g, "");
+        for (var k = 0; k < pasted.length && idx + k < otpBoxes.length; k++) {
+          otpBoxes[idx + k].value = pasted.charAt(k);
+        }
+        otpBoxes[Math.min(otpBoxes.length - 1, idx + pasted.length)].focus();
+        syncBoxesCode(true);
+      });
+    });
+
+    if (otpForm) {
+      otpForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var code = syncBoxesCode(false);
+        if (!/^\d{6}$/.test(code)) {
+          authModalState.errorMsg = "Please enter the valid 6-digit OTP.";
+          renderAuthModal();
+          return;
+        }
+        submitSiteAuth({ action: "login", who: authModalState.pendingWho, code: code });
+      });
+    }
+
+    var resendBtn = document.getElementById("mtc-auth-resend");
+    if (resendBtn) {
+      resendBtn.addEventListener("click", function () {
+        submitSiteAuth({ action: "login", who: authModalState.pendingWho });
+      });
+    }
+
+    var changeBtn = document.getElementById("mtc-auth-change");
+    if (changeBtn) {
+      changeBtn.addEventListener("click", function () {
+        authModalState.step = "form";
+        authModalState.errorMsg = "";
+        authModalState.infoMsg = "";
+        renderAuthModal();
+      });
+    }
+
+    var regForm = document.getElementById("mtc-auth-register-form");
+    if (regForm) {
+      regForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var name = String((document.getElementById("mtc-reg-name") || {}).value || "").trim();
+        var emailEl = document.getElementById("mtc-reg-email");
+        var email = emailEl ? String(emailEl.value || "").trim() : "";
+        var phoneEl = document.getElementById("mtc-reg-phone");
+        var phone = phoneEl ? String(phoneEl.value || "").trim() : "";
+        var passEl = document.getElementById("mtc-reg-pass");
+        var confEl = document.getElementById("mtc-reg-confirm");
+        var marketingEl = document.getElementById("mtc-reg-marketing");
+        var extra = {};
+        (authModalState.registerFields || []).forEach(function (field) {
+          var fieldName = "extra_" + field.key;
+          if (field.type === "agree") {
+            var cb = regForm.querySelector('[name="' + fieldName + '"]');
+            extra[field.key] = Boolean(cb && cb.checked);
+          } else if (field.type === "checkbox") {
+            extra[field.key] = Array.prototype.slice
+              .call(regForm.querySelectorAll('[name="' + fieldName + '"]:checked'))
+              .map(function (c) { return c.value; });
+          } else if (field.type === "radio") {
+            var rad = regForm.querySelector('[name="' + fieldName + '"]:checked');
+            extra[field.key] = rad ? rad.value : "";
+          } else {
+            var inp = regForm.querySelector('[name="' + fieldName + '"]');
+            extra[field.key] = inp ? inp.value : "";
+          }
+        });
+        authModalState.pendingWho = authModalState.method === "mobile_otp" ? phone : email;
+        submitSiteAuth({
+          action: "register",
+          name: name,
+          email: email,
+          phone: phone,
+          password: passEl ? String(passEl.value || "") : "",
+          confirm: confEl ? String(confEl.value || "") : "",
+          marketing: Boolean(marketingEl && marketingEl.checked),
+          extra: extra
+        });
+      });
     }
   }
 
@@ -116,6 +902,10 @@
   }
 
   function setItemQty(productId, newQty) {
+    if (isRealStore()) {
+      serverCartMutate("set", productId, Math.max(0, parseInt(newQty, 10) || 0));
+      return;
+    }
     var cart = readCart();
     if (newQty <= 0) {
       cart = cart.filter(function (i) {
@@ -402,9 +1192,7 @@
       var quickAdd = document.getElementById("empty-quick-add");
       if (quickAdd) {
         quickAdd.addEventListener("click", function () {
-          addProductToCart(1, false);
-          renderDrawerContent();
-          showToast("Added " + cfg.product.fullName + " to cart.");
+          handleAddToCart(1, quickAdd);
         });
       }
       return;
@@ -457,23 +1245,58 @@
       .join("");
 
     var waCartLink = UI.buildWhatsAppUrl(buildWhatsAppCartMessage(totals, null));
+    var storeActive = isRealStore();
+    var pmLabels = [];
+    if (storeActive && storeState.paymentMethods) {
+      if (storeState.paymentMethods.cod) pmLabels.push("Cash on Delivery");
+      if (Array.isArray(storeState.paymentMethods.online)) {
+        storeState.paymentMethods.online.forEach(function (g) {
+          var map = { razorpay: "Razorpay", phonepe: "PhonePe", stripe: "Stripe", paypal: "PayPal" };
+          pmLabels.push(map[g] || g);
+        });
+      }
+    }
 
-    footer.innerHTML =
-      '<div class="summary-row"><span>Subtotal</span><span>' +
-      UI.formatINR(totals.subtotal) +
-      "</span></div>" +
-      '<div class="summary-row"><span>Shipping</span><span style="color:var(--color-green);font-weight:700;">' +
-      (totals.shipping === 0 ? "Free" : UI.formatINR(totals.shipping)) +
-      "</span></div>" +
-      '<div class="summary-row summary-row--total"><span>Estimated Total</span><span>' +
-      UI.formatINR(totals.total) +
-      "</span></div>" +
-      '<div style="display:grid;gap:10px;margin-top:14px;">' +
-      '  <button type="button" class="btn btn--primary btn--block" id="proceed-checkout-btn">Proceed to Checkout</button>' +
-      '  <a class="btn btn--green btn--block" href="' +
-      waCartLink +
-      '" target="_blank" rel="noopener noreferrer">Order via WhatsApp</a>' +
-      "</div>";
+    footer.innerHTML = storeActive
+      ? '<div class="summary-row"><span>Subtotal</span><span>' +
+        UI.formatINR(totals.subtotal) +
+        "</span></div>" +
+        '<div class="summary-row"><span>Shipping &amp; Tax</span><span style="color:var(--color-muted);">Calculated at Checkout</span></div>' +
+        '<div class="summary-row summary-row--total"><span>Estimated Total</span><span>' +
+        UI.formatINR(totals.total) +
+        "</span></div>" +
+        (pmLabels.length
+          ? '<p style="margin:6px 0 0;font-size:0.78rem;color:var(--color-green-dark);font-weight:600;">Available: ' +
+            UI.escapeHtml(pmLabels.join(" • ")) +
+            "</p>"
+          : "") +
+        (!storeState.signedIn
+          ? '<p style="margin:6px 0 0;font-size:0.78rem;color:var(--color-muted);">You will be prompted to sign in at Checkout (your cart stays saved).</p>'
+          : "") +
+        '<div style="display:grid;gap:10px;margin-top:14px;">' +
+        '  <a class="btn btn--primary btn--block" id="drawer-checkout-btn" href="/checkout">' +
+        (storeState.signedIn ? "Proceed to Checkout" : "Sign in &amp; Proceed to Checkout") +
+        "</a>" +
+        '  <a class="btn btn--outline btn--sm btn--block" href="/cart">View Cart &amp; Coupons</a>' +
+        '  <a class="btn btn--green btn--block" href="' +
+        waCartLink +
+        '" target="_blank" rel="noopener noreferrer">Order via WhatsApp</a>' +
+        "</div>"
+      : '<div class="summary-row"><span>Subtotal</span><span>' +
+        UI.formatINR(totals.subtotal) +
+        "</span></div>" +
+        '<div class="summary-row"><span>Shipping</span><span style="color:var(--color-green);font-weight:700;">' +
+        (totals.shipping === 0 ? "Free" : UI.formatINR(totals.shipping)) +
+        "</span></div>" +
+        '<div class="summary-row summary-row--total"><span>Estimated Total</span><span>' +
+        UI.formatINR(totals.total) +
+        "</span></div>" +
+        '<div style="display:grid;gap:10px;margin-top:14px;">' +
+        '  <button type="button" class="btn btn--primary btn--block" id="proceed-checkout-btn">Proceed to Checkout</button>' +
+        '  <a class="btn btn--green btn--block" href="' +
+        waCartLink +
+        '" target="_blank" rel="noopener noreferrer">Order via WhatsApp</a>' +
+        "</div>";
 
     body.querySelectorAll("[data-qty-step]").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -500,6 +1323,20 @@
     if (proceedBtn) {
       proceedBtn.addEventListener("click", function () {
         openDrawer("checkout");
+      });
+    }
+
+    var drawerCheckoutLink = document.getElementById("drawer-checkout-btn");
+    if (drawerCheckoutLink) {
+      drawerCheckoutLink.addEventListener("click", function (e) {
+        if (!storeState.signedIn) {
+          e.preventDefault();
+          openAuthModal({
+            tab: "login",
+            redirectTo: "/checkout",
+            bannerMsg: "Sign in or create an account to continue to Checkout — your cart stays saved."
+          });
+        }
       });
     }
   }
@@ -645,6 +1482,17 @@
     var openCartBtn = document.getElementById("open-cart-btn");
     var closeCartBtn = document.getElementById("close-cart-btn");
     var backdrop = document.getElementById("drawer-backdrop");
+    var closeAuthBtn = document.getElementById("close-auth-btn");
+    var authBackdrop = document.getElementById("mtc-auth-backdrop");
+
+    if (closeAuthBtn && !closeAuthBtn.dataset.mtcBound) {
+      closeAuthBtn.dataset.mtcBound = "1";
+      closeAuthBtn.addEventListener("click", closeAuthModal);
+    }
+    if (authBackdrop && !authBackdrop.dataset.mtcBound) {
+      authBackdrop.dataset.mtcBound = "1";
+      authBackdrop.addEventListener("click", closeAuthModal);
+    }
 
     if (menuToggle && mobilePanel && !menuToggle.dataset.mtcBound) {
       menuToggle.dataset.mtcBound = "1";
@@ -687,11 +1535,35 @@
       document.addEventListener("keydown", function (e) {
         if (e.key === "Escape") {
           closeDrawer();
+          closeAuthModal();
           closeLightbox();
         }
       });
 
       document.addEventListener("click", function (e) {
+        var authTabBtn = e.target.closest("[data-auth-tab]");
+        if (authTabBtn) {
+          e.preventDefault();
+          authModalState.tab = authTabBtn.getAttribute("data-auth-tab") === "register" ? "register" : "login";
+          authModalState.step = "form";
+          authModalState.errorMsg = "";
+          authModalState.infoMsg = "";
+          renderAuthModal();
+          return;
+        }
+
+        var acctTrigger = e.target.closest("#header-account-link, #mobile-account-link");
+        if (acctTrigger && isRealStore() && !storeState.signedIn) {
+          e.preventDefault();
+          var panel = document.getElementById("mobile-nav-panel");
+          var toggle = document.getElementById("mobile-menu-toggle");
+          if (panel && panel.classList.contains("is-open")) {
+            panel.classList.remove("is-open");
+            if (toggle) toggle.setAttribute("aria-expanded", "false");
+          }
+          openAuthModal({ tab: "login", redirectTo: "" });
+          return;
+        }
         var faqBtn = e.target.closest("#faq-accordion .faq-trigger");
         if (faqBtn) {
           var item = faqBtn.closest(".faq-item");
@@ -727,13 +1599,10 @@
         var action = trigger.getAttribute("data-action");
         if (action === "quick-add-cart") {
           e.preventDefault();
-          addProductToCart(1, false);
-          openDrawer("cart");
-          showToast("Added " + getCfg().product.fullName + " to your cart.");
+          handleAddToCart(1, trigger);
         } else if (action === "quick-buy-now") {
           e.preventDefault();
-          addProductToCart(1, false);
-          openDrawer("checkout");
+          handleBuyNow(1, trigger);
         }
       });
     }
@@ -890,33 +1759,28 @@
     if (addBtn && !addBtn.dataset.mtcBound) {
       addBtn.dataset.mtcBound = "1";
       addBtn.addEventListener("click", function () {
-        addProductToCart(selectedQty, false);
-        openDrawer("cart");
-        showToast("Added " + selectedQty + " × " + cfg.product.fullName + " to cart.");
+        handleAddToCart(selectedQty, addBtn);
       });
     }
 
     if (buyBtn && !buyBtn.dataset.mtcBound) {
       buyBtn.dataset.mtcBound = "1";
       buyBtn.addEventListener("click", function () {
-        addProductToCart(selectedQty, true);
-        openDrawer("checkout");
+        handleBuyNow(selectedQty, buyBtn);
       });
     }
 
     if (stickyAddBtn && !stickyAddBtn.dataset.mtcBound) {
       stickyAddBtn.dataset.mtcBound = "1";
       stickyAddBtn.addEventListener("click", function () {
-        addProductToCart(selectedQty, false);
-        openDrawer("cart");
+        handleAddToCart(selectedQty, stickyAddBtn);
       });
     }
 
     if (stickyBuyBtn && !stickyBuyBtn.dataset.mtcBound) {
       stickyBuyBtn.dataset.mtcBound = "1";
       stickyBuyBtn.addEventListener("click", function () {
-        addProductToCart(selectedQty, true);
-        openDrawer("checkout");
+        handleBuyNow(selectedQty, stickyBuyBtn);
       });
     }
 
@@ -943,17 +1807,14 @@
     if (addBtn && !addBtn.dataset.mtcBound) {
       addBtn.dataset.mtcBound = "1";
       addBtn.addEventListener("click", function () {
-        addProductToCart(1, false);
-        openDrawer("cart");
-        showToast("Added " + cfg.product.fullName + " to your cart.");
+        handleAddToCart(1, addBtn);
       });
     }
 
     if (buyBtn && !buyBtn.dataset.mtcBound) {
       buyBtn.dataset.mtcBound = "1";
       buyBtn.addEventListener("click", function () {
-        addProductToCart(1, true);
-        openDrawer("checkout");
+        handleBuyNow(1, buyBtn);
       });
     }
   }
@@ -1164,6 +2025,7 @@
     UI.renderContactConfigDetails();
 
     updateCartBadge();
+    syncStoreSession();
     initHeaderInteractions();
     initBeforeAfterSlider();
     initLightbox();
@@ -1172,6 +2034,12 @@
     initContactForm();
     initScrollReveal();
   }
+
+  global.addEventListener("pageshow", function () {
+    closeDrawer();
+    closeAuthModal();
+    syncStoreSession();
+  });
 
   function startObserverForSpaNav() {
     var mainEl = document.querySelector("main");
@@ -1192,6 +2060,22 @@
   function boot() {
     runInit();
     startObserverForSpaNav();
+    if (!global.__mtcAuthListenerBound) {
+      global.__mtcAuthListenerBound = true;
+      global.addEventListener("site-auth:changed", function (event) {
+        var detail = event && event.detail ? event.detail : null;
+        if (detail && typeof detail === "object") {
+          storeState.loaded = true;
+          storeState.isStore = true;
+          storeState.signedIn = Boolean(detail.signedIn);
+          storeState.customer = detail.customer || null;
+          if (detail.cart) storeState.cart = detail.cart;
+          syncAccountNavUI();
+          updateCartBadge();
+        }
+        syncStoreSession();
+      });
+    }
   }
 
   if (document.readyState === "loading") {

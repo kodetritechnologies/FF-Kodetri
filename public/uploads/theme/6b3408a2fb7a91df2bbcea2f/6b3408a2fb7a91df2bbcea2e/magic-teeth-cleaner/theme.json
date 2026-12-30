@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "author": "Alpha Lifestyle",
   "data": {
-    "products": { "limit": 50, "includeVariants": false },
+    "products": { "limit": 50, "includeVariants": true },
     "modules": [
       "mtc-trust-strip",
       "mtc-benefits",

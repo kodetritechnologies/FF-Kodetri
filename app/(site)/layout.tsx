@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
@@ -9,8 +10,12 @@ import { SitePopup } from "@/components/site/site-popup";
 import { SiteHeader, type NavLink } from "@/components/site/site-header";
 import { ThemedLayout } from "@/components/site/themed-layout";
 import { StoreDock } from "@/components/store/store-dock";
+import { StoreAuthHost } from "@/components/store/store-auth-host";
+import { cartCount } from "@/lib/store/cart";
+import { currentCustomer } from "@/lib/store/customer-auth";
 import { getCurrentAdmin } from "@/lib/auth/current";
 import { getMenu, menuHref, type MenuItem } from "@/lib/site/content";
+import { resolveSiteIconMetadata } from "@/lib/site/favicon";
 import { requestNow } from "@/lib/site/now";
 import { getSite } from "@/lib/site";
 import { getFooterSections, getSocialLinks } from "@/lib/site-settings";
@@ -21,6 +26,12 @@ import { resolveActiveTheme } from "@/lib/theme/loader";
 
 // Content comes from the database and changes at any time.
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    icons: await resolveSiteIconMetadata("site"),
+  };
+}
 
 function toLinks(items: MenuItem[], depth = 0): NavLink[] {
   if (depth > 5 || !Array.isArray(items)) return [];
@@ -61,13 +72,18 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     }
   }
   if (await resolveActiveTheme()) return <ThemedLayout>{children}</ThemedLayout>;
-  const [site, header, footer, sections, social] = await Promise.all([
+  const [site, header, footer, sections, social, settings] = await Promise.all([
     getSite(),
     getMenu("header-menu"),
     getMenu("footer-menu"),
     getFooterSections(),
     getSocialLinks(),
+    getWebsiteSettings(),
   ]);
+  const isEcommerce = site?.type === "ecommerce";
+  const [headerCartCount, headerCustomer] = isEcommerce
+    ? await Promise.all([cartCount(), currentCustomer()])
+    : [0, null];
   const siteName = site?.name ?? "Website";
   const footerLinks = toLinks(footer);
 
@@ -81,7 +97,10 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <SiteHeader
         siteName={siteName}
         items={toLinks(header)}
-        logo={(await getWebsiteSettings()).store_logo.header_logo_light ?? ""}
+        logo={settings.store_logo.header_logo_light ?? ""}
+        isStore={isEcommerce}
+        cartCount={headerCartCount}
+        customerName={headerCustomer?.name ?? ""}
       />
       <main id="main" className="site-main">
         {children}
@@ -148,6 +167,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         </div>
       </footer>
       <StoreDock />
+      <StoreAuthHost />
       <SitePopup />
       <RecaptchaTags />
       <SiteExtras />

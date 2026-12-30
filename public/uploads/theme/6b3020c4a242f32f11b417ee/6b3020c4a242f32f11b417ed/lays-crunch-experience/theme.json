@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "author": "Lay's Crunch Lab",
   "data": {
-    "products": { "limit": 100, "includeVariants": false },
+    "products": { "limit": 100, "includeVariants": true },
     "modules": ["crunch-chapters"],
     "faqs": ["crunch-qa"],
     "categories": "product",

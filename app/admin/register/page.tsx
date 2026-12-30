@@ -9,11 +9,15 @@ import {
   listPlatformRegions,
   listPlatformTimezones,
 } from "@/lib/platform/masters";
+import { platformIconsMetadata } from "@/lib/site/favicon";
 import { listThemeCategories, themeMetaMap } from "@/lib/theme/categories";
 import { themeSample } from "@/lib/theme/choice";
 import { catalogThemes, loadTheme } from "@/lib/theme/loader";
 
-export const metadata: Metadata = { title: "Create Website" };
+export const metadata: Metadata = {
+  title: "Create Website",
+  icons: platformIconsMetadata(),
+};
 export const dynamic = "force-dynamic";
 
 export default async function AdminRegisterPage() {

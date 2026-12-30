@@ -644,12 +644,30 @@ a {
   align-items: center;
   justify-content: center;
   font-size: 15px;
+  text-decoration: none;
   transition: background 0.2s ease, border-color 0.2s ease, transform 0.25s var(--ease-cloth);
+}
+
+.nav-icon-btn[hidden] {
+  display: none;
 }
 
 .nav-icon-btn:hover {
   background: rgba(255, 255, 255, 0.14);
   border-color: var(--gold-light);
+}
+
+.nav-icon-btn.is-avatar {
+  background: linear-gradient(135deg, #8e1b2c 0%, #c92a3e 100%);
+  color: #fff;
+  font-weight: 800;
+  border-color: var(--gold-light);
+}
+
+.nav-icon-btn.is-avatar:hover {
+  background: linear-gradient(135deg, #a31f33 0%, #dc354b 100%);
+  color: #fff;
+  border-color: #fff;
 }
 
 .nav-badge {

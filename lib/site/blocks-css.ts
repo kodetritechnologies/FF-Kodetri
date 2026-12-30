@@ -38,8 +38,8 @@ export async function blocksCss(): Promise<{ version: string; css: string }> {
       logger.warn(`Could not prepare ${file} for theme pages: ${(error as Error).message}`);
     }
   }
-  // The wrapper sits inside the theme's page: it keeps the theme's background and text size.
-  parts.push(`.${BUILTIN_SCOPE}{background-color:transparent;font-size:1rem}`);
+  // The wrapper sits inside the theme's page: it keeps the theme's background and font family.
+  parts.push(`.${BUILTIN_SCOPE}{background-color:transparent;font-size:1rem;font-family:var(--site-font,inherit)}`);
   const css = await minify(parts.join("\n"), "css");
   cached = { version, css };
   return cached;

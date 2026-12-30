@@ -40,7 +40,7 @@ export async function loginAction(_prev: FormState, form: FormData): Promise<For
   if (!(await isStore())) return { error: "The store is closed." };
   const next = safeNext(form.get("next"));
   const who = text(form, "who").slice(0, 150);
-  if (!who) return { fieldErrors: { who: "Please enter your email address to continue." } };
+  if (!who) return { fieldErrors: { who: "Please enter your email address or mobile number to continue." } };
   try {
     const method = await authMethod();
     if (method === "email_password") {

@@ -374,6 +374,24 @@ body[data-theme="light"] .nav-link.is-active {
   transition: all 0.28s ease;
 }
 
+.pill-btn[hidden] {
+  display: none;
+}
+
+.pill-btn.is-avatar,
+body[data-theme="light"] .pill-btn.is-avatar,
+.pill-btn.is-avatar:hover,
+body[data-theme="light"] .pill-btn.is-avatar:hover {
+  width: 40px;
+  padding: 0;
+  justify-content: center;
+  background: var(--flavor-color, #cf102d);
+  color: var(--flavor-ink, #ffffff);
+  border-color: rgba(255, 255, 255, 0.35);
+  font-size: 14px;
+  font-weight: 800;
+}
+
 body[data-theme="light"] .pill-btn {
   background: rgba(235, 231, 224, 0.78);
   border-color: rgba(20, 19, 17, 0.14);
