@@ -1,5 +1,6 @@
 /** Template types offered on the Mail Templates screen. Plain data for both sides. */
 export const DEFAULT_MAIL_TEMPLATE_TYPES = [
+  "customer_otp",
   "order_confirmation",
   "order_shipped",
   "order_delivered",
@@ -18,6 +19,16 @@ export const SYSTEM_MAIL_TYPES: Record<
   string,
   { label: string; variables: Record<string, string> }
 > = {
+  customer_otp: {
+    label: "Sent when a customer signs in or registers with Email OTP",
+    variables: {
+      name: "Customer name",
+      email: "Customer email address",
+      code: "6-digit OTP code",
+      minutes: "Minutes the code stays valid",
+      site_name: "Store / website name",
+    },
+  },
   password_reset: {
     label: "Sent when an admin asks to reset their password",
     variables: {

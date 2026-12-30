@@ -41,24 +41,31 @@ export interface SpoolEntry {
   signedIn: string;
 }
 
-const cachedByFile = new Map<string, { stamp: number; config: RequestLogConfig }>();
+const CONFIG_CHECK_TTL_MS = 2_000;
+const cachedByFile = new Map<string, { stamp: number; checkedAt: number; config: RequestLogConfig }>();
 
 /** The Traffic Logs settings for one website (or defaults until saved). */
 export function requestLogConfig(websiteId?: string | null): RequestLogConfig {
   const file = requestLogConfigFileFor(websiteId);
+  const now = Date.now();
+  const hit = cachedByFile.get(file);
+  if (hit && now - hit.checkedAt < CONFIG_CHECK_TTL_MS) return hit.config;
   let stamp = -1;
   try {
     stamp = fs.statSync(file).mtimeMs;
   } catch {
+    cachedByFile.set(file, { stamp: -1, checkedAt: now, config: REQUEST_LOG_DEFAULTS });
     return REQUEST_LOG_DEFAULTS;
   }
-  const hit = cachedByFile.get(file);
-  if (hit && hit.stamp === stamp) return hit.config;
+  if (hit && hit.stamp === stamp) {
+    hit.checkedAt = now;
+    return hit.config;
+  }
   let config = REQUEST_LOG_DEFAULTS;
   try {
     config = { ...REQUEST_LOG_DEFAULTS, ...JSON.parse(fs.readFileSync(file, "utf8")) };
   } catch {}
-  cachedByFile.set(file, { stamp, config });
+  cachedByFile.set(file, { stamp, checkedAt: now, config });
   return config;
 }
 

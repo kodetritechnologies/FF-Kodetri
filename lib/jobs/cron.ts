@@ -237,15 +237,23 @@ export async function runDueTasks(): Promise<void> {
   await connectDb();
   const now = new Date();
 
-  const websites = await Website.find({ status: { $ne: "suspended" } }).lean();
+  const [websites, existingStates] = await Promise.all([
+    Website.find({ status: { $ne: "suspended" } }).lean(),
+    CronState.find({}).select("key website_id next_run_at").setOptions({ skipWebsiteScope: true }).lean(),
+  ]);
   const adminStates = await resolveWebsitesAdminState(websites);
+  const stateMap = new Map<string, { next_run_at?: Date | null }>();
+  for (const s of existingStates) {
+    const wid = (s as unknown as { website_id?: unknown }).website_id;
+    stateMap.set(`${s.key}:${wid ? String(wid) : "global"}`, s);
+  }
 
   for (const task of CRON_TASKS) {
     if (task.scope === "global") {
       await runWithoutWebsiteScope(async () => {
-        const filter = { key: task.key, website_id: null };
-        const state = await CronState.findOne(filter).setOptions({ skipWebsiteScope: true }).lean();
+        const state = stateMap.get(`${task.key}:global`);
         if (!state) {
+          const filter = { key: task.key, website_id: null };
           await CronState.updateOne(filter, { $setOnInsert: { ...filter, next_run_at: await nextRun(task, now) } }, { upsert: true }).setOptions({ skipWebsiteScope: true });
           return;
         }
@@ -254,19 +262,27 @@ export async function runDueTasks(): Promise<void> {
       continue;
     }
 
+    const isStoreTask = task.key.startsWith("store.");
     for (const site of websites) {
+      if (isStoreTask && site.type !== "ecommerce") continue;
       const adminActive = adminStates.get(String(site._id))?.adminActive ?? false;
       if (!adminActive) continue;
+      const siteId = String(site._id);
+      const state = stateMap.get(`${task.key}:${siteId}`);
       const ctx = toWebsiteContext(site, adminActive);
-      await runWithWebsite(ctx, async () => {
-        const filter = { key: task.key, website_id: new Types.ObjectId(ctx.websiteId) };
-        const state = await CronState.findOne(filter).lean();
-        if (!state) {
-          await CronState.updateOne(filter, { $setOnInsert: { key: task.key, next_run_at: await nextRun(task, now) } }, { upsert: true });
-          return;
-        }
-        if (state.next_run_at && state.next_run_at <= now) await runTask(task);
-      });
+      if (!state) {
+        await runWithWebsite(ctx, async () => {
+          await CronState.updateOne(
+            { key: task.key, website_id: new Types.ObjectId(siteId) },
+            { $setOnInsert: { key: task.key, next_run_at: await nextRun(task, now) } },
+            { upsert: true },
+          );
+        });
+        continue;
+      }
+      if (state.next_run_at && state.next_run_at <= now) {
+        await runWithWebsite(ctx, () => runTask(task));
+      }
     }
   }
 }

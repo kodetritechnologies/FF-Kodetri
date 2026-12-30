@@ -18,6 +18,7 @@ import { connectDb } from "@/lib/db";
 import type { FormState } from "@/lib/form-state";
 import { getRequestMeta } from "@/lib/http/request-meta";
 import { createPlatformSession, destroyPlatformSession } from "@/lib/platform/auth";
+import { sendPlatformMail } from "@/lib/platform/mail";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { SuperAdmin } from "@/models/SuperAdmin";
 
@@ -48,7 +49,9 @@ async function tooMany(scope: string, identifier: string, max: number): Promise<
 }
 
 async function issueSuperAdminOtp(superAdminId: string, force = false): Promise<boolean> {
-  const user = await SuperAdmin.findById(superAdminId).select("+login_code_sent_at +login_code_hash");
+  const user = await SuperAdmin.findById(superAdminId).select(
+    "+login_code_sent_at +login_code_hash email name",
+  );
   if (!user) return false;
   if (
     !force &&
@@ -66,6 +69,22 @@ async function issueSuperAdminOtp(superAdminId: string, force = false): Promise<
     login_code_attempts: 0,
   });
   await user.save();
+
+  await sendPlatformMail({
+    source: "Super Admin login OTP",
+    to: user.email,
+    subject: `${code} is your Super Admin sign-in OTP`,
+    text: `Hello ${user.name || "Super Admin"},\n\nYour 6-digit Super Admin sign-in OTP is: ${code}\n\nIt expires in ${OTP_TTL_MINUTES} minutes. Never share this code with anyone.`,
+    template: {
+      type: "super_admin_login_otp",
+      vars: {
+        name: user.name || "Super Admin",
+        email: user.email,
+        code,
+        minutes: String(OTP_TTL_MINUTES),
+      },
+    },
+  }).catch(() => false);
   return true;
 }
 

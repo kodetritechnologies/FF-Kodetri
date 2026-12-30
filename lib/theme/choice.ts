@@ -63,8 +63,10 @@ export async function ensureThemeChoiceFile(): Promise<void> {
   }
 }
 
+type SampleSectionEntry = string | { section: string; props?: Record<string, unknown> };
+
 interface SampleFile {
-  pages?: Array<{ name: string; slug: string; homepage?: boolean; sections: string[] }>;
+  pages?: Array<{ name: string; slug: string; homepage?: boolean; sections: SampleSectionEntry[] }>;
   menus?: Array<{ location: string; items: Array<{ text: string; link: string }> }>;
 }
 
@@ -124,9 +126,14 @@ export async function importThemeSample(
       continue;
     }
     const layout = (page.sections ?? [])
-      .map((name) => loaded.sections.get(`theme:${name}`))
-      .filter((entry): entry is NonNullable<typeof entry> => Boolean(entry))
-      .map((entry) => createThemeSection(entry.def.type, cleanThemeProps(entry.def.fields, {})));
+      .map((item) => {
+        const name = typeof item === "string" ? item : item?.section;
+        const entry = name ? loaded.sections.get(`theme:${name}`) : undefined;
+        if (!entry) return null;
+        const extraProps = typeof item === "object" && item?.props ? item.props : {};
+        return createThemeSection(entry.def.type, cleanThemeProps(entry.def.fields, extraProps));
+      })
+      .filter((section): section is NonNullable<typeof section> => Boolean(section));
     const isHomepage = page.homepage === true && !hasHome;
     await new Page({
       name: String(page.name).slice(0, 200),

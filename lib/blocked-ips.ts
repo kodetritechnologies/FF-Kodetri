@@ -32,24 +32,30 @@ export function normalIp(value: string): string | null {
   return null;
 }
 
-const cachedByFile = new Map<string, { stamp: number; map: Map<string, BlockedIp> }>();
+const FILE_CHECK_TTL_MS = 2_000;
+const cachedByFile = new Map<string, { stamp: number; checkedAt: number; map: Map<string, BlockedIp> }>();
 
 function blocked(file: string): Map<string, BlockedIp> {
+  const now = Date.now();
+  const hit = cachedByFile.get(file);
+  if (hit && now - hit.checkedAt < FILE_CHECK_TTL_MS) return hit.map;
   let stamp = -1;
   try {
     stamp = fs.statSync(file).mtimeMs;
   } catch {
-    cachedByFile.set(file, { stamp: -1, map: new Map() });
+    cachedByFile.set(file, { stamp: -1, checkedAt: now, map: new Map() });
     return new Map();
   }
-  const hit = cachedByFile.get(file);
-  if (hit && hit.stamp === stamp) return hit.map;
+  if (hit && hit.stamp === stamp) {
+    hit.checkedAt = now;
+    return hit.map;
+  }
   const map = new Map<string, BlockedIp>();
   try {
     const list = JSON.parse(fs.readFileSync(file, "utf8"));
     if (Array.isArray(list)) for (const row of list as BlockedIp[]) if (row && typeof row.ip === "string") map.set(row.ip, row);
   } catch {}
-  cachedByFile.set(file, { stamp, map });
+  cachedByFile.set(file, { stamp, checkedAt: now, map });
   return map;
 }
 

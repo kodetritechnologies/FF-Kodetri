@@ -41,18 +41,24 @@ export function isProtectedPath(value: string): boolean {
   return PROTECTED.test(value);
 }
 
-const cachedByFile = new Map<string, { stamp: number; map: Map<string, RedirectRule> }>();
+const FILE_CHECK_TTL_MS = 2_000;
+const cachedByFile = new Map<string, { stamp: number; checkedAt: number; map: Map<string, RedirectRule> }>();
 
 function rules(file: string): Map<string, RedirectRule> {
+  const now = Date.now();
+  const hit = cachedByFile.get(file);
+  if (hit && now - hit.checkedAt < FILE_CHECK_TTL_MS) return hit.map;
   let stamp = -1;
   try {
     stamp = fs.statSync(file).mtimeMs;
   } catch {
-    cachedByFile.set(file, { stamp: -1, map: new Map() });
+    cachedByFile.set(file, { stamp: -1, checkedAt: now, map: new Map() });
     return new Map();
   }
-  const hit = cachedByFile.get(file);
-  if (hit && hit.stamp === stamp) return hit.map;
+  if (hit && hit.stamp === stamp) {
+    hit.checkedAt = now;
+    return hit.map;
+  }
   const map = new Map<string, RedirectRule>();
   try {
     const list = JSON.parse(fs.readFileSync(file, "utf8"));
@@ -63,7 +69,7 @@ function rules(file: string): Map<string, RedirectRule> {
       }
     }
   } catch {}
-  cachedByFile.set(file, { stamp, map });
+  cachedByFile.set(file, { stamp, checkedAt: now, map });
   return map;
 }
 

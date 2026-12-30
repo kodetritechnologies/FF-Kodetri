@@ -8,6 +8,7 @@ import type { FormState } from "@/lib/form-state";
 import { getRequestMeta } from "@/lib/http/request-meta";
 import { decryptSecret } from "@/lib/security/crypto";
 import { checkRateLimit } from "@/lib/security/rate-limit";
+import { sendPlatformMail } from "@/lib/platform/mail";
 import { resolveWebsiteContext } from "@/lib/tenant/context";
 import { Admin } from "@/models/Admin";
 import { LoginLog } from "@/models/LoginLog";
@@ -33,9 +34,11 @@ async function tooMany(scope: string, identifier: string, max: number): Promise<
   return `Too many attempts. Try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`;
 }
 
-/** Issues a fresh login OTP for the admin (fixed OTP on dev/live until external mail/SMS OTP is enabled). */
+/** Issues a fresh login OTP for the admin and dispatches it via Super Admin SMTP. */
 async function issueAdminOtp(adminId: string, force = false): Promise<boolean> {
-  const admin = await Admin.findById(adminId).select("+login_code_sent_at +login_code_hash");
+  const admin = await Admin.findById(adminId).select(
+    "+login_code_sent_at +login_code_hash email first_name",
+  );
   if (!admin) return false;
   if (
     !force &&
@@ -53,6 +56,25 @@ async function issueAdminOtp(adminId: string, force = false): Promise<boolean> {
     login_code_attempts: 0,
   });
   await admin.save();
+
+  const ctx = await resolveWebsiteContext().catch(() => null);
+  const siteName = ctx?.name || "Admin Panel";
+  await sendPlatformMail({
+    source: "Admin login OTP",
+    to: admin.email,
+    subject: `${code} is your Admin sign-in OTP`,
+    text: `Hello ${admin.first_name || "Admin"},\n\nYour 6-digit Admin sign-in OTP for ${siteName} is: ${code}\n\nIt expires in ${OTP_TTL_MINUTES} minutes. If you did not request this, you can safely ignore this email.`,
+    template: {
+      type: "admin_login_otp",
+      vars: {
+        name: admin.first_name || "Admin",
+        email: admin.email,
+        code,
+        minutes: String(OTP_TTL_MINUTES),
+        site_name: siteName,
+      },
+    },
+  }).catch(() => false);
   return true;
 }
 

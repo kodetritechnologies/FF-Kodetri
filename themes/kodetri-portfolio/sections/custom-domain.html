@@ -1,0 +1,103 @@
+<section class="section section--surface" id="custom-domain" data-section="Custom Domain & Subdomain Guide" data-category="Platform" data-icon="globe">
+  <div class="container kp-domain-grid">
+    <div>
+      <span class="eyebrow eyebrow--emerald" data-edit="eyebrow">Subdomain + Own Domain Support</span>
+      <h2 class="section-title" data-edit="headline">Use Your Free Subdomain OR Connect Your Own Custom Domain</h2>
+      <p class="section-subtitle" style="margin-bottom:24px;" data-edit="subtitle">
+        Every website starts instantly on <strong>yourbrand.kodetri.com</strong> with SSL. Ready for your own brand address? Point your custom domain via DNS (`CNAME` / `A` + TXT verification) so both your storefront and Admin panel run on <strong>https://yourbrand.com</strong>.
+      </p>
+
+      <div class="kp-domain-steps">
+        <div class="kp-domain-step">
+          <span class="kp-step-num">01</span>
+          <div>
+            <h3 data-edit="step_1_title">Register on a Free `.kodetri.com` Subdomain</h3>
+            <p data-edit="step_1_desc">
+              Launch immediately with zero waiting on DNS—configure your theme, upload products/services, and test everything live.
+            </p>
+          </div>
+        </div>
+
+        <div class="kp-domain-step">
+          <span class="kp-step-num">02</span>
+          <div>
+            <h3 data-edit="step_2_title">Add DNS Pointing &amp; TXT Ownership Record</h3>
+            <p data-edit="step_2_desc">
+              In GoDaddy, Cloudflare, Hostinger, or Namecheap DNS, add a <code>CNAME</code>/<code>A</code> record pointing to <code>vyapaar.kodetri.com</code> and our <code>_kodetri-verify</code> TXT token.
+            </p>
+          </div>
+        </div>
+
+        <div class="kp-domain-step">
+          <span class="kp-step-num">03</span>
+          <div>
+            <h3 data-edit="step_3_title">Auto DNS Verification, Host Map Sync &amp; SSL</h3>
+            <p data-edit="step_3_desc">
+              Once verified, our host router instantly serves your storefront (`https://yourbrand.com`) and Admin (`https://yourbrand.com/admin/login`) on your domain.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;">
+        <a class="btn btn--primary" href="/admin/register" data-edit-link="primary_cta">Start With Subdomain Now →</a>
+        <a class="btn btn--outline" href="/contact?plan=custom" data-edit-link="secondary_cta">Need Custom Domain Help?</a>
+      </div>
+    </div>
+
+    <div class="kp-dns-card" aria-label="Multi-SaaS Custom Domain Routing Preview">
+      <div class="kp-dns-card__head">
+        <div>
+          <span class="kp-dns-badge">Multi-SaaS Domain Router</span>
+          <h3>Subdomain → Custom Domain Live Switch</h3>
+        </div>
+        <span class="kp-dns-ssl">SSL Active</span>
+      </div>
+
+      <div class="kp-dns-routes">
+        <div class="kp-dns-route">
+          <span class="kp-dns-route__label">Day 1 · Default Platform Subdomain</span>
+          <div class="kp-dns-route__url">
+            <span>https://<strong>freshmart</strong>.kodetri.com</span>
+            <em>Included</em>
+          </div>
+        </div>
+
+        <div class="kp-dns-arrow" aria-hidden="true">↓ Map Custom Domain Anytime</div>
+
+        <div class="kp-dns-route kp-dns-route--primary">
+          <span class="kp-dns-route__label">Connected Custom Brand Domain</span>
+          <div class="kp-dns-route__url">
+            <span>https://<strong>www.freshmart.in</strong></span>
+            <em class="is-verified">Verified · Primary</em>
+          </div>
+        </div>
+      </div>
+
+      <div class="kp-dns-table-wrap">
+        <div class="kp-dns-table-title">Required DNS Records Example</div>
+        <div class="kp-dns-table">
+          <div class="kp-dns-row kp-dns-row--head">
+            <span>Type</span>
+            <span>Host / Name</span>
+            <span>Value / Target</span>
+          </div>
+          <div class="kp-dns-row">
+            <code>CNAME / A</code>
+            <code>@ / www</code>
+            <code>vyapaar.kodetri.com</code>
+          </div>
+          <div class="kp-dns-row">
+            <code>TXT</code>
+            <code>_kodetri-verify</code>
+            <code>kodetri-verify=a8f3...91c</code>
+          </div>
+        </div>
+      </div>
+
+      <div class="kp-dns-foot">
+        <span>Works for Customer Storefront, Cart/Checkout &amp; <code>/admin/login</code> seamlessly.</span>
+      </div>
+    </div>
+  </div>
+</section>

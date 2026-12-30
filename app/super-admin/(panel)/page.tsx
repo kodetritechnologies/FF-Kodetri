@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { PageHeader } from "@/components/admin/page-header";
+import { getEnv } from "@/lib/config/env";
 import { connectDb } from "@/lib/db";
 import { requireSuperAdmin } from "@/lib/platform/auth";
 import { effectivePrimaryDomain, websiteOrigin } from "@/lib/platform/hosts";
+import { listWebsitePlans } from "@/lib/platform/plans";
+import { enabledPlatformGateways, platformMailConfig } from "@/lib/platform/settings";
 import { installedThemes } from "@/lib/theme/loader";
 import { Admin } from "@/models/Admin";
 import { Domain } from "@/models/Domain";
@@ -71,6 +74,9 @@ export default async function SuperAdminDashboardPage() {
     verifiedDomains,
     recentWebsites,
     admins,
+    platformSmtp,
+    platformGateways,
+    activePlans,
   ] = await Promise.all([
     Admin.countDocuments({ deleted_at: null }).setOptions({ skipWebsiteScope: true }),
     Admin.countDocuments({ status: "active", deleted_at: null }).setOptions({ skipWebsiteScope: true }),
@@ -84,6 +90,9 @@ export default async function SuperAdminDashboardPage() {
       .select("_id first_name last_name email status website_id is_primary")
       .setOptions({ skipWebsiteScope: true })
       .lean(),
+    platformMailConfig(getEnv()),
+    enabledPlatformGateways(),
+    listWebsitePlans({ activeOnly: true }),
   ]);
 
   const adminById = new Map(admins.map((a) => [String(a._id), a]));
@@ -146,6 +155,66 @@ export default async function SuperAdminDashboardPage() {
           icon="palette2"
           tone="warning"
         />
+      </div>
+
+      <div className="row g-3 mb-4">
+        <div className="col-md-4">
+          <div className="card h-100">
+            <div className="card-body d-flex align-items-center justify-content-between gap-2">
+              <div className="min-w-0">
+                <div className="small text-body-secondary text-uppercase fw-semibold">
+                  Platform Email &amp; OTP SMTP
+                </div>
+                <div className="fw-semibold mt-1 text-truncate">
+                  {platformSmtp.host && platformSmtp.fromAddress
+                    ? `${platformSmtp.host}:${platformSmtp.port}`
+                    : "Not configured yet"}
+                </div>
+              </div>
+              <Link href="/super-admin/email" className="btn btn-outline-primary btn-sm text-nowrap">
+                Configure
+              </Link>
+            </div>
+          </div>
+        </div>
+        <div className="col-md-4">
+          <div className="card h-100">
+            <div className="card-body d-flex align-items-center justify-content-between gap-2">
+              <div className="min-w-0">
+                <div className="small text-body-secondary text-uppercase fw-semibold">
+                  Payment Gateways
+                </div>
+                <div className="fw-semibold mt-1 text-capitalize text-truncate">
+                  {platformGateways.length > 0
+                    ? `${platformGateways.length} active (${platformGateways.map((g) => g.id).join(", ")})`
+                    : "None enabled"}
+                </div>
+              </div>
+              <Link href="/super-admin/payments" className="btn btn-outline-primary btn-sm text-nowrap">
+                Configure
+              </Link>
+            </div>
+          </div>
+        </div>
+        <div className="col-md-4">
+          <div className="card h-100">
+            <div className="card-body d-flex align-items-center justify-content-between gap-2">
+              <div className="min-w-0">
+                <div className="small text-body-secondary text-uppercase fw-semibold">
+                  Website Plans
+                </div>
+                <div className="fw-semibold mt-1 text-truncate">
+                  {activePlans.length > 0
+                    ? `${activePlans.length} active plan${activePlans.length === 1 ? "" : "s"}`
+                    : "No plans yet"}
+                </div>
+              </div>
+              <Link href="/super-admin/plans" className="btn btn-outline-primary btn-sm text-nowrap">
+                Manage Plans
+              </Link>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div className="card">

@@ -11,7 +11,7 @@ import {
 import type { Block, Section } from "@/lib/builder/types";
 import { getSlider, listPublicBlogs } from "@/lib/site/content";
 import { resolveActiveTheme } from "@/lib/theme/loader";
-import { renderThemeSectionNodes } from "@/lib/theme/render";
+import { renderThemeSectionGroupNodes } from "@/lib/theme/render";
 import { BuiltinScope } from "./builtin-scope";
 import { ThemeFrame } from "./theme-frame";
 import { BlogCards } from "./blog-cards";
@@ -59,20 +59,24 @@ async function DynamicBlock({ block, now }: { block: Block; now: Date }) {
   return null;
 }
 
-/** A section from the active theme, as the theme wrote it. */
-async function ThemeSection({ section, now }: { section: Section; now: Date }) {
+/** A contiguous run of active theme sections rendered through a single cache lookup. */
+async function ThemeSectionGroup({ sections, now }: { sections: Section[]; now: Date }) {
   const theme = await resolveActiveTheme();
-  if (!theme || !section.theme) return null;
-  const className = [
-    visibilityClasses(section.style.hideOn),
-    safeClassName(section.style.className),
-  ]
-    .filter(Boolean)
-    .join(" ");
-  const nodes = await renderThemeSectionNodes(theme, section.theme.type, section.theme.props ?? {}, {
-    now,
-    className,
-  });
+  if (!theme) return null;
+  const items = sections
+    .filter((section) => Boolean(section.theme))
+    .map((section) => ({
+      type: section.theme!.type,
+      props: (section.theme!.props ?? {}) as Record<string, unknown>,
+      className: [
+        visibilityClasses(section.style.hideOn),
+        safeClassName(section.style.className),
+      ]
+        .filter(Boolean)
+        .join(" "),
+    }));
+  if (items.length === 0) return null;
+  const nodes = await renderThemeSectionGroupNodes(theme, items, { now });
   return (
     <ThemeFrame
       nodes={nodes}
@@ -153,9 +157,7 @@ export function PageLayout({ sections, now }: { sections: Section[]; now: Date }
     <>
       {groups.map((group) =>
         group.theme ? (
-          group.sections.map((section) => (
-            <ThemeSection key={section.id} section={section} now={now} />
-          ))
+          <ThemeSectionGroup key={group.sections[0].id} sections={group.sections} now={now} />
         ) : (
           <BuiltinScope key={group.sections[0].id}>
             <div className="vb-page">

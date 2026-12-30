@@ -1,0 +1,201 @@
+{
+  "pages": [
+    {
+      "name": "Home",
+      "slug": "home",
+      "homepage": true,
+      "sections": [
+        "hero",
+        "metrics-strip",
+        "saas-guide",
+        "custom-domain",
+        "industries",
+        "portfolio-work",
+        "services",
+        "pricing-plans",
+        "testimonials",
+        "faq",
+        "cta-band"
+      ]
+    },
+    {
+      "name": "How It Works",
+      "slug": "how-it-works",
+      "sections": [
+        {
+          "section": "page-banner",
+          "props": {
+            "eyebrow": "6-Step SaaS Onboarding & Custom Domain",
+            "headline": "Launch on a Subdomain in Minutes. Go Custom Anytime.",
+            "subtitle": "Register at /admin/register, pick your theme, verify your email via OTP, start your 10-day free trial, and map your custom domain with automatic SSL.",
+            "cta_button": "Start 10-Day Free Trial →",
+            "cta_button_href": "/admin/register",
+            "secondary_button": "See ₹399 / ₹499 Plans",
+            "secondary_button_href": "/pricing",
+            "meta_1": "✓ Instant yourbrand.kodetri.com",
+            "meta_2": "✓ 10-Day Free Trial Included",
+            "meta_3": "✓ Zero Downtime Domain Cutover",
+            "cover_image": "assets/images/cover-how-it-works.webp"
+          }
+        },
+        "saas-guide",
+        "custom-domain",
+        "process-steps",
+        "platform-pillars",
+        "cta-band"
+      ]
+    },
+    {
+      "name": "Services",
+      "slug": "services",
+      "sections": [
+        {
+          "section": "page-banner",
+          "props": {
+            "eyebrow": "Full-Stack Multi-Tenant Platform",
+            "headline": "Websites, Online Stores, Custom Modules & Mobile Apps",
+            "subtitle": "Purpose-built infrastructure for Grocery & Kirana, Hospitals, Pharmacies, Gyms, Travel Agencies & Fashion Brands—plus custom engineering on request.",
+            "cta_button": "Start 10-Day Free Trial →",
+            "cta_button_href": "/admin/register",
+            "secondary_button": "Request Custom Build",
+            "secondary_button_href": "/contact?plan=custom",
+            "meta_1": "✓ Informative & E-Commerce Engines",
+            "meta_2": "✓ Razorpay · Stripe · PhonePe · COD",
+            "meta_3": "✓ Dedicated Module & App Builder",
+            "cover_image": "assets/images/cover-services.webp"
+          }
+        },
+        "industries",
+        "services",
+        "process-steps",
+        "cta-band"
+      ]
+    },
+    {
+      "name": "Portfolio",
+      "slug": "portfolio",
+      "sections": [
+        {
+          "section": "page-banner",
+          "props": {
+            "eyebrow": "Kodetri Technologies · Showcase",
+            "headline": "Our Digital Capabilities & Hero Vertical Showcase",
+            "subtitle": "Preview how brands across Fashion, Dental & Healthcare, FMCG Retail, and Travel look live on our Multi-SaaS engine.",
+            "cta_button": "Start 10-Day Free Trial →",
+            "cta_button_href": "/admin/register",
+            "secondary_button": "Compare ₹399 / ₹499 Plans",
+            "secondary_button_href": "/pricing",
+            "meta_1": "✓ WebP / AVIF Fast Rendering",
+            "meta_2": "✓ Mobile-First Responsive UI",
+            "meta_3": "✓ Instant Theme Switching",
+            "cover_image": "assets/images/cover-portfolio.webp"
+          }
+        },
+        "portfolio-work",
+        "industries",
+        "testimonials",
+        "cta-band"
+      ]
+    },
+    {
+      "name": "Plans & Pricing",
+      "slug": "pricing",
+      "sections": [
+        {
+          "section": "page-banner",
+          "props": {
+            "eyebrow": "Transparent Multi-SaaS Plans · 10-Day Free Trial",
+            "headline": "Simple Monthly & Yearly Plans Built to Scale",
+            "subtitle": "Try every feature free for 10 days—no upfront payment required. Upgrade to ₹399/mo Informative, ₹499/mo E-Commerce (save 17% yearly), or request a Custom Plan.",
+            "cta_button": "Start 10-Day Free Trial →",
+            "cta_button_href": "/admin/register",
+            "secondary_button": "Talk for Custom Plan",
+            "secondary_button_href": "/contact?plan=custom",
+            "meta_1": "✓ 10-Day Free Trial on ₹399 & ₹499",
+            "meta_2": "✓ Save 17% on Annual Billing",
+            "meta_3": "✓ Own Payment & SMTP Keys Supported",
+            "cover_image": "assets/images/cover-pricing.webp"
+          }
+        },
+        "pricing-plans",
+        "custom-domain",
+        "faq",
+        "cta-band"
+      ]
+    },
+    {
+      "name": "About Us",
+      "slug": "about",
+      "sections": [
+        {
+          "section": "page-banner",
+          "props": {
+            "eyebrow": "About Kodetri Technologies",
+            "headline": "Engineering Fast, Tenant-Isolated Web Software for Growing Brands",
+            "subtitle": "We combine agency-grade UI craft with an automated Multi-SaaS platform so every client gets enterprise speed, custom domains, and full Admin control.",
+            "cta_button": "Launch Your Website →",
+            "cta_button_href": "/admin/register",
+            "secondary_button": "See How It Works",
+            "secondary_button_href": "/how-it-works",
+            "meta_1": "✓ 99.9% Platform Uptime Target",
+            "meta_2": "✓ Complete Tenant Data Isolation",
+            "meta_3": "✓ Direct Engineering Support",
+            "cover_image": "assets/images/cover-about.webp"
+          }
+        },
+        "about-story",
+        "metrics-strip",
+        "platform-pillars",
+        "cta-band"
+      ]
+    },
+    {
+      "name": "Contact Us",
+      "slug": "contact",
+      "sections": [
+        {
+          "section": "page-banner",
+          "props": {
+            "eyebrow": "Direct Engineering Desk · Custom Quotes",
+            "headline": "Talk With Us About Custom Themes, Integrations or Scale",
+            "subtitle": "Need a bespoke Customised Plan, ERP/inventory sync, custom mobile app, or enterprise rollout? Reach out at info@kodetri.com and our team will reply promptly.",
+            "cta_button": "Email info@kodetri.com →",
+            "cta_button_href": "mailto:info@kodetri.com",
+            "secondary_button": "Try Self-Serve 10 Days Free",
+            "secondary_button_href": "/admin/register",
+            "meta_1": "✓ Custom Themes & Workflows",
+            "meta_2": "✓ Android App & REST API Builds",
+            "meta_3": "✓ Direct Founder & Tech Support",
+            "cover_image": "assets/images/cover-contact.webp"
+          }
+        },
+        "contact-main"
+      ]
+    }
+  ],
+  "menus": [
+    {
+      "location": "header-menu",
+      "items": [
+        { "text": "Home", "link": "/" },
+        { "text": "How It Works", "link": "/how-it-works" },
+        { "text": "Services", "link": "/services" },
+        { "text": "Portfolio", "link": "/portfolio" },
+        { "text": "Plans", "link": "/pricing" },
+        { "text": "Contact", "link": "/contact" }
+      ]
+    },
+    {
+      "location": "footer-menu",
+      "items": [
+        { "text": "Home", "link": "/" },
+        { "text": "How It Works", "link": "/how-it-works" },
+        { "text": "Services", "link": "/services" },
+        { "text": "Portfolio & Categories", "link": "/portfolio" },
+        { "text": "Plans & Pricing", "link": "/pricing" },
+        { "text": "About Us", "link": "/about" },
+        { "text": "Contact", "link": "/contact" }
+      ]
+    }
+  ]
+}

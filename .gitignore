@@ -5,3 +5,4 @@ tsconfig.tsbuildinfo
 .env.production
 .env.production.local
 theme-zips/
+.data/request-log/

@@ -20,16 +20,24 @@ export interface HostMapData {
 
 export const HOST_MAP_FILE = dataDir("host-map.json");
 
-let cached: { stamp: number; data: HostMapData } | null = null;
+const HOST_MAP_CHECK_TTL_MS = 2_000;
+let cached: { stamp: number; checkedAt: number; data: HostMapData } | null = null;
 
 export function readHostMap(): HostMapData {
+  const now = Date.now();
+  if (cached && now - cached.checkedAt < HOST_MAP_CHECK_TTL_MS) {
+    return cached.data;
+  }
   let stamp = -1;
   try {
     stamp = fs.statSync(HOST_MAP_FILE).mtimeMs;
   } catch {
     return { updatedAt: 0, defaultSite: null, slugs: {}, hosts: {} };
   }
-  if (cached && cached.stamp === stamp) return cached.data;
+  if (cached && cached.stamp === stamp) {
+    cached.checkedAt = now;
+    return cached.data;
+  }
   try {
     const parsed = JSON.parse(fs.readFileSync(HOST_MAP_FILE, "utf8")) as Partial<HostMapData>;
     const data: HostMapData = {
@@ -38,7 +46,7 @@ export function readHostMap(): HostMapData {
       slugs: parsed.slugs && typeof parsed.slugs === "object" ? parsed.slugs : {},
       hosts: parsed.hosts && typeof parsed.hosts === "object" ? parsed.hosts : {},
     };
-    cached = { stamp, data };
+    cached = { stamp, checkedAt: now, data };
     return data;
   } catch {
     return { updatedAt: 0, defaultSite: null, slugs: {}, hosts: {} };

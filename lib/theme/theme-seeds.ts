@@ -28,6 +28,10 @@ import {
 } from "./module-seed-utils";
 
 const SEED_VERSION = 1;
+const THEME_SEED_VERSIONS: Record<string, number> = {
+  "kodetri-portfolio": 10,
+};
+const themeSeedVersion = (themeId: string) => THEME_SEED_VERSIONS[themeId] ?? SEED_VERSION;
 const inflightSeeds = new Map<string, Promise<void>>();
 const seededKey = (themeId: string) => `seeded-theme:${themeId}`;
 
@@ -1907,6 +1911,517 @@ async function seedMagicTeethCleaner(): Promise<void> {
   await seedModulesFromSpecs(specs, resolveAsset);
 }
 
+/* ============================================================================
+ * 7. KODETRI PORTFOLIO SEEDS (Stats, Industries, Services, Projects, FAQ)
+ * ========================================================================== */
+
+async function seedKodetriPortfolio(): Promise<void> {
+  const resolveAsset = createThemeAssetResolver("kodetri-portfolio");
+
+  await ensureFaq({
+    slug: "kodetri-qa",
+    title: "Kodetri Platform & Services FAQ",
+    items: [
+      {
+        question: "How do I register and launch my website on Kodetri Multi-SaaS?",
+        answer:
+          "Visit /admin/register and complete the 6-step wizard: (1) enter your business name, pick Informative (₹399/mo) or E-Commerce (₹499/mo), and reserve your subdomain; (2) pick currency, timezone, languages & region; (3) enable Razorpay, Stripe, PhonePe, Paytm, PayPal or COD; (4) verify your email with a 6-digit OTP; (5) preview and pick your industry theme; (6) launch immediately with a live storefront and private Admin Panel.",
+      },
+      {
+        question: "Can I use my own custom domain like www.mybrand.com?",
+        answer:
+          "Yes. Every website starts live on a free .kodetri.com subdomain, and you can map any custom domain (e.g., mybrand.com or shop.mybrand.com) anytime by adding an A/CNAME DNS record plus our _kodetri-verify TXT ownership verification record. Both your storefront and /admin/login work directly on your custom domain with SSL.",
+      },
+      {
+        question: "How do I manage and customize my website after registration?",
+        answer:
+          "Sign in at /admin/login with OTP to access your isolated dashboard: edit sections with the Visual Page Builder, manage Products/Inventory or dynamic Business Modules (Grocery, Hospital, Pharmacy, Gym, Fashion, Travel), upload logos, customize admin colors, configure custom SMTP & emails, and inspect live traffic analytics.",
+      },
+      {
+        question: "How does the 10-Day Free Trial work?",
+        answer:
+          "Every new Informative (₹399/mo) and E-Commerce (₹499/mo) website receives a 10-day free trial automatically upon registration so you can configure your pages, products, payment gateways, and custom domain before committing to Monthly or Yearly billing.",
+      },
+      {
+        question: "Which business categories and pricing plans are included?",
+        answer:
+          "We support Grocery & Kirana, Hospitals & Clinics, Pharmacy & Medical stores, Gyms & Fitness clubs, Fashion boutiques, Travel agencies, Company Portfolios & Custom apps. After your 10-day free trial, Informative websites start at ₹399/month (₹3,974/yr, 17% save), full E-Commerce stores start at ₹499/month (₹4,970/yr, 17% save), and Customised enterprise solutions are quoted on scope.",
+      },
+      {
+        question: "Is my website data kept isolated on this Multi-SaaS platform?",
+        answer:
+          "Yes. Each registered tenant operates inside its own isolated website scope across database records, uploaded WebP/AVIF media, domain routing, admins, roles, customer accounts, orders, and payment credentials.",
+      },
+    ],
+  });
+
+  const specs: ModuleSeedSpec[] = [
+    {
+      name: "Company Highlights",
+      slug: "kp-stats",
+      icon: "graph-up",
+      slugKey: "title",
+      layout: [
+        col("c_main", 12, [
+          {
+            id: "s_main",
+            title: "Metric Tile",
+            rows: [
+              [
+                [4, txt("f1", "Metric Value", "metric_value", { required: true, show_column: true })],
+                [5, txt("f2", "Title", "title", { required: true, show_column: true })],
+                [3, num("f3", "Sort Order", "sort_order", { default_value: "1", show_column: true })],
+              ],
+              [[12, txt("f4", "Subtitle", "subtitle", { show_column: true })]],
+            ],
+          },
+        ]),
+      ],
+      records: [
+        { values: { metric_value: "10 Days", title: "Free Trial Included", subtitle: "Test Website & Admin Panel Free", sort_order: "1" } },
+        { values: { metric_value: "8+", title: "Business Categories", subtitle: "Grocery, Hospital, Pharmacy, Gym & Fashion", sort_order: "2" } },
+        { values: { metric_value: "₹399", title: "Informative Sites / Mo", subtitle: "Save 17% on Annual Billing", sort_order: "3" } },
+        { values: { metric_value: "₹499", title: "E-Commerce Stores / Mo", subtitle: "Full Cart, Orders & Gateways", sort_order: "4" } },
+      ],
+    },
+    {
+      name: "Business Categories",
+      slug: "kp-industries",
+      icon: "grid-3x3-gap",
+      slugKey: "title",
+      layout: [
+        col("c_main", 12, [
+          {
+            id: "s_main",
+            title: "Business Vertical",
+            rows: [
+              [
+                [2, txt("f1", "Short Code", "icon_label", { default_value: "BZ", show_column: true })],
+                [5, txt("f2", "Category Title", "title", { required: true, show_column: true, enable_search: true })],
+                [5, txt("f3", "Plan / Type Badge", "badge", { required: true, show_column: true })],
+              ],
+              [
+                [6, txt("f4", "Plan Summary Hint", "plan_hint")],
+                [4, txt("f5", "Destination Link", "link", { default_value: "/pricing" })],
+                [2, num("f6", "Sort Order", "sort_order", { default_value: "1", show_column: true })],
+              ],
+              [[12, area("f7", "Description", "description", { required: true })]],
+            ],
+          },
+        ]),
+      ],
+      records: [
+        {
+          values: {
+            icon_label: "GR",
+            title: "Grocery & Kirana Stores",
+            badge: "E-Commerce · ₹499/mo",
+            description:
+              "Online daily-needs supermarket with pack/weight variants, fast cart drawer, local delivery slots, and COD/UPI checkout.",
+            plan_hint: "Full Storefront + Inventory",
+            link: "/pricing",
+            sort_order: "1",
+          },
+        },
+        {
+          values: {
+            icon_label: "HS",
+            title: "Hospitals & Multi-Speciality Clinics",
+            badge: "Informative · ₹399/mo",
+            description:
+              "Doctor directory, department pages, OPD appointment inquiry forms, lab timings, and WhatsApp patient support desk.",
+            plan_hint: "Informative Business Suite",
+            link: "/pricing",
+            sort_order: "2",
+          },
+        },
+        {
+          values: {
+            icon_label: "PH",
+            title: "Pharmacy & Healthcare Stores",
+            badge: "Medical · ₹399–₹499",
+            description:
+              "Health & wellness catalog, prescription/WhatsApp order desk, verified OTC storefront, and customer portal.",
+            plan_hint: "Informative or E-Commerce",
+            link: "/pricing",
+            sort_order: "3",
+          },
+        },
+        {
+          values: {
+            icon_label: "GY",
+            title: "Gyms & Fitness Studios",
+            badge: "Informative · ₹399/mo",
+            description:
+              "Membership tier showcase, trainer profiles, transformation stories, batch timings, and free trial lead capture.",
+            plan_hint: "Membership & Lead Capture",
+            link: "/pricing",
+            sort_order: "4",
+          },
+        },
+        {
+          values: {
+            icon_label: "FS",
+            title: "Fashion, Saree & Boutiques",
+            badge: "E-Commerce · ₹499/mo",
+            description:
+              "Rich fabric & custom attributes, size/color variants, lookbook reels, wishlist, and multi-gateway prepaid checkout.",
+            plan_hint: "Full Storefront + Variants",
+            link: "/pricing",
+            sort_order: "5",
+          },
+        },
+        {
+          values: {
+            icon_label: "TR",
+            title: "Travel & Tour Agencies",
+            badge: "Informative · ₹399/mo",
+            description:
+              "Holiday package showcases, flight & hotel inquiry bars, destination guides, and automated lead tracking.",
+            plan_hint: "Dynamic Tours + Inquiry CRM",
+            link: "/pricing",
+            sort_order: "6",
+          },
+        },
+        {
+          values: {
+            icon_label: "PF",
+            title: "Company Portfolios & Agencies",
+            badge: "Informative · ₹399/mo",
+            description:
+              "High-trust service pages, dynamic case study grids, SEO metadata controls, blog posts, and client inquiry routing.",
+            plan_hint: "Corporate & Studio Sites",
+            link: "/pricing",
+            sort_order: "7",
+          },
+        },
+        {
+          values: {
+            icon_label: "CS",
+            title: "Custom Platforms & Mobile Apps",
+            badge: "Customised · On Request",
+            description:
+              "Bespoke themes, Android mobile apps, multi-branch workflows, custom ERP/CRM APIs, and dedicated engineering.",
+            plan_hint: "Tailored Quote & SLA",
+            link: "/contact?plan=custom",
+            sort_order: "8",
+          },
+        },
+      ],
+    },
+    {
+      name: "Services & Solutions",
+      slug: "kp-services",
+      icon: "layers",
+      slugKey: "title",
+      layout: [
+        col("c_main", 12, [
+          {
+            id: "s_main",
+            title: "Service Card",
+            rows: [
+              [
+                [6, txt("f1", "Service Title", "title", { required: true, show_column: true, enable_search: true })],
+                [3, txt("f2", "Category Tag", "category_tag", { required: true, show_column: true })],
+                [3, txt("f3", "Step Number", "icon_label", { default_value: "01" })],
+              ],
+              [[12, area("f4", "Description", "description", { required: true })]],
+              [[12, num("f5", "Sort Order", "sort_order", { default_value: "1", show_column: true })]],
+            ],
+          },
+        ]),
+      ],
+      records: [
+        {
+          values: {
+            icon_label: "01",
+            category_tag: "₹399/mo Informative",
+            title: "Business, Hospital, Gym & Portfolio Websites",
+            description:
+              "Launch responsive websites for Clinics, Hospitals, Gyms, Travel Agencies, and Corporates with visual page builder, inquiry CRM, and custom domain SSL.",
+            sort_order: "1",
+          },
+        },
+        {
+          values: {
+            icon_label: "02",
+            category_tag: "₹499/mo E-Commerce",
+            title: "Grocery, Pharmacy, Fashion & D2C Stores",
+            description:
+              "Complete online store with products, pack/size variants, cart & checkout drawer, customer OTP portal, coupons, tax rules, and warehouse stock.",
+            sort_order: "2",
+          },
+        },
+        {
+          values: {
+            icon_label: "03",
+            category_tag: "Custom Plan",
+            title: "Custom Next.js Web Apps & Bespoke Software",
+            description:
+              "Tailor-made portals, multi-vendor workflows, booking engines, B2B dashboards, and scalable MongoDB/Redis engineering scoped to your needs.",
+            sort_order: "3",
+          },
+        },
+        {
+          values: {
+            icon_label: "04",
+            category_tag: "Mobile Apps",
+            title: "Android Storefront & Service Mobile Apps",
+            description:
+              "Dedicated mobile app screens, REST v1 JSON APIs, Android release builds, and live mobile previews synced seamlessly with your website.",
+            sort_order: "4",
+          },
+        },
+        {
+          values: {
+            icon_label: "05",
+            category_tag: "UI & Themes",
+            title: "Industry-Specific Themes & Custom Fields",
+            description:
+              "Pre-designed storefronts for Kirana, Medical, Healthcare, Fitness, Ethnic Fashion, and Tours—plus custom fields and live HTML/CSS code editor.",
+            sort_order: "5",
+          },
+        },
+        {
+          values: {
+            icon_label: "06",
+            category_tag: "Integrations",
+            title: "Payments, OTP Auth, SMTP & Logistics",
+            description:
+              "Native integrations for Razorpay, Stripe, PhonePe, Paytm, PayPal, Shiprocket, custom SMTP email servers, WhatsApp, and Telegram alerts.",
+            sort_order: "6",
+          },
+        },
+      ],
+    },
+    {
+      name: "Portfolio Showcase",
+      slug: "kp-projects",
+      icon: "briefcase",
+      slugKey: "title",
+      layout: [
+        col("c_main", 12, [
+          {
+            id: "s_main",
+            title: "Project Card",
+            rows: [
+              [
+                [6, txt("f1", "Project Title", "title", { required: true, show_column: true, enable_search: true })],
+                [3, txt("f2", "Category Label", "category", { required: true, show_column: true })],
+                [3, txt("f3", "Filter Key (grocery/healthcare/e-commerce/fitness/travel)", "filter_tag", { required: true })],
+              ],
+              [
+                [6, txt("f4", "Client / Plan Tag", "client_label", { show_column: true })],
+                [6, txt("f5", "Tech / Capabilities", "tech_stack")],
+              ],
+              [[12, img("f6", "Preview Image", "image")]],
+              [[12, area("f7", "Summary", "summary", { required: true })]],
+              [[12, num("f8", "Sort Order", "sort_order", { default_value: "1", show_column: true })]],
+            ],
+          },
+        ]),
+      ],
+      records: [
+        {
+          values: {
+            title: "Hero Section — Fashion & Ethnic Store",
+            category: "Fashion",
+            filter_tag: "fashion e-commerce",
+            client_label: "",
+            image: "assets/images/showcase-1.webp",
+            summary: "Editorial full-bleed hero showcase for fashion and apparel websites.",
+            tech_stack: "",
+            sort_order: "1",
+          },
+        },
+        {
+          values: {
+            title: "Hero Section — Healthcare & Oral Care",
+            category: "Healthcare",
+            filter_tag: "healthcare e-commerce",
+            client_label: "",
+            image: "assets/images/showcase-2.webp",
+            summary: "Conversion-focused healthcare and medical storefront hero layout.",
+            tech_stack: "",
+            sort_order: "2",
+          },
+        },
+        {
+          values: {
+            title: "Hero Section — Interactive FMCG & Grocery",
+            category: "FMCG & Retail",
+            filter_tag: "fmcg e-commerce",
+            client_label: "",
+            image: "assets/images/showcase-3.webp",
+            summary: "Bold 3D product carousel hero layout for retail and packaged goods.",
+            tech_stack: "",
+            sort_order: "3",
+          },
+        },
+        {
+          values: {
+            title: "Hero Section — Destination Travel Slider",
+            category: "Travel",
+            filter_tag: "travel",
+            client_label: "",
+            image: "assets/images/showcase-4.webp",
+            summary: "Scenic typography mountain hero layout for travel & holiday agencies.",
+            tech_stack: "",
+            sort_order: "4",
+          },
+        },
+        {
+          values: {
+            title: "Hero Section — Global 3D Explorer",
+            category: "Travel",
+            filter_tag: "travel",
+            client_label: "",
+            image: "assets/images/showcase-5.webp",
+            summary: "Interactive 3D globe and flight hero section for tour operators.",
+            tech_stack: "",
+            sort_order: "5",
+          },
+        },
+        {
+          values: {
+            title: "Hero Section — Coastal Holidays Showcase",
+            category: "Travel",
+            filter_tag: "travel",
+            client_label: "",
+            image: "assets/images/showcase-6.webp",
+            summary: "Atmospheric coastal travel hero layout with dual conversion CTAs.",
+            tech_stack: "",
+            sort_order: "6",
+          },
+        },
+      ],
+    },
+    {
+      name: "Platform Pillars",
+      slug: "kp-capabilities",
+      icon: "shield-check",
+      slugKey: "title",
+      layout: [
+        col("c_main", 12, [
+          {
+            id: "s_main",
+            title: "Capability Card",
+            rows: [
+              [
+                [8, txt("f1", "Title", "title", { required: true, show_column: true })],
+                [4, txt("f2", "Badge", "badge", { required: true, show_column: true })],
+              ],
+              [[12, area("f3", "Description", "description", { required: true })]],
+              [[12, num("f4", "Sort Order", "sort_order", { default_value: "1", show_column: true })]],
+            ],
+          },
+        ]),
+      ],
+      records: [
+        {
+          values: {
+            badge: "Architecture",
+            title: "100% Dynamic Data & Module Builder",
+            description:
+              "Every website receives isolated storage, custom field groups, visual page builder sections, and a full Theme Code Editor without touching core backend code.",
+            sort_order: "1",
+          },
+        },
+        {
+          values: {
+            badge: "Commerce & Security",
+            title: "OTP Sign-In & Multi-Gateway Checkout",
+            description:
+              "Built-in 6-digit OTP verification for admins and shoppers alongside Razorpay, Stripe, PhonePe, Paytm, PayPal, and COD with prepaid support.",
+            sort_order: "2",
+          },
+        },
+        {
+          values: {
+            badge: "Performance",
+            title: "WebP/AVIF Optimization & Redis Caching",
+            description:
+              "Automatic responsive image resizing, minified CSS/JS delivery, isolated tenant caching, and live traffic & analytics dashboards built right in.",
+            sort_order: "3",
+          },
+        },
+        {
+          values: {
+            badge: "Control",
+            title: "Custom Domains, Color Palettes & SMTP",
+            description:
+              "Connect your own domain with DNS verification, pick personalized admin color themes, configure custom SMTP & email templates, and go live fast.",
+            sort_order: "4",
+          },
+        },
+      ],
+    },
+    {
+      name: "Client Stories",
+      slug: "kp-testimonials",
+      icon: "chat-quote",
+      slugKey: "title",
+      layout: [
+        col("c_main", 12, [
+          {
+            id: "s_main",
+            title: "Testimonial",
+            rows: [
+              [
+                [7, txt("f1", "Headline", "title", { required: true, show_column: true })],
+                [5, txt("f2", "Category Badge", "badge", { required: true, show_column: true })],
+              ],
+              [[12, area("f3", "Quote", "quote", { required: true })]],
+              [
+                [6, txt("f4", "Author Name", "author_name", { required: true, show_column: true })],
+                [6, txt("f5", "Role & Company", "role_company", { required: true, show_column: true })],
+              ],
+              [[12, num("f6", "Sort Order", "sort_order", { default_value: "1", show_column: true })]],
+            ],
+          },
+        ]),
+      ],
+      records: [
+        {
+          values: {
+            badge: "Grocery & Retail",
+            title: "Storefront & Orders Live Within Days",
+            quote:
+              '"Launching our kirana catalog with pack variants, OTP shopper login, and UPI/COD checkout took minutes. Managing daily stock and offers from the Admin Panel is effortless."',
+            author_name: "Rajesh Verma",
+            role_company: "Retail Grocery Operations",
+            sort_order: "1",
+          },
+        },
+        {
+          values: {
+            badge: "Hospital & Clinic",
+            title: "Doctor Profiles & OPD Leads Automated",
+            quote:
+              '"Using Module Builder we organized department doctors, timings, and patient appointment forms cleanly under our own custom domain without hiring an external agency."',
+            author_name: "Dr. Neha Kulkarni",
+            role_company: "Healthcare Practice Administration",
+            sort_order: "2",
+          },
+        },
+        {
+          values: {
+            badge: "Fashion & Apparel",
+            title: "Custom Variants & Fast Page Speed",
+            quote:
+              '"Size/color variants, coupon codes, and WebP galleries keep our storefront snappy on mobile. Having our own isolated Admin Panel and SMTP emails makes daily operations smooth."',
+            author_name: "Meera Deshmukh",
+            role_company: "Boutique E-Commerce Lead",
+            sort_order: "3",
+          },
+        },
+      ],
+    },
+  ];
+
+  await seedModulesFromSpecs(specs, resolveAsset);
+}
+
 export async function seedThemeResources(themeId: string): Promise<void> {
   const cleanId = String(themeId ?? "").trim();
   if (!cleanId) return;
@@ -1931,11 +2446,15 @@ export async function seedThemeResources(themeId: string): Promise<void> {
     case "magic-teeth-cleaner":
       await seedMagicTeethCleaner();
       break;
+    case "kodetri-portfolio":
+      await seedKodetriPortfolio();
+      break;
     default:
       break;
   }
 
-  await saveSetting(seededKey(cleanId), { v: SEED_VERSION, seededAt: new Date().toISOString() });
+  const ver = themeSeedVersion(cleanId);
+  await saveSetting(seededKey(cleanId), { v: ver, seededAt: new Date().toISOString() });
   await clearWebsiteCache();
 }
 
@@ -1946,6 +2465,7 @@ const SUPPORTED_SEED_THEMES = new Set([
   "travel",
   "flyroots",
   "magic-teeth-cleaner",
+  "kodetri-portfolio",
 ]);
 
 /**
@@ -1963,14 +2483,15 @@ export async function ensureThemeSeeded(themeId: string): Promise<void> {
   if (!SUPPORTED_SEED_THEMES.has(cleanId)) return;
 
   const siteId = getWebsiteContext()?.websiteId || "default";
-  const lockKey = `${siteId}:${cleanId}:v${SEED_VERSION}`;
+  const ver = themeSeedVersion(cleanId);
+  const lockKey = `${siteId}:${cleanId}:v${ver}`;
   if (confirmedSeeded.has(lockKey)) return;
 
-  const isSeeded = await siteCached(`theme-seeded:${cleanId}:v${SEED_VERSION}`, async () => {
+  const isSeeded = await siteCached(`theme-seeded:${cleanId}:v${ver}`, async () => {
     await connectDb();
     const doc = await Setting.findOne({ key: seededKey(cleanId) }).select("value").lean();
     const v = (doc?.value as { v?: number } | undefined)?.v;
-    return v === SEED_VERSION;
+    return v === ver;
   });
   if (isSeeded) {
     confirmedSeeded.add(lockKey);

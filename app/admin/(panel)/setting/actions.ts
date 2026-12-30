@@ -5,14 +5,15 @@ import { logActivity } from "@/lib/activity";
 import { authorize } from "@/lib/auth/current";
 import { safeImage, safeLink } from "@/lib/builder/render-utils";
 import { slugify } from "@/lib/format";
-import { encryptSecret } from "@/lib/security/crypto";
 import { plainText, richText } from "@/lib/security/sanitize";
 import { getSeoSettings, saveSetting } from "@/lib/settings";
 import { activeCredential, credentialKey, getStoredCredential } from "@/lib/credentials";
+import { validateAndMergeCredential } from "@/lib/credentials-helpers";
 import { sendWhatsapp, whatsappNumber } from "@/lib/notifications/channels";
 import { credentialDef } from "@/lib/credentials-def";
 import { paymentGatewayDef } from "@/lib/payment-gateways";
 import { getStoredGateways, saveGateway } from "@/lib/payments";
+import { validateAndMergeGateway } from "@/lib/payments-helpers";
 import { clearSiteCache, getSite } from "@/lib/site";
 import { clearWebsiteCache } from "@/lib/site/site-cache";
 import { connectDb } from "@/lib/db";
@@ -228,69 +229,18 @@ export async function saveCredentialAction(
   const actor = await authorize("Setting", "update");
   if (!actor) return { ok: false, message: "You do not have permission to change settings." };
   const def = credentialDef(kind);
-  if (!def || !isRow(input)) return { ok: false, message: "Nothing to save." };
-  const enabled = input.enable === true;
-  const typed = isRow(input.values) ? input.values : {};
+  if (!def) return { ok: false, message: "Nothing to save." };
   const current = await getStoredCredential(def.kind);
+  const merged = validateAndMergeCredential(def, current, input);
+  if (!merged.ok) return { ok: false, message: merged.message, errors: merged.errors };
 
-  // A saved secret is only kept while the server it is sent to stays the same. Otherwise an
-  // admin who never sees the secret could point the host at their own server and catch it.
-  const endpointChanged = def.fields.some(
-    (field) =>
-      (field.type === "url" || field.name === "host" || field.name === "base_url") &&
-      String(typed[field.name] ?? "").trim() !== String(current.values[field.name] ?? "").trim(),
-  );
-
-  const values: Record<string, string | boolean> = {};
-  const errors: Record<string, string> = {};
-  for (const field of def.fields) {
-    if (field.type === "switch") {
-      values[field.name] = typed[field.name] === true;
-      continue;
-    }
-    const text = String(typed[field.name] ?? "")
-      .trim()
-      .slice(0, 2000);
-    if (field.secret) {
-      const saved =
-        typeof current.values[field.name] === "string"
-          ? (current.values[field.name] as string)
-          : "";
-      values[field.name] = text ? encryptSecret(text) : endpointChanged ? "" : saved;
-      if (enabled && field.required && !values[field.name])
-        errors[field.name] =
-          saved && endpointChanged
-            ? `The address changed, so enter the ${field.label.toLowerCase()} again.`
-            : `Enter the ${field.label.toLowerCase()}.`;
-      continue;
-    }
-    const items = text.split(/[\s,;]+/).filter(Boolean);
-    if (field.type === "select" && text && !(field.options ?? []).some((option) => option.value === text))
-      errors[field.name] = "Choose from the list.";
-    else if (field.check === "emails" && items.some((item) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(item)))
-      errors[field.name] = "Enter email addresses separated by commas.";
-    else if (field.check === "phones" && items.some((item) => !/^\+\d{7,15}$/.test(item)))
-      errors[field.name] = "Write numbers with the country code, like +919876543210.";
-    else if (text && field.type === "number" && !/^\d{1,5}$/.test(text))
-      errors[field.name] = "Enter a number.";
-    else if (text && field.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text))
-      errors[field.name] = "Enter a valid email address.";
-    else if (text && field.type === "url" && !/^https?:\/\/[^\s]+$/i.test(text))
-      errors[field.name] = "Enter a full address starting with https://";
-    else if (enabled && field.required && !text)
-      errors[field.name] = `Enter the ${field.label.toLowerCase()}.`;
-    values[field.name] = plainText(text);
-  }
-  if (Object.keys(errors).length > 0)
-    return { ok: false, message: "Please correct the highlighted fields.", errors };
-
-  await saveSetting(credentialKey(def.kind), { enabled, values });
+  await saveSetting(credentialKey(def.kind), merged.stored);
   await logActivity({
     module: "Setting",
     action: "updated",
     actorId: actor.id,
     actorName: actor.name,
-    summary: `${def.title} ${enabled ? "switched on" : "saved (off)"}`,
+    summary: `${def.title} ${merged.stored.enabled ? "switched on" : "saved (off)"}`,
   });
   // reCAPTCHA changes what the website's forms load.
   if (def.kind === "recaptcha") revalidatePath("/", "layout");
@@ -305,59 +255,22 @@ export async function savePaymentGatewayAction(
   const actor = await authorize("Setting", "update");
   if (!actor) return { ok: false, message: "You do not have permission to change settings." };
   const def = paymentGatewayDef(id);
-  if (!def || !isRow(input)) return { ok: false, message: "Nothing to save." };
-  const enabled = input.enable === true;
-  const typed = isRow(input.values) ? input.values : {};
+  if (!def) return { ok: false, message: "Nothing to save." };
   const current = (await getStoredGateways())[def.id];
+  const merged = validateAndMergeGateway(def, current, input);
+  if (!merged.ok) return { ok: false, message: merged.message, errors: merged.errors };
 
-  const values: Record<string, string> = {};
-  const secrets: Record<string, string> = {};
-  const errors: Record<string, string> = {};
-  for (const field of def.fields) {
-    const text = String(typed[field.key] ?? "").trim();
-    if (text.length > 500 || /[\r\n]/.test(text)) {
-      errors[field.key] = "This does not look right.";
-      continue;
-    }
-    if (field.secret) {
-      secrets[field.key] = text ? encryptSecret(text) : (current.secrets[field.key] ?? "");
-      if (enabled && !field.optional && !secrets[field.key])
-        errors[field.key] = `Enter the ${field.label.toLowerCase()} to switch ${def.name} on.`;
-    } else if (field.options) {
-      values[field.key] = field.options.some((option) => option.value === text)
-        ? text
-        : field.options[0].value;
-    } else {
-      values[field.key] = plainText(text);
-      if (enabled && def.id !== "cod" && !field.optional && !text)
-        errors[field.key] = `Enter the ${field.label.toLowerCase()} to switch ${def.name} on.`;
-    }
-  }
-  if (def.id === "cod") {
-    const amount = values.cod_prepayment_amount;
-    if (amount && !/^\d+(\.\d{1,2})?$/.test(amount))
-      errors.cod_prepayment_amount = "Enter an amount, like 100 or 99.50.";
-    else if (amount && values.cod_prepayment_type === "percentage" && Number(amount) > 100)
-      errors.cod_prepayment_amount = "A percentage cannot be more than 100.";
-  }
-  if (Object.keys(errors).length > 0)
-    return { ok: false, message: "Please correct the highlighted fields.", errors };
-
-  const isNew =
-    !current.enabled &&
-    Object.keys(current.values).length === 0 &&
-    Object.keys(current.secrets).length === 0;
-  await saveGateway(def.id, { enabled, values, secrets });
+  await saveGateway(def.id, merged.gateway);
   await logActivity({
     module: "Setting",
     action: "updated",
     actorId: actor.id,
     actorName: actor.name,
-    summary: `Payment gateway ${def.name} ${enabled ? "switched on" : "saved (off)"}`,
+    summary: `Payment gateway ${def.name} ${merged.gateway.enabled ? "switched on" : "saved (off)"}`,
   });
   return {
     ok: true,
-    message: `Payment "${def.id}" ${isNew ? "created" : "updated"} successfully!`,
+    message: `Payment "${def.id}" ${merged.isNew ? "created" : "updated"} successfully!`,
   };
 }
 

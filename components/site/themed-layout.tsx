@@ -33,8 +33,17 @@ export async function ThemedLayout({ children }: { children: React.ReactNode }) 
     ...theme.info.js.map((file) => themeFileUrl(file, assetVersion(theme, file))),
     "/site/theme-runtime.js",
   ];
+  const hasGoogleFonts = theme.info.css.some((file) =>
+    file.startsWith("https://fonts.googleapis.com"),
+  );
   return (
     <>
+      {hasGoogleFonts ? (
+        <>
+          <link rel="preconnect" href="https://fonts.googleapis.com" />
+          <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        </>
+      ) : null}
       {theme.info.css.map((file) => (
         <link
           key={file}

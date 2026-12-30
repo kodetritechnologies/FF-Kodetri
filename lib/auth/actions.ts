@@ -6,7 +6,9 @@ import { logActivity } from "@/lib/activity";
 import { connectDb } from "@/lib/db";
 import type { FormState } from "@/lib/form-state";
 import { getRequestMeta } from "@/lib/http/request-meta";
+import { activeCredential } from "@/lib/credentials";
 import { sendMail } from "@/lib/mail";
+import { sendPlatformMail } from "@/lib/platform/mail";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { getSite, getSiteUrl } from "@/lib/site";
 import { Admin } from "@/models/Admin";
@@ -74,27 +76,50 @@ export async function forgotPasswordAction(
     },
   );
 
-  const [site, base] = await Promise.all([getSite(), getSiteUrl()]);
+  const [site, base, siteSmtp] = await Promise.all([
+    getSite(),
+    getSiteUrl(),
+    activeCredential("smtp").catch(() => null),
+  ]);
   const siteName = site?.name || "your website";
-  await sendMail({
+  const resetUrl = `${base}/admin/reset-password?token=${token}`;
+  const mailPayload = {
     source: "Password reset",
     to: admin.email,
     subject: `Reset your password — ${siteName}`,
     text: `Hello ${admin.first_name},\n\nWe received a request to reset the password of your admin account on ${siteName}. The link below works for 1 hour.\n\nIf you did not ask for this, you can ignore this email. Your password stays the same.`,
     action: {
       label: "Reset password",
-      url: `${base}/admin/reset-password?token=${token}`,
+      url: resetUrl,
     },
-    template: {
-      type: "password_reset",
-      vars: {
-        name: admin.first_name,
-        email: admin.email,
-        link: `${base}/admin/reset-password?token=${token}`,
-        site_name: siteName,
+  };
+  if (siteSmtp && siteSmtp.host && siteSmtp.fromAddress) {
+    await sendMail({
+      ...mailPayload,
+      template: {
+        type: "password_reset",
+        vars: {
+          name: admin.first_name,
+          email: admin.email,
+          link: resetUrl,
+          site_name: siteName,
+        },
       },
-    },
-  });
+    });
+  } else {
+    await sendPlatformMail({
+      ...mailPayload,
+      template: {
+        type: "admin_password_reset",
+        vars: {
+          name: admin.first_name,
+          email: admin.email,
+          link: resetUrl,
+          site_name: siteName,
+        },
+      },
+    });
+  }
 
   return done;
 }

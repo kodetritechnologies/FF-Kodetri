@@ -9,6 +9,7 @@ import { getEnv } from "@/lib/config/env";
 import { connectDb } from "@/lib/db";
 import { getClientIp } from "@/lib/http/request";
 import { sendMail } from "@/lib/mail";
+import { escapeMailHtml } from "@/lib/mail-core";
 import { normalizePhone, sendSms } from "@/lib/notifications/channels";
 import { activeCredential } from "@/lib/credentials";
 import { checkRateLimit } from "@/lib/security/rate-limit";
@@ -206,15 +207,42 @@ async function sendCode(customer: { _id: unknown; name: string; email?: string |
   const code = localEnv ? getAuthOtpCode() : String(randomInt(100000, 1000000));
   await Customer.updateOne({ _id: customer._id }, { $set: { login_code_hash: codeHash(String(customer._id), code), login_code_expires: new Date(Date.now() + CODE_MINUTES * 60_000), login_code_attempts: 0 } });
   const site = await getSite();
+  const siteName = site?.name ?? "Store";
+  const customerName = customer.name || "Customer";
   const dispatch = async () => {
-    if (method === "mobile_otp" && customer.phone) await sendSms(customer.phone, `${code} is your ${site?.name ?? "store"} sign-in code. It is valid for ${CODE_MINUTES} minutes.`);
-    else if (customer.email)
-      await sendMail({
+    if (method === "mobile_otp" && customer.phone) {
+      await sendSms(customer.phone, `${code} is your ${siteName} sign-in code. It is valid for ${CODE_MINUTES} minutes.`);
+    } else if (customer.email) {
+      const sent = await sendMail({
         to: customer.email,
-        subject: `${code} is your ${site?.name ?? "store"} sign-in code`,
-        text: `Hello ${customer.name},\n\nYour sign-in code is: ${code}\n\nIt is valid for ${CODE_MINUTES} minutes. Never share it with anyone. If you did not try to sign in, you can ignore this email.`,
+        subject: `${code} is your ${siteName} sign-in code`,
+        text: `Hello ${customerName},\n\nYour sign-in code for ${siteName} is: ${code}\n\nIt is valid for ${CODE_MINUTES} minutes. Never share it with anyone. If you did not try to sign in, you can ignore this email.`,
+        html: [
+          `<p style="margin:0 0 14px">Hello <strong>${escapeMailHtml(customerName)}</strong>,</p>`,
+          `<p style="margin:0 0 16px">Use this 6-digit verification code to sign in to <strong>${escapeMailHtml(siteName)}</strong>:</p>`,
+          `<div style="margin:18px 0;padding:14px 20px;border-radius:10px;background:#f4f7ff;border:1px solid #dbe4ff;text-align:center">`,
+          `<span style="font-size:28px;font-weight:800;letter-spacing:8px;color:#061e5c;font-family:'Courier New',monospace">${escapeMailHtml(code)}</span>`,
+          `</div>`,
+          `<p style="margin:0 0 10px;color:#4b5563;font-size:13px">This code expires in <strong>${CODE_MINUTES} minutes</strong>. Never share it with anyone.</p>`,
+          `<p style="margin:0;color:#6b7280;font-size:12px">If you did not request this code, you can safely ignore this email.</p>`,
+        ].join(""),
+        templateName: "Customer Sign-In OTP",
+        template: {
+          type: "customer_otp",
+          vars: {
+            name: customerName,
+            email: customer.email,
+            code,
+            minutes: String(CODE_MINUTES),
+            site_name: siteName,
+          },
+        },
         source: "Customer sign-in code",
       });
+      if (!sent && !localEnv) {
+        throw new CustomerAuthError("Verification email could not be sent right now. Please try again later.");
+      }
+    }
   };
   if (localEnv) {
     await dispatch().catch(() => {});

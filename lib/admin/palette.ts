@@ -18,9 +18,18 @@ export interface AdminThemeSettings {
 
 export const ADMIN_THEME_PRESETS: AdminThemePreset[] = [
   {
+    id: "kodetri",
+    name: "Kodetri Portfolio Navy",
+    description: "Default corporate navy sidebar, royal blue buttons, crisp sky accent.",
+    primary: "#1d4ed8",
+    sidebar: "#092d87",
+    background: "#ffffff",
+    accent: "#38bdf8",
+  },
+  {
     id: "forest",
     name: "Forest Canopy",
-    description: "Default rich forest green with warm gold accents.",
+    description: "Rich forest green with warm gold accents.",
     primary: "#2f6b3a",
     sidebar: "#1d4a26",
     background: "#ffffff",

@@ -52,6 +52,7 @@ export interface ThemeDataConfig {
   blogs?: boolean | { limit?: number };
   categories?: boolean | string | string[];
   brands?: boolean;
+  plans?: boolean;
   site?: boolean;
 }
 

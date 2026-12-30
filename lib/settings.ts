@@ -1,5 +1,7 @@
 import "server-only";
+import { cache } from "react";
 import { connectDb } from "@/lib/db";
+import { siteCached } from "@/lib/site/site-cache";
 import { Setting } from "@/models/Setting";
 
 export interface SeoSettings {
@@ -18,15 +20,14 @@ export const DEFAULT_SEO: SeoSettings = {
   googleVerification: "",
 };
 
-async function readSetting<T>(key: string): Promise<T | null> {
-  await connectDb();
-  const doc = await Setting.findOne({ key }).lean();
-  return (doc?.value as T | undefined) ?? null;
-}
-
-export async function getSeoSettings(): Promise<SeoSettings> {
-  return { ...DEFAULT_SEO, ...((await readSetting<Partial<SeoSettings>>("seo")) ?? {}) };
-}
+export const getSeoSettings = cache(async (): Promise<SeoSettings> => {
+  const stored = await siteCached("setting:seo", async () => {
+    await connectDb();
+    const doc = await Setting.findOne({ key: "seo" }).lean();
+    return (doc?.value as Partial<SeoSettings> | undefined) ?? null;
+  });
+  return { ...DEFAULT_SEO, ...(stored ?? {}) };
+});
 
 export async function saveSetting(key: string, value: unknown): Promise<void> {
   await connectDb();

@@ -19,6 +19,9 @@ const NAV: PlatformNavLink[] = [
   { href: "/super-admin/timezones", label: "Timezones", icon: "clock" },
   { href: "/super-admin/currencies", label: "Currencies", icon: "currency-exchange" },
   { href: "/super-admin/languages", label: "Languages", icon: "translate" },
+  { href: "/super-admin/email", label: "Email & SMTP", icon: "envelope-at" },
+  { href: "/super-admin/payments", label: "Payment Gateways", icon: "credit-card" },
+  { href: "/super-admin/plans", label: "Website Plans", icon: "card-checklist" },
   { href: "/super-admin/account", label: "Account", icon: "person-gear" },
 ];
 

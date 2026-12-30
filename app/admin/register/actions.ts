@@ -9,6 +9,7 @@ import { connectDb } from "@/lib/db";
 import { getRequestMeta } from "@/lib/http/request-meta";
 import { createWebsiteSsoUrl } from "@/lib/platform/auth";
 import { ensurePlatformBootstrapped } from "@/lib/platform/bootstrap";
+import { effectivePrimaryDomain, websiteOrigin } from "@/lib/platform/hosts";
 import {
   listPlatformCurrencies,
   listPlatformLanguages,
@@ -26,6 +27,7 @@ import {
 } from "@/lib/platform/register-schema";
 import { createAndSeedWebsite } from "@/lib/platform/seed-website";
 import { checkRateLimit } from "@/lib/security/rate-limit";
+import { sendPlatformMail } from "@/lib/platform/mail";
 import { runWithoutWebsiteScope } from "@/lib/tenant/context";
 import { listThemeCategories, themeMetaMap } from "@/lib/theme/categories";
 import { catalogThemes } from "@/lib/theme/loader";
@@ -78,7 +80,8 @@ export async function sendRegisterEmailOtpAction(rawEmail: string): Promise<{
   }
 
   const nonce = randomBytes(12).toString("hex");
-  const codeHash = hashOtp("admin-register", `${nonce}:${email}`, getAuthOtpCode());
+  const code = getAuthOtpCode();
+  const codeHash = hashOtp("admin-register", `${nonce}:${email}`, code);
   await setChallenge(
     "admin_reg_otp",
     {
@@ -90,10 +93,21 @@ export async function sendRegisterEmailOtpAction(rawEmail: string): Promise<{
     15,
   );
 
+  await sendPlatformMail({
+    source: "Admin registration OTP",
+    to: email,
+    subject: `${code} is your verification OTP`,
+    text: `Your 6-digit verification code is: ${code}\n\nEnter this code on the Create Your Website screen to verify your email address. It expires in 15 minutes.`,
+    template: {
+      type: "admin_register_otp",
+      vars: { email, code, minutes: "15" },
+    },
+  }).catch(() => false);
+
   return {
     ok: true,
     email,
-    message: "Enter the 6-digit OTP to verify your email address.",
+    message: "Enter the 6-digit OTP sent to your email address.",
   };
 }
 
@@ -423,8 +437,32 @@ export async function registerWebsiteAction(input: RegisterCompleteInput): Promi
     });
 
     // Ensure headers are readable when building SSO redirect URL for localhost/custom port.
-    await headers().catch(() => null);
-    await Promise.all([clearChallenge("admin_reg_otp"), clearChallenge("admin_reg_verified")]);
+    const hdrs = await headers().catch(() => null);
+    const reqHost = hdrs?.get("x-platform-host") || hdrs?.get("x-forwarded-host") || hdrs?.get("host") || undefined;
+    const primaryDomain = effectivePrimaryDomain(createdSite.slug, createdSite.primary_domain, reqHost);
+    const siteUrl = websiteOrigin(primaryDomain, reqHost);
+    const adminUrl = `${siteUrl}/admin/login`;
+
+    await Promise.all([
+      clearChallenge("admin_reg_otp"),
+      clearChallenge("admin_reg_verified"),
+      sendPlatformMail({
+        source: "Admin welcome email",
+        to: admin.email,
+        subject: `Your website ${createdSite.name} is ready!`,
+        text: `Hello ${admin.firstName},\n\nYour website ${createdSite.name} is live.\n\nWebsite URL: ${siteUrl}\nAdmin Panel: ${adminUrl}\n\nSign in anytime with your email and 6-digit OTP.`,
+        template: {
+          type: "admin_welcome",
+          vars: {
+            name: admin.firstName,
+            email: admin.email,
+            site_name: createdSite.name,
+            url: siteUrl,
+            admin_url: adminUrl,
+          },
+        },
+      }).catch(() => false),
+    ]);
     const ssoUrl = await runWithoutWebsiteScope(() =>
       createWebsiteSsoUrl({
         websiteId: String(createdSite._id),

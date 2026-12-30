@@ -2,19 +2,18 @@ import "server-only";
 import { cache } from "react";
 import { connectDb } from "@/lib/db";
 import { createLogger } from "@/lib/logger";
+import { activePlatformSmtp } from "@/lib/platform/settings";
 import { decryptSecret } from "@/lib/security/crypto";
+import { siteCached } from "@/lib/site/site-cache";
 import { Setting } from "@/models/Setting";
 import { CREDENTIALS, type CredentialKind, type CredentialView } from "./credentials-def";
+import { buildCredentialView, type StoredCredentialShape } from "./credentials-helpers";
 
 const logger = createLogger("credentials");
 
 export const credentialKey = (kind: CredentialKind) => `credentials:${kind}`;
 
-export interface StoredCredential {
-  enabled: boolean;
-  /** Plain fields as typed; secret fields encrypted. */
-  values: Record<string, string | boolean>;
-}
+export type StoredCredential = StoredCredentialShape;
 
 async function readAll(): Promise<Map<CredentialKind, StoredCredential>> {
   await connectDb();
@@ -42,19 +41,7 @@ export async function credentialViews(): Promise<Record<CredentialKind, Credenti
   const all = await readAll();
   const result = {} as Record<CredentialKind, CredentialView>;
   for (const def of CREDENTIALS) {
-    const stored = all.get(def.kind) ?? { enabled: false, values: {} };
-    const values: Record<string, string | boolean> = {};
-    const savedSecrets: string[] = [];
-    for (const field of def.fields) {
-      const value = stored.values[field.name];
-      if (field.secret) {
-        if (typeof value === "string" && value) savedSecrets.push(field.name);
-        values[field.name] = "";
-      } else
-        values[field.name] =
-          field.type === "switch" ? value === true : typeof value === "string" ? value : "";
-    }
-    result[def.kind] = { enabled: stored.enabled, values, savedSecrets };
+    result[def.kind] = buildCredentialView(def, all.get(def.kind) ?? { enabled: false, values: {} });
   }
   return result;
 }
@@ -90,10 +77,10 @@ export interface MailConfig {
   fromName: string;
   fromAddress: string;
   /** Where the settings came from, for the Settings → Email screen. */
-  source: "credentials" | "env";
+  source: "credentials" | "super_admin" | "env";
 }
 
-/** SMTP settings: Credentials Setting when switched on, otherwise .env.local. */
+/** SMTP settings: Website Admin SMTP when on, otherwise Super Admin platform SMTP, otherwise .env.local. */
 export async function mailConfig(env: {
   SMTP_HOST: string;
   SMTP_PORT: number;
@@ -121,6 +108,24 @@ export async function mailConfig(env: {
       source: "credentials",
     };
   }
+  let platformSmtp: Record<string, string | boolean> | null = null;
+  try {
+    platformSmtp = await activePlatformSmtp();
+  } catch (error) {
+    logger.error("Could not read Super Admin SMTP fallback credentials", error);
+  }
+  if (platformSmtp && platformSmtp.host && platformSmtp.fromAddress) {
+    return {
+      host: String(platformSmtp.host),
+      port: Number(platformSmtp.port) || 587,
+      secure: platformSmtp.secure === true,
+      user: String(platformSmtp.user ?? ""),
+      pass: String(platformSmtp.pass ?? ""),
+      fromName: String(platformSmtp.fromName ?? ""),
+      fromAddress: String(platformSmtp.fromAddress),
+      source: "super_admin",
+    };
+  }
   return {
     host: env.SMTP_HOST,
     port: env.SMTP_PORT,
@@ -133,15 +138,17 @@ export async function mailConfig(env: {
   };
 }
 
-/** reCAPTCHA keys while it is switched on. Cached per request. */
+/** reCAPTCHA keys while it is switched on. Cached per website in memory/Redis and cleared when settings save. */
 export const recaptchaKeys = cache(
   async (): Promise<{ siteKey: string; secretKey: string } | null> => {
-    try {
-      const value = await activeCredential("recaptcha");
-      if (!value?.site_key || !value.secret_key) return null;
-      return { siteKey: String(value.site_key), secretKey: String(value.secret_key) };
-    } catch {
-      return null;
-    }
+    return siteCached("credentials:recaptcha", async () => {
+      try {
+        const value = await activeCredential("recaptcha");
+        if (!value?.site_key || !value.secret_key) return null;
+        return { siteKey: String(value.site_key), secretKey: String(value.secret_key) };
+      } catch {
+        return null;
+      }
+    });
   },
 );

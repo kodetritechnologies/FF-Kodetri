@@ -3,6 +3,7 @@ import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { Metadata } from "next";
+import { LRUCache } from "lru-cache";
 import sharp from "sharp";
 import { resolveAdminLogo } from "@/lib/admin/palette";
 import { getAdminThemeSettings } from "@/lib/admin/theme";
@@ -10,6 +11,7 @@ import { resolveUploadFile } from "@/lib/files";
 import { isInstalled } from "@/lib/install/state";
 import { getThemeGlobals } from "@/lib/theme/globals";
 import { resolveActiveTheme } from "@/lib/theme/loader";
+import { siteCached } from "@/lib/site/site-cache";
 import { resolveWebsiteContext, type WebsiteContext } from "@/lib/tenant/context";
 import { getWebsiteSettings } from "@/lib/website-settings";
 
@@ -221,85 +223,87 @@ async function resolveIconSpec(scope: IconScope): Promise<ResolvedIconSpec> {
     }
   }
 
-  const [websiteSettings, adminTheme, activeTheme] = await Promise.all([
-    getWebsiteSettings().catch(() => null),
-    scope === "admin" ? getAdminThemeSettings().catch(() => null) : Promise.resolve(null),
-    resolveActiveTheme().catch(() => null),
-  ]);
+  return siteCached(`icon-spec:v1:${scope}:${ctx.theme}:${ctx.name}`, async () => {
+    const [websiteSettings, adminTheme, activeTheme] = await Promise.all([
+      getWebsiteSettings().catch(() => null),
+      scope === "admin" ? getAdminThemeSettings().catch(() => null) : Promise.resolve(null),
+      resolveActiveTheme().catch(() => null),
+    ]);
 
-  const logos = (websiteSettings?.store_logo ?? {}) as Record<string, string | undefined>;
-  const candidates: string[] = [];
+    const logos = (websiteSettings?.store_logo ?? {}) as Record<string, string | undefined>;
+    const candidates: string[] = [];
 
-  if (scope === "admin") {
-    const pickedAdminLogo = resolveAdminLogo(logos, adminTheme?.sidebar ?? "#1d4a26");
-    for (const url of [
-      logos.favicon,
-      logos.admin_logo,
-      pickedAdminLogo,
-      logos.primary_logo,
-      logos.header_logo_light,
-      logos.header_logo_dark,
-      logos.secondary_logo,
-    ]) {
-      if (url && !candidates.includes(url)) candidates.push(url);
+    if (scope === "admin") {
+      const pickedAdminLogo = resolveAdminLogo(logos, adminTheme?.sidebar ?? "#1d4a26");
+      for (const url of [
+        logos.favicon,
+        logos.admin_logo,
+        pickedAdminLogo,
+        logos.primary_logo,
+        logos.header_logo_light,
+        logos.header_logo_dark,
+        logos.secondary_logo,
+      ]) {
+        if (url && !candidates.includes(url)) candidates.push(url);
+      }
+    } else {
+      for (const url of [
+        logos.favicon,
+        logos.primary_logo,
+        logos.header_logo_light,
+        logos.header_logo_dark,
+        logos.secondary_logo,
+        logos.admin_logo,
+      ]) {
+        if (url && !candidates.includes(url)) candidates.push(url);
+      }
     }
-  } else {
-    for (const url of [
-      logos.favicon,
-      logos.primary_logo,
-      logos.header_logo_light,
-      logos.header_logo_dark,
-      logos.secondary_logo,
-      logos.admin_logo,
-    ]) {
-      if (url && !candidates.includes(url)) candidates.push(url);
+
+    if (activeTheme) {
+      const themeLogo = await resolveThemeDefaultLogo(activeTheme.info.id);
+      if (themeLogo && !candidates.includes(themeLogo)) candidates.push(themeLogo);
     }
-  }
 
-  if (activeTheme) {
-    const themeLogo = await resolveThemeDefaultLogo(activeTheme.info.id);
-    if (themeLogo && !candidates.includes(themeLogo)) candidates.push(themeLogo);
-  }
+    for (const candidate of candidates) {
+      const localFile = await resolveLocalImagePath(candidate, activeTheme?.dir ?? null);
+      if (!localFile) continue;
+      const outMime =
+        localFile.ext === ".svg"
+          ? "image/svg+xml"
+          : localFile.ext === ".ico"
+            ? "image/x-icon"
+            : "image/png";
+      const hash = crypto
+        .createHash("sha1")
+        .update(`${scope}:${ctx.websiteId}:${candidate}:${localFile.mtimeMs}`)
+        .digest("hex")
+        .slice(0, 8);
+      return {
+        scope,
+        mime: outMime,
+        tag: hash,
+        file: { filePath: localFile.filePath, ext: localFile.ext },
+      };
+    }
 
-  for (const candidate of candidates) {
-    const localFile = await resolveLocalImagePath(candidate, activeTheme?.dir ?? null);
-    if (!localFile) continue;
-    const outMime =
-      localFile.ext === ".svg"
-        ? "image/svg+xml"
-        : localFile.ext === ".ico"
-          ? "image/x-icon"
-          : "image/png";
+    const primaryHex =
+      scope === "admin" ? normalizeHex(adminTheme?.primary, "#2f6b3a") : "#0b3982";
+    const secondaryHex =
+      scope === "admin" ? normalizeHex(adminTheme?.sidebar, "#1d4a26") : "#0f766e";
+    const accentHex = scope === "admin" ? normalizeHex(adminTheme?.accent, "#f0c35a") : undefined;
+    const svg = monogramSvg({
+      name: ctx.name || "Website",
+      primaryHex,
+      secondaryHex,
+      accentHex,
+    });
     const hash = crypto
       .createHash("sha1")
-      .update(`${scope}:${ctx.websiteId}:${candidate}:${localFile.mtimeMs}`)
+      .update(`${scope}:${ctx.websiteId}:${ctx.name}:${primaryHex}:${secondaryHex}`)
       .digest("hex")
       .slice(0, 8);
-    return {
-      scope,
-      mime: outMime,
-      tag: hash,
-      file: { filePath: localFile.filePath, ext: localFile.ext },
-    };
-  }
-
-  const primaryHex =
-    scope === "admin" ? normalizeHex(adminTheme?.primary, "#2f6b3a") : "#0b3982";
-  const secondaryHex =
-    scope === "admin" ? normalizeHex(adminTheme?.sidebar, "#1d4a26") : "#0f766e";
-  const accentHex = scope === "admin" ? normalizeHex(adminTheme?.accent, "#f0c35a") : undefined;
-  const svg = monogramSvg({
-    name: ctx.name || "Website",
-    primaryHex,
-    secondaryHex,
-    accentHex,
+    return { scope, mime: "image/svg+xml", tag: hash, svg };
   });
-  const hash = crypto
-    .createHash("sha1")
-    .update(`${scope}:${ctx.websiteId}:${ctx.name}:${primaryHex}:${secondaryHex}`)
-    .digest("hex")
-    .slice(0, 8);
-  return { scope, mime: "image/svg+xml", tag: hash, svg };
 }
 
 /** Static metadata descriptor for Platform/Super Admin routes (no DB call required). */
@@ -331,6 +335,14 @@ export async function resolveSiteIconMetadata(
   };
 }
 
+const gIconBytes = globalThis as typeof globalThis & {
+  __iconBytesCache?: LRUCache<string, Uint8Array>;
+};
+const iconBytesCache = (gIconBytes.__iconBytesCache ??= new LRUCache<string, Uint8Array>({
+  max: 256,
+  ttl: 300_000,
+}));
+
 /** Serves the actual icon bytes (`PNG`, `SVG`, or `ICO`) for `/api/site/icon` and `/favicon.ico`. */
 export async function resolveSiteIconResponse(
   scope: IconScope,
@@ -342,30 +354,38 @@ export async function resolveSiteIconResponse(
     : "public, max-age=60, must-revalidate";
 
   if (spec.file) {
+    const byteKey = `${spec.scope}:${spec.tag}:${spec.mime}`;
+    const cachedBytes = iconBytesCache.get(byteKey);
+    if (cachedBytes) {
+      return new Response(new Uint8Array(cachedBytes), {
+        headers: {
+          "Content-Type": spec.mime,
+          "Content-Length": String(cachedBytes.byteLength),
+          "Cache-Control": cacheControl,
+          "X-Content-Type-Options": "nosniff",
+        },
+      });
+    }
     try {
       const raw = await fs.readFile(spec.file.filePath);
-      if (spec.file.ext === ".svg" || spec.file.ext === ".ico") {
-        return new Response(new Uint8Array(raw), {
-          headers: {
-            "Content-Type": spec.mime,
-            "Content-Length": String(raw.length),
-            "Cache-Control": cacheControl,
-            "X-Content-Type-Options": "nosniff",
-          },
-        });
-      }
-      const png = await sharp(raw, { failOn: "none" })
-        .rotate()
-        .resize(64, 64, {
-          fit: "contain",
-          background: { r: 0, g: 0, b: 0, alpha: 0 },
-        })
-        .png({ compressionLevel: 9 })
-        .toBuffer();
-      return new Response(new Uint8Array(png), {
+      const bytes =
+        spec.file.ext === ".svg" || spec.file.ext === ".ico"
+          ? new Uint8Array(raw)
+          : new Uint8Array(
+              await sharp(raw, { failOn: "none" })
+                .rotate()
+                .resize(64, 64, {
+                  fit: "contain",
+                  background: { r: 0, g: 0, b: 0, alpha: 0 },
+                })
+                .png({ compressionLevel: 9 })
+                .toBuffer(),
+            );
+      iconBytesCache.set(byteKey, bytes);
+      return new Response(new Uint8Array(bytes), {
         headers: {
-          "Content-Type": "image/png",
-          "Content-Length": String(png.length),
+          "Content-Type": spec.file.ext === ".svg" || spec.file.ext === ".ico" ? spec.mime : "image/png",
+          "Content-Length": String(bytes.byteLength),
           "Cache-Control": cacheControl,
           "X-Content-Type-Options": "nosniff",
         },

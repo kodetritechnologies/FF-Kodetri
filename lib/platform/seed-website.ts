@@ -12,6 +12,7 @@ import { baseUploadRoot } from "@/lib/files";
 import { CURRENCIES, DEFAULT_STATUSES, LANGUAGES, PAYMENT_GATEWAYS, type GatewayId } from "@/lib/install/data";
 import { platformDomainFor, websiteOrigin } from "@/lib/platform/hosts";
 import { syncHostMap } from "@/lib/platform/host-map";
+import { startWebsiteFreeTrialIfEligible } from "@/lib/platform/plans";
 import { RESERVED_SITE_SLUGS, SITE_SLUG_RE, slugifyWebsiteName } from "@/lib/platform/register-schema";
 import { SCOPED_MODELS } from "@/lib/platform/scoped-models";
 import { encryptSecret } from "@/lib/security/crypto";
@@ -181,6 +182,19 @@ export async function createAndSeedWebsite(input: CreateWebsiteInput) {
       await importThemeSample(theme, { fallbackHome: true });
     }
   });
+
+  try {
+    await startWebsiteFreeTrialIfEligible({
+      websiteId: String(website._id),
+      websiteName: website.name,
+      websiteSlug: website.slug,
+      adminId: String(adminOid),
+      adminEmail,
+      websiteType: type,
+    });
+  } catch {
+    // Do not fail website registration if no trial plan is configured yet
+  }
 
   await syncHostMap();
   return website;

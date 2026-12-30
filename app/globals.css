@@ -1,63 +1,63 @@
 /*
- * Admin panel styles — themed after Flyroots (forest canopy, moss green, warm gold highlight, botanical mist).
+ * Admin panel & Super Admin styles — themed after Kodetri Portfolio (corporate navy, royal blue, crisp white).
  * Public fallback website styles remain in public/site/site.css.
  */
 
 :root,
 [data-coreui-theme="light"] {
-  --brand-900: #113218;
-  --brand-800: #1d4a26;
-  --brand-700: #255b30;
-  --brand-600: #2f6b3a;
-  --brand-500: #3d7d49;
-  --brand-100: #e7f2e8;
-  --brand-accent: #2f6b3a;
-  --brand-gold: #f0c35a;
+  --brand-900: #061e5c;
+  --brand-800: #092d87;
+  --brand-700: #133db0;
+  --brand-600: #1d4ed8;
+  --brand-500: #2563eb;
+  --brand-100: #e8f1ff;
+  --brand-accent: #1d4ed8;
+  --brand-gold: #38bdf8;
   --brand-mist: #ffffff;
-  --brand-mint: #d7ecd9;
-  --brand-ink: #10261a;
-  --brand-muted: #5c6f62;
-  --brand-dark-rgb: 29, 74, 38;
-  --brand-gold-rgb: 240, 195, 90;
-  --brand-mint-rgb: 215, 236, 217;
-  --brand-surface: #f8fbf8;
-  --brand-surface-hover: #f1f7f1;
+  --brand-mint: #dbeafe;
+  --brand-ink: #0f172a;
+  --brand-muted: #475569;
+  --brand-dark-rgb: 9, 45, 135;
+  --brand-gold-rgb: 56, 189, 248;
+  --brand-mint-rgb: 219, 234, 254;
+  --brand-surface: #f6f8fc;
+  --brand-surface-hover: #eef4ff;
   --brand-table-head: var(--brand-600);
   --brand-table-head-ink: var(--brand-btn-ink);
   --brand-table-head-light: var(--brand-100);
   --brand-table-head-light-ink: var(--brand-900);
-  --brand-border-subtle: #dce4de;
+  --brand-border-subtle: #e2e8f0;
   --brand-btn-ink: #ffffff;
   --brand-btn-close-filter: invert(1) grayscale(100%) brightness(200%);
-  --brand-sidebar-bg-top: #1f4f28;
-  --brand-sidebar-bg-bottom: #183d1f;
+  --brand-sidebar-bg-top: #092d87;
+  --brand-sidebar-bg-bottom: #061e5c;
   --brand-sidebar-ink: #ffffff;
   --brand-sidebar-link: rgba(255, 255, 255, 0.9);
   --brand-sidebar-muted: rgba(255, 255, 255, 0.72);
-  --brand-sidebar-title: rgba(240, 195, 90, 0.88);
+  --brand-sidebar-title: rgba(56, 189, 248, 0.9);
   --brand-sidebar-active-icon: var(--brand-gold);
   --brand-sidebar-hover-bg: rgba(255, 255, 255, 0.1);
-  --brand-sidebar-group-bg: rgba(0, 0, 0, 0.12);
+  --brand-sidebar-group-bg: rgba(0, 0, 0, 0.14);
   --brand-sidebar-search-bg: rgba(255, 255, 255, 0.1);
-  --brand-sidebar-search-border: rgba(255, 255, 255, 0.18);
+  --brand-sidebar-search-border: rgba(255, 255, 255, 0.2);
   --brand-sidebar-border: rgba(255, 255, 255, 0.14);
   --brand-card-dark-ink: var(--brand-btn-ink);
 
   --cui-font-sans-serif: var(--font-flyroots-admin), "Plus Jakarta Sans", "Poppins", Arial, sans-serif;
   --cui-body-font-family: var(--font-flyroots-admin), "Plus Jakarta Sans", "Poppins", Arial, sans-serif;
   --cui-primary: var(--brand-600);
-  --cui-primary-rgb: 47, 107, 58;
+  --cui-primary-rgb: 29, 78, 216;
   --cui-primary-text-emphasis: var(--brand-800);
   --cui-primary-bg-subtle: var(--brand-100);
-  --cui-primary-border-subtle: #b9d7be;
+  --cui-primary-border-subtle: #bfdbfe;
   --cui-link-color: var(--brand-600);
   --cui-link-color-rgb: var(--cui-primary-rgb);
   --cui-link-hover-color: var(--brand-800);
   --cui-link-hover-color-rgb: var(--brand-dark-rgb);
   --cui-focus-ring-color: rgba(var(--cui-primary-rgb), 0.22);
   --cui-body-bg: var(--brand-mist);
-  --cui-tertiary-bg: #f7f9fa;
-  --cui-secondary-bg: #e5eee6;
+  --cui-tertiary-bg: #f8fafc;
+  --cui-secondary-bg: #eff6ff;
   --cui-body-color: var(--brand-ink);
   --cui-emphasis-color: var(--brand-900);
   --cui-secondary-color: var(--brand-muted);
@@ -783,13 +783,13 @@ body {
 
 .auth-card .card,
 .setup-screen .card {
-  box-shadow: 0 18px 40px rgba(8, 25, 14, 0.28);
+  box-shadow: 0 18px 40px rgba(6, 30, 92, 0.28);
 }
 
 .setup-screen {
   min-height: 100vh;
   padding: 2.5rem 1rem;
-  background: radial-gradient(circle at top right, rgba(240, 195, 90, 0.16), transparent 42%),
+  background: radial-gradient(circle at top right, rgba(var(--brand-gold-rgb), 0.18), transparent 42%),
     linear-gradient(155deg, var(--brand-900) 0%, var(--brand-800) 55%, var(--brand-600) 100%);
 }
 
@@ -1469,7 +1469,7 @@ body {
   gap: 1rem;
   padding: 0.5rem 1rem;
   background: var(--brand-900);
-  border-bottom: 1px solid rgba(240, 195, 90, 0.22);
+  border-bottom: 1px solid rgba(var(--brand-gold-rgb), 0.24);
   color: #fff;
   flex-shrink: 0;
 }
@@ -1782,12 +1782,12 @@ body {
 }
 
 .vb-frame:not(.is-preview) .vb-column {
-  outline: 1px dashed rgba(47, 107, 58, 0.24);
+  outline: 1px dashed rgba(var(--cui-primary-rgb), 0.26);
   outline-offset: -1px;
 }
 
 .vb-column.is-selected {
-  outline: 2px solid #5ea36b !important;
+  outline: 2px solid var(--brand-500) !important;
 }
 
 .vb-column-inner {
@@ -1975,7 +1975,7 @@ body {
 }
 
 .vb-editable:focus {
-  box-shadow: 0 0 0 2px rgba(47, 107, 58, 0.35);
+  box-shadow: 0 0 0 2px rgba(var(--cui-primary-rgb), 0.35);
   border-radius: 3px;
 }
 
@@ -2100,7 +2100,7 @@ body {
 
 .vb-frame:not(.is-preview) .vb-theme [data-vb-edit]:hover,
 .vb-frame:not(.is-preview) .vb-theme [data-vb-rich]:hover {
-  outline-color: rgba(47, 107, 58, 0.65);
+  outline-color: rgba(var(--cui-primary-rgb), 0.65);
 }
 
 .vb-frame:not(.is-preview) .vb-theme [data-vb-edit]:focus,
@@ -2919,7 +2919,7 @@ body {
 
 .fb-column-bar button:hover:not(:disabled),
 .fb-field-actions button:hover {
-  background: rgba(47, 107, 58, 0.12);
+  background: rgba(var(--cui-primary-rgb), 0.12);
 }
 
 .fb-column-bar button:disabled {
@@ -2937,7 +2937,7 @@ body {
 }
 
 .fb-column-body.is-drop {
-  background: rgba(47, 107, 58, 0.08);
+  background: rgba(var(--cui-primary-rgb), 0.08);
 }
 
 .fb-column-empty {
@@ -3044,7 +3044,7 @@ body {
 .mb-cell-bar button:hover:not(:disabled),
 .mb-field-actions button:hover,
 .mb-icon-btn:hover {
-  background: rgba(47, 107, 58, 0.12);
+  background: rgba(var(--cui-primary-rgb), 0.12);
 }
 
 .mb-column-bar button.is-danger:hover,
@@ -3541,7 +3541,7 @@ body {
   height: 54px;
   padding: 0;
   background-color: #ffffff;
-  color: #10261a;
+  color: var(--brand-ink, #0f172a);
   border: 1.5px solid #cbd5e1;
   border-radius: 10px;
   font-size: 1.35rem;
@@ -3554,9 +3554,9 @@ body {
 
 .otp-code-box:focus {
   background-color: #ffffff;
-  color: #10261a;
-  border-color: var(--brand-600, #2f6b3a);
-  box-shadow: 0 0 0 0.22rem rgba(var(--cui-primary-rgb, 47, 107, 58), 0.22);
+  color: var(--brand-ink, #0f172a);
+  border-color: var(--brand-600, #1d4ed8);
+  box-shadow: 0 0 0 0.22rem rgba(var(--cui-primary-rgb, 29, 78, 216), 0.22);
 }
 
 .otp-code-box:disabled {

@@ -79,6 +79,12 @@ export interface PayRequest {
   email: string;
   name: string;
   phone: string;
+  /** Optional custom return URL (without `&gateway=...`); defaults to storefront `/checkout/return`. */
+  returnUrl?: string;
+  /** Optional webhook callback URL override (for PhonePe); defaults to store webhook. */
+  callbackUrl?: string;
+  /** Optional line-item / order label; defaults to `Order ${number}`. */
+  itemLabel?: string;
 }
 
 export type PayStart = { kind: "redirect"; url: string; reference: string } | { kind: "razorpay"; key: string; orderId: string; amount: number; currency: string; reference: string };
@@ -87,7 +93,9 @@ export type PayStart = { kind: "redirect"; url: string; reference: string } | { 
 export async function startPayment(gateway: OnlineGateway, config: GatewayConfig, request: PayRequest): Promise<PayStart> {
   const base = apiBase(gateway, config);
   const origin = await getSiteUrl();
-  const back = `${origin}/checkout/return?order=${request.orderId}&gateway=${gateway}`;
+  const baseReturn = request.returnUrl ?? `${origin}/checkout/return?order=${request.orderId}`;
+  const back = `${baseReturn}${baseReturn.includes("?") ? "&" : "?"}gateway=${gateway}`;
+  const label = request.itemLabel || `Order ${request.number}`;
   if (gateway === "stripe") {
     const form = new URLSearchParams({
       mode: "payment",
@@ -99,7 +107,7 @@ export async function startPayment(gateway: OnlineGateway, config: GatewayConfig
       "line_items[0][quantity]": "1",
       "line_items[0][price_data][currency]": request.currency.toLowerCase(),
       "line_items[0][price_data][unit_amount]": String(minor(request.amount)),
-      "line_items[0][price_data][product_data][name]": `Order ${request.number}`,
+      "line_items[0][price_data][product_data][name]": label,
     });
     const session = await call(`${base}/v1/checkout/sessions`, { method: "POST", headers: { Authorization: `Bearer ${config.secrets.secretKey}`, "Content-Type": "application/x-www-form-urlencoded" }, body: form });
     return { kind: "redirect", url: String(session.url), reference: String(session.id) };
@@ -108,7 +116,7 @@ export async function startPayment(gateway: OnlineGateway, config: GatewayConfig
     const order = await call(`${base}/v1/orders`, {
       method: "POST",
       headers: { Authorization: `Basic ${Buffer.from(`${config.values.key_id}:${config.secrets.key_secret}`).toString("base64")}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ amount: minor(request.amount), currency: request.currency.toUpperCase(), receipt: request.number, notes: { order: request.orderId } }),
+      body: JSON.stringify({ amount: minor(request.amount), currency: request.currency.toUpperCase(), receipt: request.number, notes: { order: request.orderId, label } }),
     });
     return { kind: "razorpay", key: config.values.key_id, orderId: String(order.id), amount: minor(request.amount), currency: request.currency.toUpperCase(), reference: String(order.id) };
   }
@@ -119,7 +127,7 @@ export async function startPayment(gateway: OnlineGateway, config: GatewayConfig
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         intent: "CAPTURE",
-        purchase_units: [{ reference_id: request.orderId, custom_id: request.orderId, description: `Order ${request.number}`, amount: { currency_code: request.currency.toUpperCase(), value: request.amount.toFixed(2) } }],
+        purchase_units: [{ reference_id: request.orderId, custom_id: request.orderId, description: label, amount: { currency_code: request.currency.toUpperCase(), value: request.amount.toFixed(2) } }],
         application_context: { return_url: back, cancel_url: `${back}&cancelled=1`, user_action: "PAY_NOW" },
       }),
     });
@@ -137,7 +145,7 @@ export async function startPayment(gateway: OnlineGateway, config: GatewayConfig
       amount: minor(request.amount),
       redirectUrl: `${back}&txn=${transaction}`,
       redirectMode: "REDIRECT",
-      callbackUrl: `${origin}/api/store/webhooks/phonepe`,
+      callbackUrl: request.callbackUrl ?? `${origin}/api/store/webhooks/phonepe`,
       mobileNumber: request.phone.replace(/\D/g, "").slice(-10) || undefined,
       paymentInstrument: { type: "PAY_PAGE" },
     }),

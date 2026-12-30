@@ -102,6 +102,7 @@ export function siteUploadedThemeNames(websiteId?: string | null, adminId?: stri
 export interface LoadedTheme {
   info: ThemeInfo;
   dir: string;
+  stamp?: number;
   layout: string;
   partials: Map<string, string>;
   sections: Map<string, { def: ThemeSectionDef; html: string }>;
@@ -243,6 +244,14 @@ export function writeThemeChoice(theme: string, websiteId?: string | null): void
   if (id) choiceCache.delete(id);
 }
 
+function themeExists(id: string, websiteId?: string | null, adminId?: string | null): boolean {
+  if (!id || !NAME.test(id)) return false;
+  if (isStarterTheme(id)) return true;
+  if (!websiteId) return false;
+  if (findUploadedThemeDir(id, websiteId, adminId)) return true;
+  return fs.existsSync(path.join(/* turbopackIgnore: true */ siteDataDir(websiteId, "themes", id), "theme.json"));
+}
+
 export function activeThemeId(
   websiteId?: string | null,
   fallbackTheme?: string | null,
@@ -260,16 +269,18 @@ export function activeThemeId(
     }
   }
   const aid = adminId ?? ctx?.adminId ?? null;
-  return wanted && installedThemes(id, aid).includes(wanted) ? wanted : null;
+  return wanted && themeExists(wanted, id, aid) ? wanted : null;
 }
 
-export async function resolveActiveThemeId(): Promise<string | null> {
-  const ctx = await resolveWebsiteContext();
-  if (!ctx) return null;
-  return activeThemeId(ctx.websiteId, ctx.theme);
+export function resolveActiveThemeId(): Promise<string | null> {
+  return (async () => {
+    const ctx = await resolveWebsiteContext();
+    if (!ctx) return null;
+    return activeThemeId(ctx.websiteId, ctx.theme, ctx.adminId);
+  })();
 }
 
-const ASSET_VERSION_TTL_MS = process.env.NODE_ENV === "production" ? 30_000 : 2_000;
+const ASSET_VERSION_TTL_MS = process.env.NODE_ENV === "production" ? 60_000 : 5_000;
 
 export function clearThemeMemoryCache(): void {
   cache.clear();
@@ -313,7 +324,7 @@ const assetVersionCache =
 (globalThis as typeof globalThis & { __themeAssetVersionCache?: typeof assetVersionCache }).__themeAssetVersionCache =
   assetVersionCache;
 
-function loadFromDisk(id: string, dir: string): LoadedTheme {
+function loadFromDisk(id: string, dir: string, dirStamp = 0): LoadedTheme {
   const warnings: string[] = [];
 
   let manifest: Record<string, unknown> = {};
@@ -383,7 +394,7 @@ function loadFromDisk(id: string, dir: string): LoadedTheme {
   }
 
   for (const warning of warnings) logger.warn(`Theme "${id}": ${warning}`);
-  return { info, dir, layout, partials, sections, globalFields: layoutFields, warnings };
+  return { info, dir, stamp: dirStamp, layout, partials, sections, globalFields: layoutFields, warnings };
 }
 
 export function resolveThemeDiskDir(id: string, websiteId?: string | null, adminId?: string | null): string {
@@ -420,7 +431,7 @@ export function loadTheme(
     hit.checkedAt = now;
     return hit.theme;
   }
-  const theme = loadFromDisk(id, dir);
+  const theme = loadFromDisk(id, dir, current);
   cache.set(cacheKey, { stamp: current, checkedAt: now, theme });
   return theme;
 }

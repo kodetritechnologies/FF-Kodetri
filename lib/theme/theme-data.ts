@@ -4,6 +4,7 @@ import { getDefaultCurrency } from "@/lib/currency";
 import { connectDb } from "@/lib/db";
 import { mediaUrl } from "@/lib/files";
 import { themeModuleRows } from "@/lib/modules/site";
+import { listWebsitePlans, type WebsitePlanDTO } from "@/lib/platform/plans";
 import { getSite } from "@/lib/site";
 import { getFaq, getSlider, listPublicBlogs } from "@/lib/site/content";
 import { siteCached } from "@/lib/site/site-cache";
@@ -58,6 +59,7 @@ export interface ThemeDataPayload {
   blogs?: unknown[];
   categories?: Array<{ name: string; slug: string; type: string; description: string; image: string | null }>;
   brands?: Array<{ name: string; slug: string; image: string | null }>;
+  plans?: WebsitePlanDTO[];
   site?: {
     name: string;
     type: string;
@@ -295,6 +297,18 @@ export async function loadThemeDataPayload(
       }).then((rows) => {
         payload.brands = rows;
       }),
+    );
+  }
+
+  if (config.plans) {
+    tasks.push(
+      listWebsitePlans({ activeOnly: true })
+        .then((plans) => {
+          payload.plans = plans;
+        })
+        .catch(() => {
+          payload.plans = [];
+        }),
     );
   }
 

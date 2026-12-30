@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import * as cheerio from "cheerio";
 import type { AnyNode, Element } from "domhandler";
 import type { PropValue } from "@/lib/builder/types";
@@ -10,7 +11,9 @@ import {
   menuHref,
   type MenuItem,
 } from "@/lib/site/content";
+import { siteCached } from "@/lib/site/site-cache";
 import { themeModuleRows } from "@/lib/modules/site";
+import { getWebsitePlansCacheEpoch, listWebsitePlans } from "@/lib/platform/plans";
 import { getFooterSections, getSocialLinks } from "@/lib/site-settings";
 import { getWebsiteSettings } from "@/lib/website-settings";
 import { assetVersion, type LoadedTheme } from "./loader";
@@ -953,6 +956,73 @@ async function applyData($: Doc, options: RenderOptions) {
           $(element).append(opt);
         }
       }
+    } else if (source === "plans") {
+      const plans = await listWebsitePlans({ activeOnly: true }).catch(() => []);
+      if (plans.length === 0 && options.editing) continue;
+      if (plans.length > 0) {
+        fillItems(
+          $,
+          $(element),
+          plans.map((p) => {
+            const typeLabel =
+              p.websiteType === "ecommerce"
+                ? "E-Commerce Stores"
+                : p.websiteType === "informative"
+                  ? "Business & Informative"
+                  : p.isCustom
+                    ? "Tailored Solutions"
+                    : "All Websites";
+            return {
+              title: p.name,
+              slug: p.slug,
+              tagline: p.tagline,
+              badge: p.badge || (p.isPopular ? "Popular" : p.isCustom ? "Customised" : ""),
+              type_label: typeLabel,
+              currency: p.currency,
+              currency_symbol: p.currencySymbol,
+              is_custom: p.isCustom ? "true" : "false",
+              monthly_price: String(p.monthlyPrice),
+              yearly_price: String(p.yearlyPrice),
+              monthly_formatted: `${p.currencySymbol}${p.monthlyPrice}`,
+              yearly_formatted: `${p.currencySymbol}${p.yearlyPrice}`,
+              price_display: p.isCustom ? "Custom" : `${p.currencySymbol}${p.monthlyPrice}`,
+              period_display: p.isCustom ? "On Request" : "/month",
+              monthly_note: p.isCustom
+                ? "Scoped to your business requirements"
+                : "Billed monthly · Cancel anytime",
+              monthly_equiv: p.isCustom
+                ? "Dedicated engineering, apps & custom modules"
+                : p.yearlyPrice > 0
+                  ? `${p.currencySymbol}${Math.round(p.yearlyPrice / 12)}/mo billed yearly`
+                  : "",
+              savings_text: p.isCustom
+                ? "Custom Quote"
+                : p.yearlySavingsPercent > 0
+                  ? `Save ${p.yearlySavingsPercent}%`
+                  : "",
+              trial_text: p.trialDays > 0 ? `${p.trialDays}-Day Free Trial Included` : "",
+              has_trial: p.trialDays > 0 ? "true" : "false",
+              trial_days: String(p.trialDays || 0),
+              features: p.features.join("\n"),
+              website_type: p.websiteType,
+              card_class: p.isPopular
+                ? "plan-card is-popular"
+                : p.isCustom
+                  ? "plan-card is-custom"
+                  : "plan-card",
+              cta_label: p.isCustom
+                ? "Request Custom Quote →"
+                : p.trialDays > 0
+                  ? `Try ${p.trialDays} Days Free — ${p.currencySymbol}${p.monthlyPrice}/mo →`
+                  : `Start Monthly — ${p.currencySymbol}${p.monthlyPrice}/mo →`,
+              cta_class: p.isPopular
+                ? "btn btn--primary btn--lg btn--block"
+                : "btn btn--outline btn--lg btn--block",
+              url: p.isCustom ? "/contact?plan=custom" : `/admin/register?plan=${p.slug}`,
+            };
+          }),
+        );
+      }
     }
   }
 
@@ -1147,8 +1217,11 @@ export async function renderThemeSection(
   return $.html();
 }
 
-/** The same section as nodes for React, so the website gets the theme's markup without extra wrappers. */
-export async function renderThemeSectionNodes(
+function hashKeyPart(value: unknown): string {
+  return createHash("sha1").update(JSON.stringify(value ?? null)).digest("hex").slice(0, 16);
+}
+
+async function renderSectionNodesUncached(
   theme: LoadedTheme,
   type: string,
   props: Record<string, unknown>,
@@ -1163,7 +1236,61 @@ export async function renderThemeSectionNodes(
       cur = cur.parent;
     }
   });
-  return toNodesByPath($, $.root().contents().toArray(), null);
+  return toNodesByPath($, $.root().contents().toArray(), null, !options.editing);
+}
+
+/** The same section as nodes for React, so the website gets the theme's markup without extra wrappers. */
+export async function renderThemeSectionNodes(
+  theme: LoadedTheme,
+  type: string,
+  props: Record<string, unknown>,
+  options: RenderOptions & { className?: string },
+): Promise<LayoutNode[]> {
+  if (options.editing) return renderSectionNodesUncached(theme, type, props, options);
+  const stamp = theme.stamp ?? theme.info.version;
+  const sig = hashKeyPart({
+    props,
+    className: options.className ?? "",
+    path: options.path ?? "",
+    plans: getWebsitePlansCacheEpoch(),
+  });
+  return siteCached(`theme:sec:v1:${theme.info.id}:${stamp}:${type}:${sig}`, () =>
+    renderSectionNodesUncached(theme, type, props, options),
+  );
+}
+
+/** Renders a contiguous group of theme sections with a single cache lookup for fast SSR. */
+export async function renderThemeSectionGroupNodes(
+  theme: LoadedTheme,
+  items: Array<{ type: string; props: Record<string, unknown>; className?: string }>,
+  options: RenderOptions,
+): Promise<LayoutNode[]> {
+  if (items.length === 0) return [];
+  if (items.length === 1) {
+    return renderThemeSectionNodes(theme, items[0].type, items[0].props, {
+      ...options,
+      className: items[0].className,
+    });
+  }
+  const buildAll = async () => {
+    const chunks = await Promise.all(
+      items.map((item) =>
+        renderSectionNodesUncached(theme, item.type, item.props, {
+          ...options,
+          className: item.className,
+        }),
+      ),
+    );
+    return chunks.flat();
+  };
+  if (options.editing) return buildAll();
+  const stamp = theme.stamp ?? theme.info.version;
+  const sig = hashKeyPart({
+    items,
+    path: options.path ?? "",
+    plans: getWebsitePlansCacheEpoch(),
+  });
+  return siteCached(`theme:group:v1:${theme.info.id}:${stamp}:${sig}`, buildAll);
 }
 
 /** A piece of the theme layout: plain HTML, or an element on the way to the page content. */
@@ -1181,35 +1308,46 @@ export async function renderThemeLayout(
   fields: ThemeField[],
   options: RenderOptions,
 ): Promise<LayoutNode[]> {
-  const $ = cheerio.load(theme.layout, null, false);
-  expandPartials($, theme.partials);
-  const root = $.root().get(0) as unknown as Element;
-  applyFields($, root, fields, cleanThemeProps(fields, globals), options);
-  await applyData($, options);
-  const defCurrency = await getDefaultCurrency();
-  applyCurrencyToken($, defCurrency.symbol);
-  rewriteUrls($);
-  applyThemeVisualAttrs($, Boolean(options.editing));
-  responsiveImages($);
-  if (options.path) markActive($, options.path);
-  let content = $("[data-content]").first();
-  if (content.length === 0) {
-    $.root().append("<main></main>");
-    content = $.root().children("main").last();
-  }
-  stripMarkers($);
-  const element = content.get(0) as Element;
-  content.attr("id", content.attr("id") || "main");
-  // Elements around the content become real elements in React; everything else stays raw HTML.
-  let node: AnyNode | null = element.parent;
-  while (node && node.type === "tag") {
-    (node as Element).attribs["data-vb-path"] = "";
-    node = node.parent;
-  }
-  return toNodesByPath($, $.root().contents().toArray(), element);
+  const build = async (): Promise<LayoutNode[]> => {
+    const $ = cheerio.load(theme.layout, null, false);
+    expandPartials($, theme.partials);
+    const root = $.root().get(0) as unknown as Element;
+    applyFields($, root, fields, cleanThemeProps(fields, globals), options);
+    await applyData($, options);
+    const defCurrency = await getDefaultCurrency();
+    applyCurrencyToken($, defCurrency.symbol);
+    rewriteUrls($);
+    applyThemeVisualAttrs($, Boolean(options.editing));
+    responsiveImages($);
+    if (options.path) markActive($, options.path);
+    let content = $("[data-content]").first();
+    if (content.length === 0) {
+      $.root().append("<main></main>");
+      content = $.root().children("main").last();
+    }
+    stripMarkers($);
+    const element = content.get(0) as Element;
+    content.attr("id", content.attr("id") || "main");
+    // Elements around the content become real elements in React; everything else stays raw HTML.
+    let node: AnyNode | null = element.parent;
+    while (node && node.type === "tag") {
+      (node as Element).attribs["data-vb-path"] = "";
+      node = node.parent;
+    }
+    return toNodesByPath($, $.root().contents().toArray(), element, !options.editing);
+  };
+  if (options.editing) return build();
+  const stamp = theme.stamp ?? theme.info.version;
+  const sig = hashKeyPart({ path: options.path ?? "", globals });
+  return siteCached(`theme:layout:v1:${theme.info.id}:${stamp}:${sig}`, build);
 }
 
-function toNodesByPath($: Doc, nodes: AnyNode[], content: Element | null): LayoutNode[] {
+function toNodesByPath(
+  $: Doc,
+  nodes: AnyNode[],
+  content: Element | null,
+  compact = false,
+): LayoutNode[] {
   const result: LayoutNode[] = [];
   for (const node of nodes) {
     if (node.type === "text") {
@@ -1236,9 +1374,16 @@ function toNodesByPath($: Doc, nodes: AnyNode[], content: Element | null): Layou
         kind: "path",
         tag: element.tagName,
         attrs,
-        children: toNodesByPath($, element.children, content),
+        children: toNodesByPath($, element.children, content, compact),
       });
-    else result.push({ kind: "html", tag: element.tagName, attrs, html: $(element).html() ?? "" });
+    else {
+      const rawHtml = $(element).html() ?? "";
+      const html =
+        compact && element.tagName !== "pre" && element.tagName !== "script" && element.tagName !== "style"
+          ? rawHtml.replace(/>[ \t]*\r?\n[ \t]*</g, "><")
+          : rawHtml;
+      result.push({ kind: "html", tag: element.tagName, attrs, html });
+    }
   }
   return result;
 }
@@ -1259,7 +1404,12 @@ function rewritePreviewAssets($: Doc, assetPrefix: string) {
 }
 
 export interface PreviewSampleInput {
-  pages?: Array<{ name?: string; slug?: string; homepage?: boolean; sections: string[] }>;
+  pages?: Array<{
+    name?: string;
+    slug?: string;
+    homepage?: boolean;
+    sections: Array<string | { section: string; props?: Record<string, unknown> }>;
+  }>;
   menus?: Array<{ location: string; items: Array<{ text: string; link: string }> }>;
 }
 
@@ -1278,13 +1428,17 @@ export function renderThemePreviewHtml(
   const options: RenderOptions = { now, path: "/" };
 
   const sampleHome = sample?.pages?.find((page) => page.homepage) ?? sample?.pages?.[0];
-  const sectionTypes = sampleHome?.sections?.length
-    ? sampleHome.sections.slice(0, 6).map((name) => `theme:${name}`)
-    : [...theme.sections.keys()].slice(0, 6);
+  const sectionSpecs = sampleHome?.sections?.length
+    ? sampleHome.sections.slice(0, 6).map((item) =>
+        typeof item === "string"
+          ? { type: `theme:${item}`, props: {} }
+          : { type: `theme:${item.section}`, props: item.props ?? {} },
+      )
+    : [...theme.sections.keys()].slice(0, 6).map((type) => ({ type, props: {} }));
 
   const renderedSections: string[] = [];
-  for (const type of sectionTypes) {
-    const entry = theme.sections.get(type);
+  for (const spec of sectionSpecs) {
+    const entry = theme.sections.get(spec.type);
     if (!entry) continue;
     const $sec = cheerio.load(entry.html, null, false);
     expandPartials($sec, theme.partials);
@@ -1294,7 +1448,7 @@ export function renderThemePreviewHtml(
         $sec,
         root.get(0) as Element,
         entry.def.fields,
-        cleanThemeProps(entry.def.fields, {}),
+        cleanThemeProps(entry.def.fields, spec.props),
         options,
       );
     }

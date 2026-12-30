@@ -91,16 +91,24 @@ async function GeneralTab({ readOnly }: { readOnly: boolean }) {
 async function EmailTab({ readOnly }: { readOnly: boolean }) {
   const smtp = await mailConfig(getEnv());
   const ready = Boolean(smtp.host && smtp.fromAddress);
-  const rows: Array<[string, string]> = [
-    ["SMTP host", smtp.host ? `${smtp.host}:${smtp.port}` : "Not set"],
-    ["Encryption", smtp.secure ? "SSL/TLS" : "STARTTLS when available"],
-    ["Username", smtp.user || "None"],
-    ["Password", smtp.pass ? "Saved" : "None"],
-    [
-      "Sender",
-      smtp.fromAddress ? `${smtp.fromName || "Website"} <${smtp.fromAddress}>` : "Not set",
-    ],
-  ];
+  const rows: Array<[string, string]> =
+    smtp.source === "super_admin"
+      ? [
+          ["Delivery mode", "Super Admin Platform SMTP (Fallback)"],
+          ["Encryption", smtp.secure ? "SSL/TLS" : "STARTTLS when available"],
+          ["Sender address", "Managed by Super Admin"],
+          ["Status", "Active · Ready for customer OTPs & notifications"],
+        ]
+      : [
+          ["SMTP host", smtp.host ? `${smtp.host}:${smtp.port}` : "Not set"],
+          ["Encryption", smtp.secure ? "SSL/TLS" : "STARTTLS when available"],
+          ["Username", smtp.user || "None"],
+          ["Password", smtp.pass ? "Saved" : "None"],
+          [
+            "Sender",
+            smtp.fromAddress ? `${smtp.fromName || "Website"} <${smtp.fromAddress}>` : "Not set",
+          ],
+        ];
 
   return (
     <div className="card u-narrow">
@@ -110,6 +118,13 @@ async function EmailTab({ readOnly }: { readOnly: boolean }) {
           {smtp.source === "credentials" ? (
             <>
               Using the SMTP settings from Website Settings →{" "}
+              <Link href="/admin/setting/credentials">Credentials Setting</Link>.
+            </>
+          ) : smtp.source === "super_admin" ? (
+            <>
+              Custom website SMTP is not switched on, so outgoing emails (including customer OTPs
+              and notifications) automatically use Super Admin&apos;s platform SMTP. To use your own
+              sender instead, switch on SMTP under Website Settings →{" "}
               <Link href="/admin/setting/credentials">Credentials Setting</Link>.
             </>
           ) : (

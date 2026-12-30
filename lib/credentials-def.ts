@@ -39,7 +39,7 @@ export const CREDENTIALS: CredentialDef[] = [
     title: "Mail (SMTP) Settings",
     button: "Save SMTP Settings",
     savedMessage: "SMTP mail settings saved!",
-    note: "When this is on, all emails (password reset, invitations, notifications) are sent with these settings instead of the ones in .env.local.",
+    note: "When this is on, all website emails (customer OTPs, order updates, password resets, notifications) are sent with your own SMTP settings. When off, Super Admin's platform SMTP is used automatically as fallback.",
     fields: [
       {
         name: "host",

@@ -1,5 +1,6 @@
 import fs from "fs/promises";
 import path from "path";
+import { LRUCache } from "lru-cache";
 import { resolveUploadFile } from "@/lib/files";
 import { FORMAT_TYPES, resizedImage, type ImageFormat } from "@/lib/media/image-cache";
 import { IMAGE_WIDTHS } from "@/lib/media/responsive";
@@ -31,6 +32,14 @@ const DOWNLOAD: Record<string, string> = {
 };
 
 const RESIZABLE = new Set([".webp", ".avif", ".jpg", ".jpeg", ".png"]);
+const gMediaCache = globalThis as typeof globalThis & {
+  __mediaRouteBytesCache?: LRUCache<string, { contentType: string; bytes: Uint8Array }>;
+};
+const mediaBytesCache = (gMediaCache.__mediaRouteBytesCache ??= new LRUCache({
+  maxSize: 32 * 1024 * 1024,
+  sizeCalculation: (item) => Math.max(256, item.bytes.byteLength),
+  ttl: 300_000,
+}));
 
 /**
  * Serves uploaded files for the active website: only known types, never anything outside its upload folder.
@@ -52,20 +61,37 @@ export async function GET(request: Request, { params }: { params: Promise<{ path
   const search = new URL(request.url).searchParams;
   const width = search.get("w");
   const forced = search.get("fm");
+  const accept = request.headers.get("accept") ?? "";
   if (width !== null) {
     if (!RESIZABLE.has(extension) || !(IMAGE_WIDTHS as readonly number[]).includes(Number(width))) return new Response(null, { status: 404 });
     if (forced !== null && !["jpeg", "png", "webp", "avif"].includes(forced)) return new Response(null, { status: 404 });
     const settings = await getPerformanceSettings();
     if (settings.resize_images || forced) {
-      const accept = request.headers.get("accept") ?? "";
       const format: ImageFormat = forced ? (forced as ImageFormat) : settings.avif && accept.includes("image/avif") ? "avif" : accept.includes("image/webp") || extension === ".webp" ? "webp" : extension === ".png" ? "png" : "jpeg";
+      const resizedKey = `${target}:w${width}:${format}:${settings.quality}`;
+      const hitResized = mediaBytesCache.get(resizedKey);
+      if (hitResized) {
+        return new Response(new Uint8Array(hitResized.bytes), {
+          headers: {
+            "Content-Type": hitResized.contentType,
+            "Content-Length": String(hitResized.bytes.byteLength),
+            "Cache-Control": "public, max-age=31536000, immutable",
+            "CDN-Cache-Control": "public, max-age=31536000, immutable",
+            Vary: "Accept",
+            "X-Content-Type-Options": "nosniff",
+          },
+        });
+      }
       try {
         const file = await resizedImage(relativePath, target, Number(width), format, settings.quality);
-        const data = await fs.readFile(file);
-        return new Response(new Uint8Array(data), {
+        const bytes = new Uint8Array(await fs.readFile(file));
+        if (bytes.byteLength <= 2 * 1024 * 1024) {
+          mediaBytesCache.set(resizedKey, { contentType: FORMAT_TYPES[format], bytes });
+        }
+        return new Response(new Uint8Array(bytes), {
           headers: {
             "Content-Type": FORMAT_TYPES[format],
-            "Content-Length": String(data.length),
+            "Content-Length": String(bytes.byteLength),
             "Cache-Control": "public, max-age=31536000, immutable",
             "CDN-Cache-Control": "public, max-age=31536000, immutable",
             Vary: "Accept",
@@ -77,11 +103,19 @@ export async function GET(request: Request, { params }: { params: Promise<{ path
   }
 
   try {
-    const data = await fs.readFile(target);
-    return new Response(new Uint8Array(data), {
+    const rawKey = `${target}:raw`;
+    let cachedRaw = mediaBytesCache.get(rawKey);
+    if (!cachedRaw) {
+      const bytes = new Uint8Array(await fs.readFile(target));
+      cachedRaw = { contentType: type, bytes };
+      if (bytes.byteLength <= 2 * 1024 * 1024) {
+        mediaBytesCache.set(rawKey, cachedRaw);
+      }
+    }
+    return new Response(new Uint8Array(cachedRaw.bytes), {
       headers: {
-        "Content-Type": type,
-        "Content-Length": String(data.length),
+        "Content-Type": cachedRaw.contentType,
+        "Content-Length": String(cachedRaw.bytes.byteLength),
         "Cache-Control": width !== null ? "public, max-age=3600" : "public, max-age=31536000, immutable",
         "CDN-Cache-Control": width !== null ? "public, max-age=3600" : "public, max-age=31536000, immutable",
         ...(width !== null ? { Vary: "Accept" } : {}),

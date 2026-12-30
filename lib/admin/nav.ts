@@ -192,6 +192,7 @@ export const NAV: NavSection[] = [
         module: "File",
       },
       { href: "/admin/settings", label: "Settings", icon: "cil-settings", module: "Setting" },
+      { href: "/admin/plans", label: "Plans & Billing", icon: "cil-star", module: "Setting" },
       {
         href: "/admin/activity",
         label: "Activity Log",

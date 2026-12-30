@@ -1,6 +1,6 @@
 import { LRUCache } from "lru-cache";
 import { getRedis } from "@/lib/redis";
-import { resolveWebsiteContext } from "@/lib/tenant/context";
+import { getWebsiteContext, resolveWebsiteContext } from "@/lib/tenant/context";
 
 /**
  * Two-level cache: a small in-process LRU in front of Redis.
@@ -28,6 +28,8 @@ const tagKey = (tag: string) => `${NS}tag:${tag}`;
 async function scopePrefix(websiteId?: string | null, global?: boolean): Promise<string> {
   if (global) return "";
   if (websiteId) return `w:${websiteId}:`;
+  const syncCtx = getWebsiteContext();
+  if (syncCtx) return `w:${syncCtx.websiteId}:`;
   const ctx = await resolveWebsiteContext();
   return ctx ? `w:${ctx.websiteId}:` : "";
 }
@@ -123,7 +125,7 @@ export async function cacheRemember<T>(
   const hit = await cacheGet<T>(key, opts);
   if (hit !== undefined) return hit;
   const value = await compute();
-  if (value !== undefined && value !== null) await cacheSet(key, value, ttlSeconds, tags, opts);
+  if (value !== undefined) await cacheSet(key, value, ttlSeconds, tags, opts);
   return value;
 }
 
@@ -165,8 +167,11 @@ const patternTest = (pattern: string) => {
 };
 
 /** "Clear Specific Key": removes the cache entries whose key matches, from both levels. */
-export async function cacheDeletePattern(pattern: string): Promise<number> {
-  const prefix = await scopePrefix();
+export async function cacheDeletePattern(
+  pattern: string,
+  opts?: { websiteId?: string | null; global?: boolean },
+): Promise<number> {
+  const prefix = await scopePrefix(opts?.websiteId, opts?.global);
   const scopedPattern = `${prefix}${pattern}`;
   const test = patternTest(scopedPattern);
   let removed = 0;
