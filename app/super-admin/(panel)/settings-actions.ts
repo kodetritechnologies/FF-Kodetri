@@ -20,6 +20,7 @@ import {
   savePlatformGateway,
   savePlatformSetting,
 } from "@/lib/platform/settings";
+import { saveDomainProvisioningConfig } from "@/lib/platform/vercel-domains";
 import { plainText, richText } from "@/lib/security/sanitize";
 import { PlatformMailLog } from "@/models/PlatformMailLog";
 import { PlatformMailTemplate } from "@/models/PlatformMailTemplate";
@@ -188,4 +189,22 @@ export async function saveSuperPaymentGatewayAction(
     ok: true,
     message: `Payment "${def.id}" ${merged.isNew ? "created" : "updated"} successfully!`,
   };
+}
+
+/** Saves Vercel Project Domains API credentials and default DNS targets for custom domains. */
+export async function saveSuperDomainProvisioningAction(input: {
+  vercelEnabled: boolean;
+  vercelToken?: string;
+  vercelProjectId: string;
+  vercelTeamId?: string;
+  defaultIpv4?: string;
+  defaultCname?: string;
+}): Promise<Result> {
+  await requireSuperAdmin();
+  const res = await saveDomainProvisioningConfig(input);
+  if (!res.ok) return { ok: false, message: res.message, errors: res.errors };
+
+  revalidatePath("/super-admin/domains");
+  revalidatePath("/admin/domains");
+  return { ok: true, message: "Custom domain provisioning settings saved!" };
 }

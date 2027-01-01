@@ -82,6 +82,10 @@ const schema = z.object({
   PLATFORM_ROOT_DOMAIN: z.string().default(""),
   /** Public IPv4 address(es) of this server for custom domain DNS verification. */
   PLATFORM_IPS: z.string().default(""),
+  /** Optional Vercel REST API credentials for automatic project domain + SSL provisioning. */
+  VERCEL_TOKEN: z.string().default(""),
+  VERCEL_PROJECT_ID: z.string().default(""),
+  VERCEL_TEAM_ID: z.string().default(""),
   /** Optional Super Admin seed values for scripts/seed-super-admin. */
   SEED_ADMIN_NAME: z.string().default("Super Admin"),
   SEED_ADMIN_EMAIL: z.string().default(""),

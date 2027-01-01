@@ -1,4 +1,6 @@
 import { headers } from "next/headers";
+import { VyapaarShell } from "@/components/vyapaar/vyapaar-chrome";
+import { getSite } from "@/lib/site";
 import { requestNow } from "@/lib/site/now";
 import { getThemeGlobals } from "@/lib/theme/globals";
 import { assetVersion, resolveActiveTheme } from "@/lib/theme/loader";
@@ -19,14 +21,30 @@ import { ThemeScripts } from "./theme-scripts";
 export async function ThemedLayout({ children }: { children: React.ReactNode }) {
   const theme = (await resolveActiveTheme())!;
   await ensureThemeSeeded(theme.info.id);
+  const path = await headers().then((h) => h.get("x-site-path") ?? "/");
+
+  if (theme.info.id === "kodetri-portfolio") {
+    const site = await getSite();
+    return (
+      <>
+        <VyapaarShell currentPath={path} siteName={site?.name ?? "Kodetri Technologies"}>
+          {children}
+        </VyapaarShell>
+        <CustomCss />
+        <StoreDock />
+        <StoreAuthHost />
+        <SitePopup />
+        <RecaptchaTags />
+        <SiteExtras />
+      </>
+    );
+  }
+
   const now = requestNow();
-  const pathPromise = headers().then((h) => h.get("x-site-path") ?? "/");
-  const globalsPromise = getThemeGlobals(theme.info.id);
-  const themeDataPromise = loadThemeDataPayload(theme.info.id, theme.info.data, now);
-  const [globals, path] = await Promise.all([globalsPromise, pathPromise]);
+  const globals = await getThemeGlobals(theme.info.id);
   const [nodes, themeData] = await Promise.all([
     renderThemeLayout(theme, globals, theme.globalFields, { now, path }),
-    themeDataPromise,
+    loadThemeDataPayload(theme.info.id, theme.info.data, now),
   ]);
   const serializedData = serializeThemeDataForHtml(themeData);
   const scriptSrcs = [

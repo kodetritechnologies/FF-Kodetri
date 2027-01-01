@@ -16,6 +16,9 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  images: {
+    formats: ["image/avif", "image/webp"],
+  },
   serverExternalPackages: ["mongoose", "ioredis", "bcryptjs", "sharp", "esbuild"],
   outputFileTracingIncludes: {
     "/*": [

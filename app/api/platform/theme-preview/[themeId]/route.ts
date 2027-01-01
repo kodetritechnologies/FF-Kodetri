@@ -37,7 +37,7 @@ function renderBuiltinPreviewHtml(siteName: string, siteType: string, hideScroll
 <link rel="stylesheet" href="/vendor/coreui/coreui.min.css">
 <link rel="stylesheet" href="/site/site.css">
 <style>
-.site-hero { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #fff; padding: 4.5rem 1.5rem; }
+.site-hero { background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%); color: #fff; padding: 4.5rem 1.5rem; }
 ${
   hideScrollbar
     ? `html, body, * { scrollbar-width: none !important; -ms-overflow-style: none !important; }

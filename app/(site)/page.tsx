@@ -19,12 +19,19 @@ export async function generateMetadata(): Promise<Metadata> {
   const ctx = await resolveWebsiteContext();
   if (!ctx || ctx.status === "suspended" || !ctx.adminActive) return {};
   const [home, site] = await Promise.all([getHomePage(requestNow()), getSite()]);
+  const isKodetri = ctx.slug === "vyapaar";
   return pageMetadata({
     title: home?.name ?? site?.name ?? "Home",
-    metaTitle: home?.metaTitle || site?.name,
-    description: home?.metaDescription,
+    metaTitle:
+      home?.metaTitle ||
+      (isKodetri ? "Kodetri — Online Store Builder for Small Business in India" : site?.name),
+    description:
+      home?.metaDescription ||
+      (isKodetri
+        ? "Create a mobile-friendly business website or online store for kirana shops, clinics, gyms, pharmacies, and boutiques with your own domain."
+        : undefined),
     keywords: home?.metaKeywords,
-    image: home?.image,
+    image: home?.image || (isKodetri ? "/images/vyapaar/saas-architecture.webp" : undefined),
     robots: home?.robots,
     path: "/",
     canonical: home?.canonical,

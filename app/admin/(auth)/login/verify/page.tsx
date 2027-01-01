@@ -3,7 +3,11 @@ import Link from "next/link";
 import { readChallenge } from "@/lib/auth/challenge";
 import { TwoFactorForm } from "./two-factor-form";
 
-export const metadata: Metadata = { title: "Two-Factor Authentication" };
+export const metadata: Metadata = {
+  title: { absolute: "Two-Factor Verification | Kodetri" },
+  description: "Complete two-factor verification to open your Website Admin dashboard.",
+  robots: { index: false, follow: false },
+};
 
 export default async function TwoFactorPage() {
   const challenge = await readChallenge("admin_2fa");

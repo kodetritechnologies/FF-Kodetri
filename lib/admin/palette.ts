@@ -19,12 +19,12 @@ export interface AdminThemeSettings {
 export const ADMIN_THEME_PRESETS: AdminThemePreset[] = [
   {
     id: "kodetri",
-    name: "Kodetri Portfolio Navy",
-    description: "Default corporate navy sidebar, royal blue buttons, crisp sky accent.",
-    primary: "#1d4ed8",
-    sidebar: "#092d87",
-    background: "#ffffff",
-    accent: "#38bdf8",
+    name: "Kodetri Vyapaar Slate & Rust",
+    description: "Slate #0F172A headings & sidebar, #C2410C primary buttons, #2563EB links, #F8FAFC background.",
+    primary: "#c2410c",
+    sidebar: "#0f172a",
+    background: "#f8fafc",
+    accent: "#2563eb",
   },
   {
     id: "forest",
@@ -341,43 +341,56 @@ function contrastRatio(hexA: string, hexB: string): number {
 
 export function deriveAdminThemeVars(raw: AdminThemeSettings): Record<string, string> {
   const theme = normalizeAdminTheme(raw);
+  const isKodetri = theme.preset === "kodetri" || (
+    theme.primary === "#c2410c" &&
+    theme.sidebar === "#0f172a" &&
+    theme.background === "#f8fafc"
+  );
   const [pr, pg, pb] = hexToRgb(theme.primary);
   const [sr, sg, sb] = hexToRgb(theme.sidebar);
   const [ar, ag, ab] = hexToRgb(theme.accent);
 
   const sidebarLight = relativeLuminance(theme.sidebar) > 0.45;
-  const sidebarBgTop = sidebarLight ? theme.sidebar : mixHex(theme.sidebar, theme.primary, 0.88);
-  const sidebarBgBottom = sidebarLight
-    ? mixHex(theme.sidebar, theme.background, 0.72)
-    : mixHex(theme.sidebar, "#000000", 0.88);
+  const sidebarBgTop = isKodetri
+    ? "#0f172a"
+    : sidebarLight
+      ? theme.sidebar
+      : mixHex(theme.sidebar, theme.primary, 0.88);
+  const sidebarBgBottom = isKodetri
+    ? "#0f172a"
+    : sidebarLight
+      ? mixHex(theme.sidebar, theme.background, 0.72)
+      : mixHex(theme.sidebar, "#000000", 0.88);
 
   const darkAnchor = sidebarLight ? theme.primary : theme.sidebar;
-  const brand900 = mixHex(darkAnchor, "#000000", 0.6);
-  const brand800 = sidebarLight ? mixHex(theme.primary, "#000000", 0.68) : theme.sidebar;
-  const brand700 = sidebarLight ? theme.primary : mixHex(theme.sidebar, theme.primary, 0.48);
+  const brand900 = isKodetri ? "#0f172a" : mixHex(darkAnchor, "#000000", 0.6);
+  const brand800 = isKodetri ? "#1e293b" : sidebarLight ? mixHex(theme.primary, "#000000", 0.68) : theme.sidebar;
+  const brand700 = isKodetri ? "#9a3412" : sidebarLight ? theme.primary : mixHex(theme.sidebar, theme.primary, 0.48);
   const brand600 = theme.primary;
-  const brand500 = mixHex(theme.primary, "#ffffff", 0.85);
-  const brand100 = mixHex(theme.primary, "#ffffff", 0.14);
-  const brandMint = mixHex(theme.primary, "#ffffff", 0.24);
+  const brand500 = isKodetri ? "#2563eb" : mixHex(theme.primary, "#ffffff", 0.85);
+  const brand100 = isKodetri ? "#eff6ff" : mixHex(theme.primary, "#ffffff", 0.14);
+  const brandMint = isKodetri ? "#dbeafe" : mixHex(theme.primary, "#ffffff", 0.24);
   const [mr, mg, mb] = hexToRgb(brandMint);
   const [dr, dg, db] = hexToRgb(brand800);
 
-  const linkHover = mixHex(theme.primary, "#000000", 0.72);
+  const linkColor = isKodetri ? "#2563eb" : brand600;
+  const [lr, lg, lb] = hexToRgb(linkColor);
+  const linkHover = isKodetri ? "#1d4ed8" : mixHex(theme.primary, "#000000", 0.72);
   const [hr, hg, hb] = hexToRgb(linkHover);
 
-  const borderSubtle = mixHex(theme.background, darkAnchor, 0.85);
-  const primaryBorderSubtle = mixHex(theme.primary, "#ffffff", 0.38);
-  const surface = mixHex(theme.background, theme.primary, 0.97);
-  const surfaceHover = mixHex(theme.background, theme.primary, 0.92);
-  const tertiaryBg = mixHex(theme.background, darkAnchor, 0.955);
+  const borderSubtle = isKodetri ? "#e2e8f0" : mixHex(theme.background, darkAnchor, 0.85);
+  const primaryBorderSubtle = isKodetri ? "#fed7aa" : mixHex(theme.primary, "#ffffff", 0.38);
+  const surface = isKodetri ? "#ffffff" : mixHex(theme.background, theme.primary, 0.97);
+  const surfaceHover = isKodetri ? "#f1f5f9" : mixHex(theme.background, theme.primary, 0.92);
+  const tertiaryBg = isKodetri ? "#f1f5f9" : mixHex(theme.background, darkAnchor, 0.955);
 
   const bgLight = relativeLuminance(theme.background) > 0.35;
   const darkInkAnchor = sidebarLight ? "#0f172a" : theme.sidebar;
-  const bodyInk = bgLight ? mixHex(darkInkAnchor, "#0b1510", 0.45) : "#f8fafc";
-  const mutedInk = bgLight ? mixHex(darkInkAnchor, "#64748b", 0.35) : "#cbd5e1";
+  const bodyInk = isKodetri ? "#334155" : bgLight ? mixHex(darkInkAnchor, "#0b1510", 0.45) : "#f8fafc";
+  const mutedInk = isKodetri ? "#475569" : bgLight ? mixHex(darkInkAnchor, "#64748b", 0.35) : "#cbd5e1";
 
   const btnInk = contrastRatio(theme.primary, "#ffffff") >= 3.2 ? "#ffffff" : "#111827";
-  const tableHead = brand600;
+  const tableHead = isKodetri ? brand900 : brand600;
   const tableHeadInk = btnInk;
   const tableHeadLight = brand100;
   const tableHeadLightInk =
@@ -387,18 +400,23 @@ export function deriveAdminThemeVars(raw: AdminThemeSettings): Record<string, st
         ? "#0f172a"
         : "#ffffff";
   const btnCloseFilter = btnInk === "#ffffff" ? "invert(1) grayscale(100%) brightness(200%)" : "none";
-  const sidebarInk = sidebarLight ? "#0f172a" : "#ffffff";
-  const sidebarLink = sidebarLight ? "rgba(15, 23, 42, 0.84)" : "rgba(255, 255, 255, 0.9)";
-  const sidebarMuted = sidebarLight ? "rgba(15, 23, 42, 0.56)" : "rgba(255, 255, 255, 0.72)";
-  const sidebarTitle = sidebarLight
-    ? mixHex(theme.primary, "#000000", 0.75)
-    : contrastRatio(theme.accent, theme.sidebar) >= 3.2
-      ? `rgba(${ar}, ${ag}, ${ab}, 0.88)`
-      : "rgba(255, 255, 255, 0.75)";
-  const sidebarActiveIcon =
-    contrastRatio(theme.accent, brand600) >= 2.2 ? theme.accent : btnInk;
+  const sidebarInk = isKodetri ? "#f8fafc" : sidebarLight ? "#0f172a" : "#ffffff";
+  const sidebarLink = isKodetri ? "rgba(248, 250, 252, 0.9)" : sidebarLight ? "rgba(15, 23, 42, 0.84)" : "rgba(255, 255, 255, 0.9)";
+  const sidebarMuted = isKodetri ? "#93c5fd" : sidebarLight ? "rgba(15, 23, 42, 0.56)" : "rgba(255, 255, 255, 0.72)";
+  const sidebarTitle = isKodetri
+    ? "#cbd5e1"
+    : sidebarLight
+      ? mixHex(theme.primary, "#000000", 0.75)
+      : contrastRatio(theme.accent, theme.sidebar) >= 3.2
+        ? `rgba(${ar}, ${ag}, ${ab}, 0.88)`
+        : "rgba(255, 255, 255, 0.75)";
+  const sidebarActiveIcon = isKodetri
+    ? "#ffffff"
+    : contrastRatio(theme.accent, brand600) >= 2.2
+      ? theme.accent
+      : btnInk;
   const sidebarHoverBg = sidebarLight ? "rgba(15, 23, 42, 0.06)" : "rgba(255, 255, 255, 0.1)";
-  const sidebarGroupBg = sidebarLight ? "rgba(15, 23, 42, 0.04)" : "rgba(0, 0, 0, 0.12)";
+  const sidebarGroupBg = sidebarLight ? "rgba(15, 23, 42, 0.04)" : "rgba(15, 23, 42, 0.25)";
   const sidebarSearchBg = sidebarLight ? "rgba(15, 23, 42, 0.04)" : "rgba(255, 255, 255, 0.1)";
   const sidebarSearchBorder = sidebarLight
     ? "rgba(15, 23, 42, 0.14)"
@@ -415,8 +433,8 @@ export function deriveAdminThemeVars(raw: AdminThemeSettings): Record<string, st
     "--brand-600": brand600,
     "--brand-500": brand500,
     "--brand-100": brand100,
-    "--brand-accent": brand600,
-    "--brand-gold": theme.accent,
+    "--brand-accent": linkColor,
+    "--brand-gold": isKodetri ? "#93c5fd" : theme.accent,
     "--brand-mist": theme.background,
     "--brand-mint": brandMint,
     "--brand-ink": bodyInk,
@@ -451,11 +469,11 @@ export function deriveAdminThemeVars(raw: AdminThemeSettings): Record<string, st
     "--cui-primary-text-emphasis": brand800,
     "--cui-primary-bg-subtle": brand100,
     "--cui-primary-border-subtle": primaryBorderSubtle,
-    "--cui-link-color": brand600,
-    "--cui-link-color-rgb": `${pr}, ${pg}, ${pb}`,
+    "--cui-link-color": linkColor,
+    "--cui-link-color-rgb": `${lr}, ${lg}, ${lb}`,
     "--cui-link-hover-color": linkHover,
     "--cui-link-hover-color-rgb": `${hr}, ${hg}, ${hb}`,
-    "--cui-focus-ring-color": `rgba(${pr}, ${pg}, ${pb}, 0.22)`,
+    "--cui-focus-ring-color": `rgba(${lr}, ${lg}, ${lb}, 0.22)`,
     "--cui-body-bg": theme.background,
     "--cui-tertiary-bg": tertiaryBg,
     "--cui-secondary-bg": surfaceHover,

@@ -4,7 +4,11 @@ import { PageTitle } from "@/components/site/page-title";
 import { readUnsubscribe } from "@/lib/marketing/send";
 import { unsubscribeAction } from "./actions";
 
-export const metadata: Metadata = { title: { absolute: "Unsubscribe" }, robots: { index: false, follow: false } };
+export const metadata: Metadata = {
+  title: { absolute: "Unsubscribe" },
+  description: "Manage marketing email preferences cleanly in one click.",
+  robots: { index: false, follow: false },
+};
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value) ?? "";

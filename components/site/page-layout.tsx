@@ -1,4 +1,6 @@
+import { headers } from "next/headers";
 import Link from "next/link";
+import { VyapaarSectionRenderer } from "@/components/vyapaar/vyapaar-sections";
 import { BlockView } from "@/components/builder/block-view";
 import {
   columnClasses,
@@ -60,9 +62,21 @@ async function DynamicBlock({ block, now }: { block: Block; now: Date }) {
 }
 
 /** A contiguous run of active theme sections rendered through a single cache lookup. */
-async function ThemeSectionGroup({ sections, now }: { sections: Section[]; now: Date }) {
+async function ThemeSectionGroup({
+  sections,
+  now,
+  contactSubject,
+}: {
+  sections: Section[];
+  now: Date;
+  contactSubject?: string;
+}) {
   const theme = await resolveActiveTheme();
   if (!theme) return null;
+  if (theme.info.id === "kodetri-portfolio") {
+    const path = (await headers()).get("x-site-path") ?? "/";
+    return <VyapaarSectionRenderer sections={sections} path={path} contactSubject={contactSubject} />;
+  }
   const items = sections
     .filter((section) => Boolean(section.theme))
     .map((section) => ({
@@ -144,7 +158,15 @@ function BuiltinSection({ section, now }: { section: Section; now: Date }) {
 }
 
 /** A page designed in the visual editor, as shown on the public site. */
-export function PageLayout({ sections, now }: { sections: Section[]; now: Date }) {
+export function PageLayout({
+  sections,
+  now,
+  contactSubject,
+}: {
+  sections: Section[];
+  now: Date;
+  contactSubject?: string;
+}) {
   // Theme sections are shown exactly as the theme wrote them. Runs of built-in sections in
   // between are grouped, so on a theme website they get the built-in styles (BuiltinScope).
   const groups: Array<{ theme: boolean; sections: Section[] }> = [];
@@ -157,7 +179,12 @@ export function PageLayout({ sections, now }: { sections: Section[]; now: Date }
     <>
       {groups.map((group) =>
         group.theme ? (
-          <ThemeSectionGroup key={group.sections[0].id} sections={group.sections} now={now} />
+          <ThemeSectionGroup
+            key={group.sections[0].id}
+            sections={group.sections}
+            now={now}
+            contactSubject={contactSubject}
+          />
         ) : (
           <BuiltinScope key={group.sections[0].id}>
             <div className="vb-page">

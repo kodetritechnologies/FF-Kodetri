@@ -407,7 +407,7 @@ export async function sitemapEntries(now: Date): Promise<SitemapEntry[]> {
     ...pages
       .filter((page) => !page.is_homepage)
       .map((page) => ({ path: `/${page.slug}`, updatedAt: page.updated_at, priority: 0.8, changeFrequency: "weekly" as const })),
-    { path: "/blog", updatedAt: blogs[0]?.updated_at ?? now, priority: 0.8, changeFrequency: "daily" },
+    ...(blogs.length > 0 ? [{ path: "/blog", updatedAt: blogs[0].updated_at, priority: 0.8, changeFrequency: "daily" as const }] : []),
     ...blogs.map((blog) => ({ path: `/blog/${blog.slug}`, updatedAt: blog.updated_at, priority: 0.7, changeFrequency: "weekly" as const })),
     ...categories.map((category) => ({ path: `/category/${category.slug}`, updatedAt: now, priority: 0.5, changeFrequency: "weekly" as const })),
     ...faqs.map((faq) => ({ path: `/faq/${faq.slug}`, updatedAt: faq.updated_at, priority: 0.5, changeFrequency: "monthly" as const })),

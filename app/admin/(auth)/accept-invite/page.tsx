@@ -3,7 +3,12 @@ import Link from "next/link";
 import { SetPasswordForm } from "@/components/admin/set-password-form";
 import { acceptInviteAction } from "@/lib/auth/actions";
 
-export const metadata: Metadata = { title: "Join the team", referrer: "no-referrer" };
+export const metadata: Metadata = {
+  title: { absolute: "Activate Team Account | Kodetri" },
+  description: "Set a password to accept your team invite and manage the website.",
+  referrer: "no-referrer",
+  robots: { index: false, follow: false },
+};
 
 export default async function Page({
   searchParams,

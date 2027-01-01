@@ -221,7 +221,7 @@ async function sendCode(customer: { _id: unknown; name: string; email?: string |
           `<p style="margin:0 0 14px">Hello <strong>${escapeMailHtml(customerName)}</strong>,</p>`,
           `<p style="margin:0 0 16px">Use this 6-digit verification code to sign in to <strong>${escapeMailHtml(siteName)}</strong>:</p>`,
           `<div style="margin:18px 0;padding:14px 20px;border-radius:10px;background:#f4f7ff;border:1px solid #dbe4ff;text-align:center">`,
-          `<span style="font-size:28px;font-weight:800;letter-spacing:8px;color:#061e5c;font-family:'Courier New',monospace">${escapeMailHtml(code)}</span>`,
+          `<span style="font-size:28px;font-weight:800;letter-spacing:8px;color:#1d4ed8;font-family:'Courier New',monospace">${escapeMailHtml(code)}</span>`,
           `</div>`,
           `<p style="margin:0 0 10px;color:#4b5563;font-size:13px">This code expires in <strong>${CODE_MINUTES} minutes</strong>. Never share it with anyone.</p>`,
           `<p style="margin:0;color:#6b7280;font-size:12px">If you did not request this code, you can safely ignore this email.</p>`,

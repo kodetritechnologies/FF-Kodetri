@@ -12,6 +12,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const page = pageParam((await searchParams).page);
   return pageMetadata({
     title: page > 1 ? `Blog — page ${page}` : "Blog",
+    description: "Practical articles and updates for business owners building websites and online stores.",
     path: page > 1 ? `/blog?page=${page}` : "/blog",
   });
 }

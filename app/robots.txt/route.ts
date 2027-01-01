@@ -5,7 +5,7 @@ import { getWebsiteSettings } from "@/lib/website-settings";
 
 export const dynamic = "force-dynamic";
 
-const SYSTEM_PATHS = ["/admin", "/api", "/install"];
+const SYSTEM_PATHS = ["/admin", "/super-admin", "/api", "/install", "/unsubscribe", "/account", "/cart", "/checkout"];
 
 /**
  * robots.txt: the text from Website Setting → Robot.txt Data when there is one, otherwise the

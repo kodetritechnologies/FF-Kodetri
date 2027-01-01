@@ -192,6 +192,7 @@ export const NAV: NavSection[] = [
         module: "File",
       },
       { href: "/admin/settings", label: "Settings", icon: "cil-settings", module: "Setting" },
+      { href: "/admin/domains", label: "Custom Domains", icon: "cil-globe-alt", module: "Setting" },
       { href: "/admin/plans", label: "Plans & Billing", icon: "cil-star", module: "Setting" },
       {
         href: "/admin/activity",
@@ -341,6 +342,13 @@ export const SETTINGS_MENU: Array<{ title: string; items: SettingsLink[] }> = [
         module: "Setting",
         storeOnly: true,
         keywords: ["register", "sign up", "signup", "customer", "form", "fields", "profile"],
+      },
+      {
+        href: "/admin/domains",
+        label: "Custom Domains",
+        icon: "cil-globe-alt",
+        module: "Setting",
+        keywords: ["domain", "custom domain", "dns", "godaddy", "hostinger", "ssl", "cname", "vercel"],
       },
       {
         href: "/admin/setting/redirect-urls",

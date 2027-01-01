@@ -3,10 +3,12 @@ import Link from "next/link";
 import { PageHeader } from "@/components/admin/page-header";
 import { connectDb } from "@/lib/db";
 import { requireSuperAdmin } from "@/lib/platform/auth";
+import { getDomainProvisioningView } from "@/lib/platform/vercel-domains";
 import { Admin } from "@/models/Admin";
 import { Domain } from "@/models/Domain";
 import { Website } from "@/models/Website";
 import { superRemoveDomainAction, superVerifyDomainAction } from "../actions";
+import { DomainProvisioningForm } from "./provisioning-form";
 
 export const metadata: Metadata = { title: "Domains" };
 export const dynamic = "force-dynamic";
@@ -14,13 +16,14 @@ export const dynamic = "force-dynamic";
 export default async function SuperAdminDomainsPage() {
   await requireSuperAdmin();
   await connectDb();
-  const [domains, websites, admins] = await Promise.all([
+  const [domains, websites, admins, provisioningView] = await Promise.all([
     Domain.find({}).sort({ created_at: -1 }).lean(),
     Website.find({}).select("_id name primary_domain admin_id admin_email").lean(),
     Admin.find({ deleted_at: null })
       .select("_id website_id first_name last_name email is_primary")
       .setOptions({ skipWebsiteScope: true })
       .lean(),
+    getDomainProvisioningView(),
   ]);
 
   const siteMap = new Map(websites.map((w) => [String(w._id), w]));
@@ -29,6 +32,8 @@ export default async function SuperAdminDomainsPage() {
   return (
     <>
       <PageHeader title="Custom Domains" description="Custom domain mappings across all websites." />
+
+      <DomainProvisioningForm view={provisioningView} />
 
       <div className="card">
         <div className="table-responsive">

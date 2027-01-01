@@ -34,7 +34,24 @@ async function recordNotFound() {
 /** Shown inside the website's layout, so it keeps the theme's (or the built-in) header and footer. */
 export default async function SiteNotFound() {
   await recordNotFound();
-  if (await resolveActiveTheme()) {
+  const theme = await resolveActiveTheme();
+  if (theme) {
+    if (theme.info.id === "kodetri-portfolio") {
+      return (
+        <section className="vy-section">
+          <div className="vy-container" style={{ textAlign: "center", maxWidth: 560 }}>
+            <h1 style={{ fontSize: "clamp(1.85rem, 3.6vw, 2.5rem)", marginBottom: 12 }}>Page not found</h1>
+            <p style={{ marginBottom: 24 }}>
+              The page you are looking for does not exist or has been moved.
+            </p>
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a full load runs a clean page transition */}
+            <a href="/" className="vy-btn vy-btn--primary">
+              Back to Home
+            </a>
+          </div>
+        </section>
+      );
+    }
     return (
       <div style={{ textAlign: "center", padding: "5rem 1.25rem" }}>
         <h1>Page not found</h1>

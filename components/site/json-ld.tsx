@@ -1,11 +1,29 @@
 /**
- * Structured data for search engines (JSON-LD). Written as raw HTML so the browser never runs
- * or re-renders it; "<" is escaped so no text can close the script tag.
+ * Structured data for search engines (JSON-LD). Emitted directly in a clean script tag;
+ * "<" is escaped so no text can break out of JSON-LD.
  */
 export function JsonLd({ data }: { data: unknown }) {
   if (!data) return null;
   const json = JSON.stringify(data).replace(/</g, "\\u003c");
-  return <div hidden dangerouslySetInnerHTML={{ __html: `<script type="application/ld+json">${json}</script>` }} />;
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />;
+}
+
+/** FAQPage schema helper for pages rendering FAQ items. */
+export function faqPageSchema(items: Array<{ question: string; answer: string }>) {
+  const valid = items.filter((item) => item.question.trim() && item.answer.trim());
+  if (valid.length === 0) return null;
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: valid.map((item) => ({
+      "@type": "Question",
+      name: item.question.trim(),
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answer.trim(),
+      },
+    })),
+  };
 }
 
 /** "Home › Blog › Post" as a BreadcrumbList. */

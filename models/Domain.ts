@@ -15,6 +15,11 @@ const domainSchema = new Schema(
     ssl_status: { type: String, enum: DOMAIN_SSL_STATUSES, default: "pending" },
     last_checked_at: { type: Date, default: null },
     last_error: { type: String, default: "" },
+    vercel_verified: { type: Boolean, default: false },
+    vercel_misconfigured: { type: Boolean, default: false },
+    recommended_ipv4: { type: String, default: "" },
+    recommended_cname: { type: String, default: "" },
+    vercel_challenge: { type: Schema.Types.Mixed, default: null },
   },
   { timestamps },
 );

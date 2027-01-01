@@ -29,7 +29,7 @@ import {
 
 const SEED_VERSION = 1;
 const THEME_SEED_VERSIONS: Record<string, number> = {
-  "kodetri-portfolio": 10,
+  "kodetri-portfolio": 11,
 };
 const themeSeedVersion = (themeId: string) => THEME_SEED_VERSIONS[themeId] ?? SEED_VERSION;
 const inflightSeeds = new Map<string, Promise<void>>();
@@ -1920,37 +1920,27 @@ async function seedKodetriPortfolio(): Promise<void> {
 
   await ensureFaq({
     slug: "kodetri-qa",
-    title: "Kodetri Platform & Services FAQ",
+    title: "Common Questions",
     items: [
       {
-        question: "How do I register and launch my website on Kodetri Multi-SaaS?",
+        question: "How do I start a website or online store?",
         answer:
-          "Visit /admin/register and complete the 6-step wizard: (1) enter your business name, pick Informative (₹399/mo) or E-Commerce (₹499/mo), and reserve your subdomain; (2) pick currency, timezone, languages & region; (3) enable Razorpay, Stripe, PhonePe, Paytm, PayPal or COD; (4) verify your email with a 6-digit OTP; (5) preview and pick your industry theme; (6) launch immediately with a live storefront and private Admin Panel.",
+          "Go to /admin/register and follow the 6 steps: enter your business name, pick Informative or E-Commerce, choose currency and region, optionally enable payments, verify your email with a 6-digit OTP, pick a theme, and launch.",
       },
       {
-        question: "Can I use my own custom domain like www.mybrand.com?",
+        question: "How does the 10-day free trial work?",
         answer:
-          "Yes. Every website starts live on a free .kodetri.com subdomain, and you can map any custom domain (e.g., mybrand.com or shop.mybrand.com) anytime by adding an A/CNAME DNS record plus our _kodetri-verify TXT ownership verification record. Both your storefront and /admin/login work directly on your custom domain with SSL.",
+          "New ₹399/mo Informative websites and ₹499/mo E-Commerce stores start with 10 free trial days so you can set up pages, products, and settings before billing starts.",
       },
       {
-        question: "How do I manage and customize my website after registration?",
+        question: "Can I use my own domain like www.myshop.com?",
         answer:
-          "Sign in at /admin/login with OTP to access your isolated dashboard: edit sections with the Visual Page Builder, manage Products/Inventory or dynamic Business Modules (Grocery, Hospital, Pharmacy, Gym, Fashion, Travel), upload logos, customize admin colors, configure custom SMTP & emails, and inspect live traffic analytics.",
+          "Yes. Every website begins on a free yourbrand.kodetri.com address, and you can connect your own domain from GoDaddy, Hostinger, or Cloudflare inside Website Admin under Custom Domains.",
       },
       {
-        question: "How does the 10-Day Free Trial work?",
+        question: "How do I sign in and update my website later?",
         answer:
-          "Every new Informative (₹399/mo) and E-Commerce (₹499/mo) website receives a 10-day free trial automatically upon registration so you can configure your pages, products, payment gateways, and custom domain before committing to Monthly or Yearly billing.",
-      },
-      {
-        question: "Which business categories and pricing plans are included?",
-        answer:
-          "We support Grocery & Kirana, Hospitals & Clinics, Pharmacy & Medical stores, Gyms & Fitness clubs, Fashion boutiques, Travel agencies, Company Portfolios & Custom apps. After your 10-day free trial, Informative websites start at ₹399/month (₹3,974/yr, 17% save), full E-Commerce stores start at ₹499/month (₹4,970/yr, 17% save), and Customised enterprise solutions are quoted on scope.",
-      },
-      {
-        question: "Is my website data kept isolated on this Multi-SaaS platform?",
-        answer:
-          "Yes. Each registered tenant operates inside its own isolated website scope across database records, uploaded WebP/AVIF media, domain routing, admins, roles, customer accounts, orders, and payment credentials.",
+          "Open Website Admin (/admin/login), enter your email, and verify with a 6-digit OTP to edit text, photos, products, orders, and payment settings.",
       },
     ],
   });
@@ -2352,67 +2342,6 @@ async function seedKodetriPortfolio(): Promise<void> {
             description:
               "Connect your own domain with DNS verification, pick personalized admin color themes, configure custom SMTP & email templates, and go live fast.",
             sort_order: "4",
-          },
-        },
-      ],
-    },
-    {
-      name: "Client Stories",
-      slug: "kp-testimonials",
-      icon: "chat-quote",
-      slugKey: "title",
-      layout: [
-        col("c_main", 12, [
-          {
-            id: "s_main",
-            title: "Testimonial",
-            rows: [
-              [
-                [7, txt("f1", "Headline", "title", { required: true, show_column: true })],
-                [5, txt("f2", "Category Badge", "badge", { required: true, show_column: true })],
-              ],
-              [[12, area("f3", "Quote", "quote", { required: true })]],
-              [
-                [6, txt("f4", "Author Name", "author_name", { required: true, show_column: true })],
-                [6, txt("f5", "Role & Company", "role_company", { required: true, show_column: true })],
-              ],
-              [[12, num("f6", "Sort Order", "sort_order", { default_value: "1", show_column: true })]],
-            ],
-          },
-        ]),
-      ],
-      records: [
-        {
-          values: {
-            badge: "Grocery & Retail",
-            title: "Storefront & Orders Live Within Days",
-            quote:
-              '"Launching our kirana catalog with pack variants, OTP shopper login, and UPI/COD checkout took minutes. Managing daily stock and offers from the Admin Panel is effortless."',
-            author_name: "Rajesh Verma",
-            role_company: "Retail Grocery Operations",
-            sort_order: "1",
-          },
-        },
-        {
-          values: {
-            badge: "Hospital & Clinic",
-            title: "Doctor Profiles & OPD Leads Automated",
-            quote:
-              '"Using Module Builder we organized department doctors, timings, and patient appointment forms cleanly under our own custom domain without hiring an external agency."',
-            author_name: "Dr. Neha Kulkarni",
-            role_company: "Healthcare Practice Administration",
-            sort_order: "2",
-          },
-        },
-        {
-          values: {
-            badge: "Fashion & Apparel",
-            title: "Custom Variants & Fast Page Speed",
-            quote:
-              '"Size/color variants, coupon codes, and WebP galleries keep our storefront snappy on mobile. Having our own isolated Admin Panel and SMTP emails makes daily operations smooth."',
-            author_name: "Meera Deshmukh",
-            role_company: "Boutique E-Commerce Lead",
-            sort_order: "3",
           },
         },
       ],

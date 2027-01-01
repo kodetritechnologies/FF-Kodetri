@@ -1,26 +1,26 @@
 /* ==========================================================================
    Kodetri Technologies — Clean Corporate Light Portfolio & SaaS Theme
-   Palette: Crisp White (#FFFFFF), Soft Slate (#F6F8FC), Deep Navy (#092D87), Royal Blue (#1D4ED8)
+   Palette: Slate (#0F172A), Link (#2563EB), Button (#C2410C), Bg (#F8FAFC), Ink (#334155)
    ========================================================================== */
 
 :root {
-  --kp-navy: #092d87;
-  --kp-navy-deep: #061e5c;
-  --kp-royal: #1d4ed8;
+  --kp-navy: #0f172a;
+  --kp-navy-deep: #0f172a;
+  --kp-royal: #c2410c;
   --kp-blue: #2563eb;
-  --kp-sky: #e8f1ff;
+  --kp-sky: #eff6ff;
   --kp-ink: #0f172a;
-  --kp-muted: #475569;
+  --kp-muted: #334155;
   --kp-border: #e2e8f0;
-  --kp-surface: #f6f8fc;
+  --kp-surface: #f8fafc;
   --kp-white: #ffffff;
   --kp-emerald: #059669;
   --kp-emerald-soft: #ecfdf5;
-  --kp-shadow-sm: 0 2px 10px rgba(9, 45, 135, 0.05);
-  --kp-shadow-md: 0 12px 32px rgba(9, 45, 135, 0.09);
-  --kp-shadow-lg: 0 20px 50px rgba(9, 45, 135, 0.14);
-  --kp-container: 1560px;
-  --kp-radius: 18px;
+  --kp-shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.05);
+  --kp-shadow-md: 0 12px 32px rgba(15, 23, 42, 0.09);
+  --kp-shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.14);
+  --kp-container: 1200px;
+  --kp-radius: 16px;
 }
 
 *, *::before, *::after {
@@ -95,7 +95,7 @@ button {
 }
 
 .section--navy {
-  background: linear-gradient(130deg, #061e5c 0%, #092d87 55%, #1d4ed8 100%);
+  background: linear-gradient(130deg, #1d4ed8 0%, #2563eb 55%, #3b82f6 100%);
   color: var(--kp-white);
 }
 
@@ -108,7 +108,7 @@ button {
   border-radius: 999px;
   background: var(--kp-sky);
   color: var(--kp-navy);
-  border: 1px solid rgba(29, 78, 216, 0.16);
+  border: 1px solid rgba(59, 130, 246, 0.22);
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -192,18 +192,18 @@ button {
 .btn--primary {
   background: linear-gradient(135deg, var(--kp-navy) 0%, var(--kp-royal) 100%);
   color: var(--kp-white);
-  box-shadow: 0 8px 20px rgba(9, 45, 135, 0.22);
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.22);
 }
 
 .btn--primary:hover {
   transform: translateY(-1px);
-  box-shadow: 0 12px 26px rgba(9, 45, 135, 0.3);
+  box-shadow: 0 12px 26px rgba(37, 99, 235, 0.3);
 }
 
 .btn--outline {
   background: var(--kp-white);
   color: var(--kp-navy);
-  border-color: rgba(9, 45, 135, 0.25);
+  border-color: rgba(37, 99, 235, 0.28);
 }
 
 .btn--outline:hover {
@@ -220,13 +220,13 @@ button {
 .btn--ghost:hover {
   background: var(--kp-surface);
   color: var(--kp-navy);
-  border-color: rgba(9, 45, 135, 0.28);
+  border-color: rgba(37, 99, 235, 0.28);
 }
 
 .btn--white {
   background: var(--kp-white);
   color: var(--kp-navy);
-  box-shadow: 0 10px 26px rgba(6, 30, 92, 0.24);
+  box-shadow: 0 10px 26px rgba(29, 78, 216, 0.22);
 }
 
 .btn--white:hover {
@@ -474,11 +474,11 @@ button {
 .kp-hero {
   position: relative;
   overflow: hidden;
-  background-color: #f8faff;
+  background-color: #f8fbff;
   background-image:
-    radial-gradient(880px 440px at 94% -10%, rgba(37, 99, 235, 0.12) 0%, transparent 62%),
-    radial-gradient(660px 380px at 0% 100%, rgba(9, 45, 135, 0.06) 0%, transparent 60%),
-    radial-gradient(rgba(9, 45, 135, 0.065) 1px, transparent 1px);
+    radial-gradient(880px 440px at 94% -10%, rgba(59, 130, 246, 0.14) 0%, transparent 62%),
+    radial-gradient(660px 380px at 0% 100%, rgba(37, 99, 235, 0.07) 0%, transparent 60%),
+    radial-gradient(rgba(37, 99, 235, 0.065) 1px, transparent 1px);
   background-size: 100% 100%, 100% 100%, 24px 24px;
   padding-block: 38px 52px;
   border-bottom: 1px solid var(--kp-border);
@@ -524,7 +524,7 @@ button {
 
 .kp-hero__title span {
   color: var(--kp-navy);
-  background: linear-gradient(95deg, #092d87 0%, #1d4ed8 62%, #3b82f6 100%);
+  background: linear-gradient(95deg, #1d4ed8 0%, #2563eb 55%, #60a5fa 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -551,7 +551,7 @@ button {
   background: rgba(255, 255, 255, 0.94);
   border: 1px solid #d5e1f4;
   border-radius: 18px;
-  box-shadow: 0 10px 28px rgba(9, 45, 135, 0.08);
+  box-shadow: 0 10px 28px rgba(37, 99, 235, 0.08);
   overflow: hidden;
   margin-bottom: 18px;
 }
@@ -629,15 +629,15 @@ button {
 .kp-hero-stage {
   position: relative;
   border-radius: 28px;
-  background-color: #040d2e;
+  background-color: #173896;
   background-image:
-    radial-gradient(56% 52% at 50% 45%, rgba(59, 130, 246, 0.58) 0%, rgba(29, 78, 216, 0.38) 44%, transparent 78%),
-    radial-gradient(45% 42% at 78% 22%, rgba(139, 92, 246, 0.34) 0%, transparent 72%),
-    radial-gradient(42% 38% at 22% 82%, rgba(56, 189, 248, 0.24) 0%, transparent 70%),
-    radial-gradient(rgba(148, 163, 184, 0.16) 1.5px, transparent 1.5px);
+    radial-gradient(58% 54% at 50% 45%, rgba(96, 165, 250, 0.56) 0%, rgba(59, 130, 246, 0.4) 46%, transparent 78%),
+    radial-gradient(45% 42% at 78% 22%, rgba(139, 92, 246, 0.3) 0%, transparent 72%),
+    radial-gradient(42% 38% at 22% 82%, rgba(56, 189, 248, 0.3) 0%, transparent 70%),
+    radial-gradient(rgba(191, 219, 254, 0.18) 1.5px, transparent 1.5px);
   background-size: 100% 100%, 100% 100%, 100% 100%, 22px 22px;
-  border: 1px solid rgba(96, 165, 250, 0.32);
-  box-shadow: 0 30px 72px rgba(4, 13, 46, 0.28);
+  border: 1px solid rgba(147, 197, 253, 0.38);
+  box-shadow: 0 30px 72px rgba(29, 78, 216, 0.24);
   padding: 20px 16px 24px;
   overflow: hidden;
   min-height: 465px;
@@ -677,10 +677,10 @@ button {
   gap: 10px;
   padding: 9px 14px;
   border-radius: 16px;
-  background: rgba(13, 27, 74, 0.84);
+  background: rgba(29, 78, 216, 0.78);
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(96, 165, 250, 0.38);
-  box-shadow: 0 12px 28px rgba(3, 10, 38, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(147, 197, 253, 0.45);
+  box-shadow: 0 12px 28px rgba(23, 56, 150, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.18);
   color: #ffffff;
 }
 
@@ -803,7 +803,7 @@ button {
   position: relative;
   border-radius: 8px;
   overflow: hidden;
-  background: linear-gradient(135deg, #071238 0%, #102a78 65%, #1e40af 100%);
+  background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 65%, #3b82f6 100%);
   padding: 12px 16px 34px;
   color: #ffffff;
   min-height: 190px;
@@ -821,7 +821,7 @@ button {
 .kp-device-laptop__shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(110deg, rgba(4, 12, 42, 0.94) 36%, rgba(16, 42, 120, 0.68) 100%);
+  background: linear-gradient(110deg, rgba(23, 56, 150, 0.88) 36%, rgba(37, 99, 235, 0.62) 100%);
 }
 
 .kp-device-laptop__nav {
@@ -1023,7 +1023,7 @@ button {
   display: inline-block;
   font-size: 0.56rem;
   font-weight: 700;
-  background: #092d87;
+  background: #2563eb;
   color: #ffffff;
   padding: 2px 7px;
   border-radius: 999px;
@@ -1075,7 +1075,7 @@ button {
 
 .kp-device-tablet__screen {
   border-radius: 11px;
-  background: linear-gradient(145deg, #071133 0%, #10256e 55%, #1d4ed8 100%);
+  background: linear-gradient(145deg, #1d4ed8 0%, #2563eb 55%, #3b82f6 100%);
   padding: 12px;
   color: #ffffff;
 }
@@ -1653,8 +1653,8 @@ button {
 }
 
 .plan-card.is-custom {
-  background: linear-gradient(165deg, #f5f8ff 0%, #ffffff 65%);
-  border-color: rgba(9, 45, 135, 0.28);
+  background: linear-gradient(165deg, #f5f9ff 0%, #ffffff 65%);
+  border-color: rgba(37, 99, 235, 0.28);
 }
 
 .plan-card__type {
@@ -1815,7 +1815,7 @@ button {
 .kp-tab-btn.is-active {
   background: var(--kp-navy);
   color: var(--kp-white);
-  box-shadow: 0 6px 16px rgba(9, 45, 135, 0.22);
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.22);
 }
 
 .kp-journey-grid {
@@ -1944,7 +1944,7 @@ button {
 }
 
 .kp-saas-arch__core {
-  background: linear-gradient(135deg, #061e5c 0%, #092d87 60%, #1d4ed8 100%);
+  background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #3b82f6 100%);
   color: var(--kp-white);
   border-radius: 22px;
   padding: 28px;
@@ -2427,9 +2427,9 @@ button {
 .kp-page-banner {
   position: relative;
   overflow: hidden;
-  background-color: #061e5c;
+  background-color: #1d4ed8;
   color: #ffffff;
-  border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+  border-bottom: 1px solid rgba(147, 197, 253, 0.28);
   padding-block: 62px 58px;
 }
 
@@ -2449,12 +2449,12 @@ button {
   background:
     linear-gradient(
       95deg,
-      rgba(4, 15, 48, 0.94) 0%,
-      rgba(6, 28, 86, 0.86) 44%,
-      rgba(9, 45, 135, 0.56) 72%,
-      rgba(4, 15, 48, 0.34) 100%
+      rgba(23, 58, 158, 0.88) 0%,
+      rgba(29, 78, 216, 0.78) 44%,
+      rgba(37, 99, 235, 0.48) 72%,
+      rgba(37, 99, 235, 0.24) 100%
     ),
-    radial-gradient(620px 320px at 85% 20%, rgba(56, 189, 248, 0.14) 0%, transparent 65%);
+    radial-gradient(620px 320px at 85% 20%, rgba(125, 211, 252, 0.18) 0%, transparent 65%);
 }
 
 .kp-page-banner__inner {
@@ -2507,13 +2507,13 @@ button {
 
 .kp-banner-btn-primary {
   background: #ffffff;
-  color: #061e5c;
-  box-shadow: 0 10px 26px rgba(3, 12, 38, 0.35);
+  color: #1d4ed8;
+  box-shadow: 0 10px 26px rgba(29, 78, 216, 0.26);
 }
 
 .kp-banner-btn-primary:hover {
-  background: #e0f2fe;
-  color: #061e5c;
+  background: #eff6ff;
+  color: #1d4ed8;
   transform: translateY(-1px);
 }
 
@@ -2622,8 +2622,8 @@ button {
 
 /* Footer */
 .kp-footer {
-  background: var(--kp-navy-deep);
-  color: rgba(255, 255, 255, 0.85);
+  background: linear-gradient(135deg, var(--kp-navy-deep) 0%, var(--kp-navy) 100%);
+  color: rgba(255, 255, 255, 0.9);
   padding-block: 56px 28px;
 }
 
@@ -2688,7 +2688,7 @@ button {
   justify-content: space-between;
   gap: 10px 24px;
   font-size: 0.84rem;
-  color: rgba(255, 255, 255, 0.68);
+  color: rgba(255, 255, 255, 0.82);
 }
 
 @media (max-width: 600px) {

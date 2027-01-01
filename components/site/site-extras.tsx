@@ -1,5 +1,6 @@
 import { getSite, getSiteUrl } from "@/lib/site";
 import { getSocialLinks } from "@/lib/site-settings";
+import { resolveWebsiteContext } from "@/lib/tenant/context";
 import { getWebsiteSettings } from "@/lib/website-settings";
 import { JsonLd } from "./json-ld";
 
@@ -13,6 +14,7 @@ export async function SiteExtras() {
   const ga = settings.google_analytics.view_id;
   const pixel = settings.facebook_pixel_id.pixel_id;
   const whatsapp = settings.contact.whatsapp_number.replace(/[^\d]/g, "");
+  const contactPhone = whatsapp ? `+${whatsapp}` : "";
   // Values were checked when saved (letters, digits and - only), so they are safe inside the scripts.
   const safeGa = /^[A-Z0-9-]{4,40}$/.test(ga) ? ga : "";
   const safePixel = /^\d{5,20}$/.test(pixel) ? pixel : "";
@@ -27,9 +29,15 @@ export async function SiteExtras() {
       : "",
   ].join("");
   // Who runs the website, for search engines (Organization + WebSite structured data).
-  const [site, social, base] = await Promise.all([getSite(), getSocialLinks().catch(() => []), getSiteUrl()]);
+  const [site, ctx, social, base] = await Promise.all([
+    getSite(),
+    resolveWebsiteContext(),
+    getSocialLinks().catch(() => []),
+    getSiteUrl(),
+  ]);
   const logos = settings.store_logo as Record<string, string | undefined>;
   const logo = logos.primary_logo || logos.header_logo_light || "";
+  const isKodetri = ctx?.slug === "vyapaar";
   const organization = {
     "@context": "https://schema.org",
     "@graph": [
@@ -39,6 +47,18 @@ export async function SiteExtras() {
         name: site?.name ?? "Website",
         url: `${base}/`,
         ...(logo ? { logo: logo.startsWith("http") ? logo : `${base}${logo}` } : {}),
+        ...(isKodetri ? { email: "info@kodetri.com" } : {}),
+        ...(contactPhone || isKodetri ? { telephone: contactPhone || "+91 62660 21949" } : {}),
+        ...(isKodetri
+          ? {
+              address: {
+                "@type": "PostalAddress",
+                addressLocality: "Indore",
+                addressRegion: "Madhya Pradesh",
+                addressCountry: "IN",
+              },
+            }
+          : {}),
         ...(social.length ? { sameAs: social.map((item) => item.link).filter((link) => /^https?:\/\//.test(link)) } : {}),
       },
       { "@type": "WebSite", "@id": `${base}/#website`, url: `${base}/`, name: site?.name ?? "Website", publisher: { "@id": `${base}/#organization` } },

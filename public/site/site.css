@@ -4,30 +4,37 @@
  */
 :root,
 [data-coreui-theme="light"] {
-  --brand-900: #0b1f3f;
-  --brand-800: #10294f;
-  --brand-700: #163563;
-  --brand-600: #1c4179;
-  --brand-500: #24528f;
-  --brand-100: #e6ecf7;
-  --brand-accent: #3d7be0;
+  --brand-900: #0f172a;
+  --brand-800: #1e293b;
+  --brand-700: #9a3412;
+  --brand-600: #c2410c;
+  --brand-500: #2563eb;
+  --brand-100: #eff6ff;
+  --brand-accent: #c2410c;
 
   --cui-primary: var(--brand-600);
-  --cui-primary-rgb: 28, 65, 121;
+  --cui-primary-rgb: 194, 65, 12;
   --cui-primary-text-emphasis: var(--brand-800);
   --cui-primary-bg-subtle: var(--brand-100);
-  --cui-primary-border-subtle: #b9c8e4;
+  --cui-primary-border-subtle: #fed7aa;
   --cui-link-color: var(--brand-500);
-  --cui-link-color-rgb: 36, 82, 143;
-  --cui-link-hover-color: var(--brand-800);
-  --cui-link-hover-color-rgb: 16, 41, 79;
-  --cui-focus-ring-color: rgba(28, 65, 121, 0.25);
-  --cui-body-bg: #f3f5f9;
-  --cui-tertiary-bg: #f3f5f9;
+  --cui-link-color-rgb: 37, 99, 235;
+  --cui-link-hover-color: #1d4ed8;
+  --cui-link-hover-color-rgb: 29, 78, 216;
+  --cui-focus-ring-color: rgba(37, 99, 235, 0.24);
+  --cui-body-bg: #f8fafc;
+  --cui-body-color: #334155;
+  --cui-tertiary-bg: #f1f5f9;
 }
 
 body {
-  font-size: 0.9rem;
+  font-size: 1rem;
+  color: #334155;
+  background-color: #f8fafc;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: #0f172a;
 }
 
 /* Buttons take their colours from per-class variables, inheriting active theme tokens cleanly. */
@@ -36,38 +43,38 @@ body {
   --cui-btn-bg: var(--site-accent, var(--brand-600));
   --cui-btn-border-color: var(--site-accent, var(--brand-600));
   --cui-btn-hover-color: var(--site-accent-ink, #fff);
-  --cui-btn-hover-bg: var(--site-accent, var(--brand-800));
-  --cui-btn-hover-border-color: var(--site-accent, var(--brand-800));
+  --cui-btn-hover-bg: var(--site-accent, #9a3412);
+  --cui-btn-hover-border-color: var(--site-accent, #9a3412);
   --cui-btn-active-color: var(--site-accent-ink, #fff);
-  --cui-btn-active-bg: var(--brand-900);
-  --cui-btn-active-border-color: var(--brand-900);
+  --cui-btn-active-bg: #9a3412;
+  --cui-btn-active-border-color: #9a3412;
   --cui-btn-disabled-color: var(--site-accent-ink, #fff);
   --cui-btn-disabled-bg: var(--site-accent, var(--brand-600));
   --cui-btn-disabled-border-color: var(--site-accent, var(--brand-600));
-  --cui-btn-focus-shadow-rgb: 28, 65, 121;
+  --cui-btn-focus-shadow-rgb: 194, 65, 12;
   border-radius: var(--site-radius, 0.5rem);
 }
 
 .btn-outline-primary {
-  --cui-btn-color: var(--site-accent, var(--brand-600));
-  --cui-btn-border-color: var(--site-accent, var(--brand-600));
-  --cui-btn-hover-color: var(--site-accent-ink, #fff);
-  --cui-btn-hover-bg: var(--site-accent, var(--brand-600));
-  --cui-btn-hover-border-color: var(--site-accent, var(--brand-600));
-  --cui-btn-active-color: var(--site-accent-ink, #fff);
-  --cui-btn-active-bg: var(--brand-800);
-  --cui-btn-active-border-color: var(--brand-800);
-  --cui-btn-disabled-color: var(--site-accent, var(--brand-600));
-  --cui-btn-disabled-border-color: var(--site-accent, var(--brand-600));
-  --cui-btn-focus-shadow-rgb: 28, 65, 121;
+  --cui-btn-color: var(--brand-500);
+  --cui-btn-border-color: var(--brand-500);
+  --cui-btn-hover-color: #fff;
+  --cui-btn-hover-bg: var(--brand-500);
+  --cui-btn-hover-border-color: var(--brand-500);
+  --cui-btn-active-color: #fff;
+  --cui-btn-active-bg: #1d4ed8;
+  --cui-btn-active-border-color: #1d4ed8;
+  --cui-btn-disabled-color: var(--brand-500);
+  --cui-btn-disabled-border-color: var(--brand-500);
+  --cui-btn-focus-shadow-rgb: 37, 99, 235;
   border-radius: var(--site-radius, 0.5rem);
 }
 
 .form-control:focus,
 .form-select:focus,
 .form-check-input:focus {
-  border-color: #8fa6cf;
-  box-shadow: 0 0 0 0.2rem rgba(28, 65, 121, 0.2);
+  border-color: #2563eb;
+  box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.2);
 }
 
 .form-check-input:checked {
@@ -80,7 +87,7 @@ body {
   --cui-pagination-hover-color: var(--brand-800);
   --cui-pagination-active-bg: var(--brand-600);
   --cui-pagination-active-border-color: var(--brand-600);
-  --cui-pagination-focus-box-shadow: 0 0 0 0.2rem rgba(28, 65, 121, 0.2);
+  --cui-pagination-focus-box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.2);
 }
 
 .nav-tabs,

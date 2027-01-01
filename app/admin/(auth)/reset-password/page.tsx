@@ -3,7 +3,12 @@ import Link from "next/link";
 import { SetPasswordForm } from "@/components/admin/set-password-form";
 import { resetPasswordAction } from "@/lib/auth/actions";
 
-export const metadata: Metadata = { title: "Set a new password", referrer: "no-referrer" };
+export const metadata: Metadata = {
+  title: { absolute: "Set New Admin Password | Kodetri" },
+  description: "Choose a new password for your Website Admin account.",
+  referrer: "no-referrer",
+  robots: { index: false, follow: false },
+};
 
 export default async function Page({
   searchParams,

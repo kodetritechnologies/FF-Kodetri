@@ -7,7 +7,12 @@ import { resolveWebsiteContext } from "@/lib/tenant/context";
 import { AutoDismissAlert } from "@/components/ui/auto-dismiss-alert";
 import { LoginForm } from "./login-form";
 
-export const metadata: Metadata = { title: "Sign in" };
+export const metadata: Metadata = {
+  title: { absolute: "Website Admin Sign In | Kodetri" },
+  description: "Sign in to manage your business website or online store using a 6-digit OTP.",
+  alternates: { canonical: "/admin/login" },
+  robots: { index: false, follow: false },
+};
 
 const NOTICES: Record<string, string> = {
   reset: "Your password has been changed. Sign in with the new password.",

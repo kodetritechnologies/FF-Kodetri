@@ -88,7 +88,7 @@ function monogramSvg(options: {
   accentHex?: string;
 }): string {
   const letter = escapeXml(safeInitial(options.name));
-  const c1 = normalizeHex(options.primaryHex, "#0f3d7a");
+  const c1 = normalizeHex(options.primaryHex, "#2563eb");
   const c2 = normalizeHex(options.secondaryHex, "#0f766e");
   const accent = options.accentHex ? normalizeHex(options.accentHex, "#f0c35a") : "";
   return [

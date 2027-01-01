@@ -108,7 +108,14 @@ export function SettingsPanel({ visible }: { visible: Set<string> }) {
                     href={item.href}
                     className={`settings-menu-item d-flex align-items-center ${pathname === item.href.split("?")[0] ? "active" : ""}`}
                   >
-                    <CuiIcon name={item.icon} className="settings-menu-icon me-2" />
+                    {item.icon.startsWith("bi:") ? (
+                      <i
+                        className={`bi bi-${item.icon.slice(3)} settings-menu-icon me-2 d-inline-flex align-items-center justify-content-center`}
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <CuiIcon name={item.icon} className="settings-menu-icon me-2" />
+                    )}
                     {item.label}
                   </Link>
                 ))}

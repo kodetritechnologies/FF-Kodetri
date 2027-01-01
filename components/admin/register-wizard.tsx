@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import {
@@ -8,10 +9,9 @@ import {
   sendRegisterEmailOtpAction,
   verifyRegisterEmailOtpAction,
 } from "@/app/admin/register/actions";
-import {
-  ThemePreviewPanel,
-  type ThemeCategoryFilterOption,
-  type ThemePreviewOption,
+import type {
+  ThemeCategoryFilterOption,
+  ThemePreviewOption,
 } from "@/components/admin/theme-preview-panel";
 import { Field, SelectField, TextField, ToggleRow } from "@/components/install/fields";
 import { PAYMENT_GATEWAYS, type GatewayId } from "@/lib/install/data";
@@ -25,6 +25,17 @@ import {
   type RegisterCompleteInput,
   type RegisterFieldErrors,
 } from "@/lib/platform/register-schema";
+
+const ThemePreviewPanel = dynamic(
+  () => import("@/components/admin/theme-preview-panel").then((m) => m.ThemePreviewPanel),
+  {
+    loading: () => (
+      <div className="p-4 text-center border rounded bg-light text-body-secondary">
+        Loading theme previews...
+      </div>
+    ),
+  },
+);
 
 export type ThemeChoice = ThemePreviewOption;
 
@@ -1027,8 +1038,8 @@ export function RegisterWebsiteWizard({
           )}
         </div>
 
-        <div className="card-footer bg-white d-flex justify-content-between align-items-center gap-3 py-3">
-          <div className="d-flex align-items-center gap-3">
+        <div className="card-footer bg-white d-flex flex-column-reverse flex-sm-row justify-content-between align-items-stretch align-items-sm-center gap-3 py-3">
+          <div className="d-flex flex-wrap align-items-center justify-content-between justify-content-sm-start gap-3">
             <button
               type="button"
               className="btn btn-light border"
@@ -1037,7 +1048,7 @@ export function RegisterWebsiteWizard({
             >
               Back
             </button>
-            <Link href="/admin/login" className="small text-body-secondary">
+            <Link href="/admin/login" className="small">
               Already have a website? Sign in
             </Link>
           </div>

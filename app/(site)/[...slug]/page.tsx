@@ -40,6 +40,45 @@ async function modulePath(parts: string[]) {
   return record ? { def, record } : null;
 }
 
+const VYAPAAR_PAGE_SEO: Record<string, { title: string; description: string; image: string }> = {
+  "how-it-works": {
+    title: "How It Works — 6-Step Setup & Custom Domain | Kodetri",
+    description:
+      "See the 6 guided steps to create your website on a free subdomain and connect your own GoDaddy, Hostinger, or Cloudflare domain.",
+    image: "/images/vyapaar/cover-how-it-works.webp",
+  },
+  services: {
+    title: "Services — Business Websites, Stores & Custom Apps | Kodetri",
+    description:
+      "Websites, online storefronts, industry themes, payment gateway integrations, and custom mobile apps built for local businesses.",
+    image: "/images/vyapaar/cover-services.webp",
+  },
+  portfolio: {
+    title: "Portfolio — Website & Online Store Examples | Kodetri",
+    description:
+      "Preview ready website and online store designs across fashion, healthcare, grocery, FMCG, and travel businesses.",
+    image: "/images/vyapaar/cover-portfolio.webp",
+  },
+  pricing: {
+    title: "Pricing — ₹399 Websites, ₹499 Online Stores & Custom | Kodetri",
+    description:
+      "Compare monthly and yearly plans (₹399/mo Informative, ₹499/mo E-Commerce with 17% yearly savings, 10-day free trial, and Custom plans).",
+    image: "/images/vyapaar/cover-pricing.webp",
+  },
+  about: {
+    title: "About Kodetri Technologies — Web Software for Small Businesses",
+    description:
+      "Kodetri Technologies in Indore builds self-serve websites, online stores, and custom web software for growing businesses.",
+    image: "/images/vyapaar/cover-about.webp",
+  },
+  contact: {
+    title: "Contact Kodetri Technologies — Support & Custom Quotes",
+    description:
+      "Reach Kodetri Technologies at info@kodetri.com or +91 62660 21949 for custom designs, Android apps, or website support.",
+    image: "/images/vyapaar/cover-contact.webp",
+  },
+};
+
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const slug = await pathOf(params);
   const page = await getPublicPage(slug, requestNow());
@@ -53,16 +92,17 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     }
     return { title: { absolute: "Page not found" }, robots: { index: false } };
   }
+  const seoPreset = VYAPAAR_PAGE_SEO[page.slug];
   return pageMetadata({
     title: page.name,
-    metaTitle: page.metaTitle,
-    description: page.metaDescription,
+    metaTitle: page.metaTitle || seoPreset?.title,
+    description: page.metaDescription || seoPreset?.description,
     keywords: page.metaKeywords,
-    image: page.image,
+    image: page.image || seoPreset?.image,
     robots: page.robots,
     path: `/${page.slug}`,
     canonical: page.canonical,
-    excerpt: page.metaDescription || page.content.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim(),
+    excerpt: page.metaDescription || seoPreset?.description || page.content.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim(),
   });
 }
 
@@ -201,13 +241,16 @@ export default async function PublicPage({ params, searchParams }: Props) {
     </>
   );
   // A page from the visual editor brings its own design, so it gets no title band.
-  if (page.builder)
+  if (page.builder) {
+    const resolvedSearch = await searchParams;
+    const planParam = typeof resolvedSearch.plan === "string" ? resolvedSearch.plan : undefined;
     return (
       <>
         {schema}
-        <PageLayout sections={page.layout} now={now} />
+        <PageLayout sections={page.layout} now={now} contactSubject={planParam} />
       </>
     );
+  }
 
   return (
     <BuiltinScope>

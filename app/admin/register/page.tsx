@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { RegisterWebsiteWizard, type ThemeChoice } from "@/components/admin/register-wizard";
+import { VyapaarShell } from "@/components/vyapaar/vyapaar-chrome";
 import { ensurePlatformBootstrapped } from "@/lib/platform/bootstrap";
 import { platformOrigin, platformRootDomain } from "@/lib/platform/hosts";
 import {
@@ -15,7 +16,10 @@ import { themeSample } from "@/lib/theme/choice";
 import { catalogThemes, loadTheme } from "@/lib/theme/loader";
 
 export const metadata: Metadata = {
-  title: "Create Website",
+  title: { absolute: "Create Your Website or Online Store | Kodetri" },
+  description:
+    "Register your business website or online store in 6 guided steps with a 10-day free trial and custom domain support.",
+  alternates: { canonical: "/admin/register" },
   icons: platformIconsMetadata(),
 };
 export const dynamic = "force-dynamic";
@@ -110,27 +114,29 @@ export default async function AdminRegisterPage() {
   }));
 
   return (
-    <main className="setup-screen">
-      <div className="container">
-        <div className="text-center text-white mb-4">
-          <h1 className="h2 fw-bold text-white">Create Your Website</h1>
-          <p className="text-white opacity-75 mb-0">
-            Register a website and launch its dedicated Admin panel on its own subdomain.
-          </p>
-        </div>
+    <VyapaarShell currentPath="/admin/register">
+      <div className="vy-section" style={{ paddingBlock: "36px 56px" }}>
+        <div className="container" style={{ maxWidth: 960 }}>
+          <div className="text-center mb-4">
+            <h1 className="h2 fw-bold mb-2">Create Your Business Website or Online Store</h1>
+            <p className="mb-0" style={{ color: "#334155" }}>
+              Follow these 6 simple steps to launch your website and sign in to your Admin dashboard.
+            </p>
+          </div>
 
-        <RegisterWebsiteWizard
-          themes={themes}
-          themeCategories={themeCategories}
-          timezones={timezones}
-          currencies={currencies}
-          languages={languages}
-          regions={regions}
-          rootDomain={rootDomain}
-          port={port}
-          scheme={scheme}
-        />
+          <RegisterWebsiteWizard
+            themes={themes}
+            themeCategories={themeCategories}
+            timezones={timezones}
+            currencies={currencies}
+            languages={languages}
+            regions={regions}
+            rootDomain={rootDomain}
+            port={port}
+            scheme={scheme}
+          />
+        </div>
       </div>
-    </main>
+    </VyapaarShell>
   );
 }

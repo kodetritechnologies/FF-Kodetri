@@ -15,6 +15,33 @@ export async function PageTitle({
 }) {
   const theme = await resolveActiveTheme();
   if (theme) {
+    if (theme.info.id === "kodetri-portfolio") {
+      return (
+        <section className="vy-banner" style={{ paddingBlock: "36px" }}>
+          <div className="vy-container">
+            <nav aria-label="Breadcrumb" style={{ fontSize: "0.86rem", color: "#CBD5E1", marginBottom: 10 }}>
+              <Link href="/" style={{ color: "#93C5FD", textDecoration: "none" }}>
+                Home
+              </Link>
+              {trail.map((crumb) => (
+                <span key={crumb.href}>
+                  {" / "}
+                  <Link href={crumb.href} style={{ color: "#93C5FD", textDecoration: "none" }}>
+                    {crumb.label}
+                  </Link>
+                </span>
+              ))}
+              {" / "}
+              <span aria-current="page" style={{ color: "#FFFFFF" }}>
+                {title}
+              </span>
+            </nav>
+            <h1 style={{ marginBottom: meta ? 8 : 0 }}>{title}</h1>
+            {meta ? <div style={{ color: "#CBD5E1", fontSize: "0.94rem" }}>{meta}</div> : null}
+          </div>
+        </section>
+      );
+    }
     if (theme.info.id === "magic-teeth-cleaner") {
       return (
         <section className="page-hero mtc-page-hero">
