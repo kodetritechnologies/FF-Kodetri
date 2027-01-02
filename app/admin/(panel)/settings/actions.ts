@@ -141,6 +141,22 @@ export async function saveSeoAction(_prev: FormState, formData: FormData): Promi
 
 const adminThemeSchema = z.object({
   preset: z.string().trim().max(40).default("custom"),
+  design: z
+    .enum([
+      "classic",
+      "ios-glass",
+      "liquid-glass",
+      "dark-glass",
+      "neon-glass",
+      "floating",
+      "minimal-line",
+      "bento-studio",
+      "nordic-soft",
+      "dark-pro",
+      "neo-brutal",
+      "compact-pro",
+    ])
+    .default("classic"),
   primary: z.string().trim().regex(HEX_COLOR_RE, "Pick a valid primary hex color"),
   sidebar: z.string().trim().regex(HEX_COLOR_RE, "Pick a valid sidebar hex color"),
   background: z.string().trim().regex(HEX_COLOR_RE, "Pick a valid background hex color"),
@@ -160,6 +176,7 @@ export async function saveAdminThemeAction(
   if (!isReset) {
     const parsed = adminThemeSchema.safeParse({
       preset: formData.get("preset") ?? "custom",
+      design: formData.get("design") ?? "classic",
       primary: formData.get("primary"),
       sidebar: formData.get("sidebar"),
       background: formData.get("background"),
@@ -178,7 +195,7 @@ export async function saveAdminThemeAction(
     actorName: actor.name,
     summary: isReset
       ? "Reset admin panel theme to default"
-      : `Updated admin panel theme (${next.preset})`,
+      : `Updated admin panel theme (${next.preset} · ${next.design})`,
   });
   revalidatePath("/admin", "layout");
   return {

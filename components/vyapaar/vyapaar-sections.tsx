@@ -267,15 +267,41 @@ function VyapaarHero() {
             <p className="vy-hero__subnote">10-day free trial · Plans from ₹399/month</p>
           </div>
 
-          <div className="vy-hero__media vy-hero__media--laptop">
-            <Image
-              src="/images/vyapaar/showcase-1.webp"
-              alt="Online store built with Kodetri displayed on a laptop screen"
-              width={1248}
-              height={640}
-              preload
-              sizes="(max-width: 960px) 100vw, 48vw"
-            />
+          <div className="vy-hero__visual">
+            <div className="vy-device-stage">
+              <div className="vy-laptop">
+                <div className="vy-laptop__lid">
+                  <div className="vy-laptop__cam" aria-hidden="true" />
+                  <div className="vy-laptop__screen">
+                    <Image
+                      src="/images/vyapaar/hero-store-laptop.webp"
+                      alt="Online store product catalog displayed on a laptop screen"
+                      width={960}
+                      height={542}
+                      preload
+                      sizes="(max-width: 959px) 90vw, 560px"
+                    />
+                  </div>
+                </div>
+                <div className="vy-laptop__base" aria-hidden="true">
+                  <span />
+                </div>
+              </div>
+
+              <div className="vy-phone">
+                <div className="vy-phone__notch" aria-hidden="true" />
+                <div className="vy-phone__screen">
+                  <Image
+                    src="/images/vyapaar/hero-store-phone.webp"
+                    alt="Online store product page displayed on a mobile phone screen"
+                    width={412}
+                    height={735}
+                    preload
+                    sizes="(max-width: 959px) 32vw, 190px"
+                  />
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>

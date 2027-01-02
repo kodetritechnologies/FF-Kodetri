@@ -402,7 +402,6 @@ h1, h2, h3, h4, h5, h6 {
   align-items: center;
   background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--cui-border-color);
   box-shadow: 0 2px 12px rgba(var(--brand-dark-rgb), 0.04);
 }
@@ -811,6 +810,10 @@ h1, h2, h3, h4, h5, h6 {
 .vy-root .form-select,
 .vy-root .btn-primary,
 .vy-root .btn-light,
+.setup-screen .form-control,
+.setup-screen .form-select,
+.setup-screen .btn-primary,
+.setup-screen .btn-light,
 .auth-card .form-control,
 .auth-card .btn {
   min-height: 44px;
@@ -2260,42 +2263,85 @@ h1, h2, h3, h4, h5, h6 {
 
 /* ── Website Settings panel (gear icon in the header) ──────────────────── */
 
+.offcanvas.settings-drawer {
+  --cui-offcanvas-bg: var(--brand-surface);
+  --cui-offcanvas-color: var(--brand-ink);
+  --cui-offcanvas-border-color: var(--brand-border-subtle);
+  background: var(--brand-surface);
+  color: var(--brand-ink);
+  border-inline-start: 1px solid var(--brand-border-subtle);
+  border-top: 3px solid var(--brand-600);
+  box-shadow: -14px 0 36px rgba(var(--brand-dark-rgb), 0.14);
+}
+
+.settings-drawer .offcanvas-header {
+  background: rgba(var(--cui-primary-rgb), 0.06);
+  border-bottom: 1px solid var(--brand-border-subtle);
+}
+
+.settings-drawer .offcanvas-title {
+  color: var(--brand-ink);
+}
+
+.settings-drawer .settings-search-group .input-group-text,
+.settings-drawer .settings-search-input {
+  background-color: var(--cui-tertiary-bg);
+  border-color: var(--brand-border-subtle);
+  color: var(--brand-ink);
+}
+
+.settings-drawer .settings-search-input::placeholder {
+  color: var(--brand-muted);
+}
+
 .settings-menu {
   padding: 1rem 0.75rem;
 }
 
 .settings-menu-header {
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 11px;
+  font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: #6c757d;
-  padding: 0.35rem 0.7rem 0.3rem;
+  color: var(--brand-accent);
+  padding: 0.45rem 0.7rem 0.3rem;
 }
 
 .settings-menu-list {
   margin-bottom: 10px;
 }
 
-.settings-menu-item {
-  border-radius: 0.375rem;
+.settings-drawer .settings-menu-item {
+  border-radius: 0.5rem;
   margin: 2px 0;
-  padding: 6px 14px;
+  padding: 7px 14px;
   font-weight: 500;
-  color: var(--cui-body-color);
+  color: var(--brand-ink);
+  background: transparent;
+  border-color: transparent;
   text-decoration: none;
-  transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, color 0.15s ease;
 }
 
-.settings-menu-item:hover,
-.settings-menu-item.active {
-  color: #fff;
+.settings-drawer .settings-menu-item .settings-menu-icon {
+  color: var(--brand-600);
+  transition: transform 0.2s ease, color 0.15s ease;
+}
+
+.settings-drawer .settings-menu-item:hover,
+.settings-drawer .settings-menu-item.active {
+  color: var(--brand-btn-ink, #fff);
   background-color: var(--brand-600);
 }
 
+.settings-drawer .settings-menu-item:hover .settings-menu-icon,
+.settings-drawer .settings-menu-item.active .settings-menu-icon {
+  color: var(--brand-btn-ink, #fff);
+}
+
 .settings-menu-item:hover {
-  transform: translateX(5px);
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+  transform: translateX(4px);
+  box-shadow: 0 6px 14px rgba(var(--brand-dark-rgb), 0.1);
 }
 
 .settings-menu-item.active {
@@ -4148,3 +4194,829 @@ h1, h2, h3, h4, h5, h6 {
 .mab-theme-card { border-radius: 14px; overflow: hidden; }
 .mab-theme-card.is-active { border: 2px solid #f27f0c; }
 .mab-theme-shot { height: 360px; object-fit: cover; width: 100%; background: #f3f4f6; }
+
+/* ── Admin UI Design Styles & Photo Thumbnails ─────────────────────────── */
+
+.app-frame {
+  min-height: 100vh;
+  background-color: var(--cui-body-bg);
+}
+
+.ui-design-thumb {
+  border: 1px solid var(--brand-border-subtle);
+  border-radius: 10px;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: #f8fafc;
+}
+
+.ui-design-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+}
+
+/* Shared Floating Detached Geometry (Floating, Liquid Glass, Dark Glass, Neon Glass) */
+@media (min-width: 992px) {
+  :is(
+    .app-frame[data-admin-ui="floating"],
+    .app-frame[data-admin-ui="liquid-glass"],
+    .app-frame[data-admin-ui="dark-glass"],
+    .app-frame[data-admin-ui="neon-glass"]
+  ) .sidebar.app-sidebar {
+    top: 12px;
+    bottom: 12px;
+    inset-inline-start: 12px;
+    width: calc(16rem - 20px);
+    height: auto;
+    border-radius: 20px;
+  }
+  :is(
+    .app-frame[data-admin-ui="floating"],
+    .app-frame[data-admin-ui="liquid-glass"],
+    .app-frame[data-admin-ui="dark-glass"],
+    .app-frame[data-admin-ui="neon-glass"]
+  ).is-collapsed .app-sidebar {
+    margin-inline-start: calc(-16rem - 12px);
+  }
+  :is(
+    .app-frame[data-admin-ui="floating"],
+    .app-frame[data-admin-ui="liquid-glass"],
+    .app-frame[data-admin-ui="dark-glass"],
+    .app-frame[data-admin-ui="neon-glass"]
+  ) .app-header {
+    margin: 12px 16px 0;
+    top: 12px;
+    width: auto;
+    border-radius: 18px;
+    z-index: 1030;
+  }
+}
+
+/* 1. iOS Frost Glass (Luminous Pastel Soft Glass) */
+.app-frame[data-admin-ui="ios-glass"] {
+  background-color: color-mix(in srgb, var(--cui-body-bg) 82%, #e8eefc);
+  background-image:
+    radial-gradient(circle at 14% 12%, rgba(var(--cui-primary-rgb), 0.2), transparent 38%),
+    radial-gradient(circle at 86% 14%, rgba(var(--brand-gold-rgb), 0.24), transparent 40%),
+    radial-gradient(circle at 60% 86%, rgba(45, 212, 191, 0.14), transparent 42%),
+    linear-gradient(145deg, color-mix(in srgb, var(--cui-body-bg) 86%, #e0ebff) 0%, #f5f3ff 100%);
+  background-attachment: fixed;
+}
+
+.app-frame[data-admin-ui="ios-glass"] .sidebar.app-sidebar {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(28px) saturate(170%);
+  border-inline-end: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow: 6px 0 30px rgba(30, 58, 138, 0.06);
+  --brand-sidebar-ink: #0f172a;
+  --brand-sidebar-link: rgba(15, 23, 42, 0.84);
+  --brand-sidebar-muted: #64748b;
+  --brand-sidebar-title: #475569;
+  --brand-sidebar-hover-bg: rgba(37, 99, 235, 0.08);
+  --brand-sidebar-group-bg: rgba(255, 255, 255, 0.45);
+  --brand-sidebar-search-bg: rgba(255, 255, 255, 0.65);
+  --brand-sidebar-search-border: rgba(15, 23, 42, 0.1);
+  --brand-sidebar-border: rgba(255, 255, 255, 0.85);
+}
+
+.app-frame[data-admin-ui="ios-glass"] .app-header {
+  background: rgba(245, 248, 255, 0.9);
+  backdrop-filter: blur(52px) saturate(190%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 10px 28px rgba(30, 58, 138, 0.1);
+  z-index: 1030;
+}
+
+.app-frame[data-admin-ui="ios-glass"] .offcanvas.settings-drawer {
+  background: rgba(245, 248, 255, 0.9);
+  backdrop-filter: blur(44px) saturate(185%);
+  border-inline-start: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: -18px 0 42px rgba(30, 58, 138, 0.14);
+}
+
+.app-frame[data-admin-ui="ios-glass"] .card {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  border-radius: 20px;
+  box-shadow:
+    0 12px 34px rgba(30, 58, 138, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.app-frame[data-admin-ui="ios-glass"] .card:not(.mab-card):not(.dm-section)
+  > .card-header:not(.mb-section-head):not(.bg-danger):not(.bg-warning):not(.bg-info):not(.bg-success):not(.bg-dark):not(.bg-light):not(.text-danger):not(.p-0):not([style*="background"]),
+.app-frame[data-admin-ui="ios-glass"] .card-header-dark,
+.app-frame[data-admin-ui="ios-glass"] .card-header-primary {
+  background: rgba(255, 255, 255, 0.56) !important;
+  color: #0f172a !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
+}
+
+.app-frame[data-admin-ui="ios-glass"] .card-header-primary :is(.text-body-secondary, .text-muted, .opacity-75) {
+  color: #475569 !important;
+  opacity: 1 !important;
+}
+
+.app-frame[data-admin-ui="ios-glass"] .card-footer.bg-white,
+.app-frame[data-admin-ui="ios-glass"] .choice-card.bg-white,
+.app-frame[data-admin-ui="ios-glass"] .list-group-item,
+.app-frame[data-admin-ui="ios-glass"] .form-control,
+.app-frame[data-admin-ui="ios-glass"] .form-select,
+.app-frame[data-admin-ui="ios-glass"] .input-group-text,
+.app-frame[data-admin-ui="ios-glass"] .site-badge {
+  background: rgba(255, 255, 255, 0.68) !important;
+  border-color: rgba(255, 255, 255, 0.9);
+}
+
+.app-frame[data-admin-ui="ios-glass"] .btn {
+  border-radius: 999px;
+}
+
+/* 2. Liquid Warm Glass (Warm Studio Frosted UI) */
+.app-frame[data-admin-ui="liquid-glass"] {
+  background-color: #e7e1d8;
+  background-image:
+    radial-gradient(circle at 18% 20%, rgba(255, 255, 255, 0.65), transparent 42%),
+    radial-gradient(circle at 82% 78%, rgba(168, 148, 124, 0.35), transparent 46%),
+    linear-gradient(155deg, #ebe6de 0%, #dcd4c8 100%);
+  background-attachment: fixed;
+  color: #1c1917;
+}
+
+.app-frame[data-admin-ui="liquid-glass"] .sidebar.app-sidebar {
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 18px 40px rgba(28, 25, 23, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --brand-sidebar-ink: #1c1917;
+  --brand-sidebar-link: rgba(28, 25, 23, 0.84);
+  --brand-sidebar-muted: #57534e;
+  --brand-sidebar-title: #44403c;
+  --brand-sidebar-hover-bg: rgba(28, 25, 23, 0.06);
+  --brand-sidebar-group-bg: rgba(255, 255, 255, 0.38);
+  --brand-sidebar-search-bg: rgba(255, 255, 255, 0.62);
+  --brand-sidebar-search-border: rgba(28, 25, 23, 0.12);
+  --brand-sidebar-border: rgba(255, 255, 255, 0.82);
+}
+
+.app-frame[data-admin-ui="liquid-glass"] .app-header {
+  background: rgba(250, 248, 244, 0.9);
+  backdrop-filter: blur(52px) saturate(190%);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 16px 38px rgba(28, 25, 23, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+.app-frame[data-admin-ui="liquid-glass"] .offcanvas.settings-drawer {
+  background: rgba(250, 248, 244, 0.92);
+  backdrop-filter: blur(44px) saturate(185%);
+  border-inline-start: 1px solid rgba(255, 255, 255, 0.96);
+  border-radius: 22px 0 0 22px;
+  box-shadow: -18px 0 42px rgba(28, 25, 23, 0.16);
+}
+
+.app-frame[data-admin-ui="liquid-glass"] .settings-drawer .settings-menu-item {
+  border-radius: 999px;
+}
+
+.app-frame[data-admin-ui="liquid-glass"] .card {
+  background: rgba(255, 255, 255, 0.58);
+  backdrop-filter: blur(24px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  border-radius: 22px;
+  box-shadow:
+    0 16px 38px rgba(28, 25, 23, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.app-frame[data-admin-ui="liquid-glass"] .card:not(.mab-card):not(.dm-section)
+  > .card-header:not(.mb-section-head):not(.bg-danger):not(.bg-warning):not(.bg-info):not(.bg-success):not(.bg-dark):not(.bg-light):not(.text-danger):not(.p-0):not([style*="background"]),
+.app-frame[data-admin-ui="liquid-glass"] .card-header-dark,
+.app-frame[data-admin-ui="liquid-glass"] .card-header-primary {
+  background: rgba(255, 255, 255, 0.44) !important;
+  color: #1c1917 !important;
+  border-bottom: 1px solid rgba(28, 25, 23, 0.08) !important;
+}
+
+.app-frame[data-admin-ui="liquid-glass"] .card-header-primary :is(.text-body-secondary, .text-muted, .opacity-75) {
+  color: #57534e !important;
+  opacity: 1 !important;
+}
+
+.app-frame[data-admin-ui="liquid-glass"] .card-footer.bg-white,
+.app-frame[data-admin-ui="liquid-glass"] .choice-card.bg-white,
+.app-frame[data-admin-ui="liquid-glass"] .list-group-item,
+.app-frame[data-admin-ui="liquid-glass"] .form-control,
+.app-frame[data-admin-ui="liquid-glass"] .form-select,
+.app-frame[data-admin-ui="liquid-glass"] .input-group-text,
+.app-frame[data-admin-ui="liquid-glass"] .site-badge {
+  background: rgba(255, 255, 255, 0.56) !important;
+  border-color: rgba(255, 255, 255, 0.88);
+}
+
+.app-frame[data-admin-ui="liquid-glass"] .btn {
+  border-radius: 999px;
+}
+
+/* 3, 4 & Shared Dark Surfaces (Obsidian Dark Glass, Azure Cobalt Glass, Midnight Carbon Pro) */
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) {
+  --cui-body-color: #e2e8f0;
+  --cui-emphasis-color: #ffffff;
+  --cui-secondary-color: #94a3b8;
+  --cui-border-color: rgba(255, 255, 255, 0.14);
+  --cui-tertiary-bg: rgba(255, 255, 255, 0.07);
+  --cui-secondary-bg: rgba(255, 255, 255, 0.1);
+  --brand-900: #ffffff;
+  --brand-800: #f1f5f9;
+  --brand-ink: #e2e8f0;
+  --brand-muted: #94a3b8;
+  --brand-surface: rgba(255, 255, 255, 0.07);
+  --brand-surface-hover: rgba(255, 255, 255, 0.12);
+  --brand-border-subtle: rgba(255, 255, 255, 0.15);
+  --brand-table-head: rgba(255, 255, 255, 0.1);
+  --brand-table-head-ink: #ffffff;
+  --brand-table-head-light: rgba(255, 255, 255, 0.08);
+  --brand-table-head-light-ink: #f8fafc;
+  --brand-sidebar-ink: #f8fafc;
+  --brand-sidebar-link: rgba(248, 250, 252, 0.86);
+  --brand-sidebar-muted: #94a3b8;
+  --brand-sidebar-title: #94a3b8;
+  --brand-sidebar-hover-bg: rgba(255, 255, 255, 0.09);
+  --brand-sidebar-group-bg: rgba(255, 255, 255, 0.04);
+  --brand-sidebar-search-bg: rgba(255, 255, 255, 0.08);
+  --brand-sidebar-search-border: rgba(255, 255, 255, 0.16);
+  --brand-sidebar-border: rgba(255, 255, 255, 0.14);
+  color: #e2e8f0;
+}
+
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) :is(h1, h2, h3, h4, h5, h6, .page-title) {
+  color: #ffffff;
+}
+
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) :is(.text-body, .text-dark, .form-label, .form-check-label) {
+  color: #f1f5f9 !important;
+}
+
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) :is(.text-body-secondary, .text-muted, .form-text) {
+  color: #94a3b8 !important;
+}
+
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) .card-footer.bg-white,
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) .choice-card.bg-white,
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) .bg-white,
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) .bg-light,
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) .list-group-item {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  color: #f1f5f9 !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) .form-control,
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) .form-select,
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) .input-group-text {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) .form-control::placeholder {
+  color: #94a3b8;
+}
+
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) .table {
+  --cui-table-bg: transparent;
+  --cui-table-color: #e2e8f0;
+  --cui-table-border-color: rgba(255, 255, 255, 0.12);
+}
+
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) .nav-tabs {
+  border-bottom-color: rgba(255, 255, 255, 0.16);
+}
+
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) .nav-tabs .nav-link {
+  color: #cbd5e1;
+}
+
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) .nav-tabs .nav-link.active {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.24) rgba(255, 255, 255, 0.24) transparent;
+  color: #ffffff;
+}
+
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) .dropdown-menu,
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) .modal-content,
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) .bell-popup {
+  background: rgba(15, 23, 42, 0.94);
+  backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #f8fafc;
+}
+
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) .dropdown-header.bg-body-tertiary {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #ffffff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) .offcanvas.settings-drawer {
+  --cui-offcanvas-bg: #161b22;
+  --cui-offcanvas-color: #f1f5f9;
+  --cui-offcanvas-border-color: rgba(255, 255, 255, 0.16);
+  background: #161b22;
+  color: #f1f5f9;
+  border-inline-start: 1px solid rgba(255, 255, 255, 0.16);
+  border-top: 3px solid var(--brand-600);
+  box-shadow: -20px 0 48px rgba(0, 0, 0, 0.56);
+}
+
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) .settings-drawer .offcanvas-header {
+  background: rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) .settings-drawer .offcanvas-title {
+  color: #ffffff;
+}
+
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) :is(.settings-drawer .btn-close, .bell-popup .btn-close) {
+  filter: invert(1) grayscale(100%) brightness(200%);
+  opacity: 0.85;
+}
+
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) .settings-drawer .settings-menu-header {
+  color: #94a3b8;
+}
+
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) .settings-drawer .settings-menu-item {
+  color: #e2e8f0;
+  background: transparent;
+}
+
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) .settings-drawer .settings-menu-item .settings-menu-icon {
+  color: #93c5fd;
+}
+
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) .settings-drawer .settings-menu-item:hover,
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) .settings-drawer .settings-menu-item.active {
+  background-color: var(--brand-600) !important;
+  color: var(--brand-btn-ink, #ffffff) !important;
+}
+
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) .settings-drawer .settings-menu-item:hover .settings-menu-icon,
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) .settings-drawer .settings-menu-item.active .settings-menu-icon {
+  color: var(--brand-btn-ink, #ffffff) !important;
+}
+
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) .settings-drawer .settings-search-group .input-group-text,
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) .settings-drawer .settings-search-input {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) .settings-drawer .settings-search-input::placeholder {
+  color: #94a3b8;
+}
+
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) .dropdown-item {
+  color: #e2e8f0;
+}
+
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) .dropdown-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) .account-menu-header {
+  background: rgba(255, 255, 255, 0.05);
+  border-bottom-color: rgba(255, 255, 255, 0.14);
+}
+
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) .app-header :is(.header-toggler, .header-icon-btn) {
+  color: #e2e8f0;
+}
+
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) .app-header .site-badge {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) .app-header .site-name {
+  color: #ffffff;
+}
+
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) .app-header .site-domain {
+  color: #93c5fd;
+}
+
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) .btn-outline-secondary {
+  color: #e2e8f0;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) .alert-warning {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(251, 191, 36, 0.32);
+  color: #fef3c7;
+}
+
+:is(.app-frame[data-admin-ui="dark-glass"], .app-frame[data-admin-ui="neon-glass"], .app-frame[data-admin-ui="dark-pro"]) .alert-warning a {
+  color: #fde68a;
+}
+
+/* 3. Obsidian Dark Glass (Images 1 & 4) */
+.app-frame[data-admin-ui="dark-glass"] {
+  background-color: #0b0e11;
+  background-image:
+    radial-gradient(circle at 18% 14%, rgba(var(--cui-primary-rgb), 0.22), transparent 38%),
+    radial-gradient(circle at 74% 38%, rgba(45, 212, 191, 0.12), transparent 38%),
+    radial-gradient(circle at 86% 84%, rgba(var(--brand-gold-rgb), 0.2), transparent 42%),
+    linear-gradient(155deg, #101417 0%, #090b0d 100%);
+  background-attachment: fixed;
+}
+
+.app-frame[data-admin-ui="dark-glass"] .btn {
+  border-radius: 999px;
+}
+
+.app-frame[data-admin-ui="dark-glass"] .sidebar.app-sidebar {
+  background: rgba(24, 28, 34, 0.82);
+  backdrop-filter: blur(28px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.app-frame[data-admin-ui="dark-glass"] .app-header {
+  background: rgba(20, 24, 30, 0.9);
+  backdrop-filter: blur(52px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.54),
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.app-frame[data-admin-ui="dark-glass"] .offcanvas.settings-drawer {
+  background: rgba(20, 24, 30, 0.9);
+  backdrop-filter: blur(44px) saturate(190%);
+  border-inline-start: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.app-frame[data-admin-ui="dark-glass"] .card {
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(24px) saturate(155%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 20px;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.app-frame[data-admin-ui="dark-glass"] .card:not(.mab-card):not(.dm-section)
+  > .card-header:not(.mb-section-head):not(.bg-danger):not(.bg-warning):not(.bg-info):not(.bg-success):not(.bg-dark):not(.bg-light):not(.text-danger):not(.p-0):not([style*="background"]),
+.app-frame[data-admin-ui="dark-glass"] .card-header-dark,
+.app-frame[data-admin-ui="dark-glass"] .card-header-primary {
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: #ffffff !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+/* 4. Azure Cobalt Glass (Image 5) */
+.app-frame[data-admin-ui="neon-glass"] {
+  background-color: #051336;
+  background-image:
+    radial-gradient(ellipse at 18% 14%, rgba(56, 189, 248, 0.34), transparent 42%),
+    radial-gradient(ellipse at 82% 24%, rgba(99, 102, 241, 0.36), transparent 44%),
+    radial-gradient(ellipse at 48% 92%, rgba(37, 99, 235, 0.42), transparent 48%),
+    linear-gradient(155deg, #07194a 0%, #092567 52%, #041030 100%);
+  background-attachment: fixed;
+}
+
+.app-frame[data-admin-ui="neon-glass"] .btn {
+  border-radius: 999px;
+}
+
+.app-frame[data-admin-ui="neon-glass"] .sidebar.app-sidebar {
+  background: rgba(15, 48, 128, 0.54);
+  backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid rgba(125, 211, 252, 0.34);
+  box-shadow: 0 22px 46px rgba(2, 12, 42, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.app-frame[data-admin-ui="neon-glass"] .app-header {
+  background: rgba(12, 42, 114, 0.9);
+  backdrop-filter: blur(52px) saturate(195%);
+  border: 1px solid rgba(125, 211, 252, 0.46);
+  box-shadow:
+    0 18px 42px rgba(2, 12, 42, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36);
+}
+
+.app-frame[data-admin-ui="neon-glass"] .offcanvas.settings-drawer {
+  background: rgba(10, 36, 98, 0.9);
+  backdrop-filter: blur(44px) saturate(195%);
+  border-inline-start: 1px solid rgba(125, 211, 252, 0.36);
+}
+
+.app-frame[data-admin-ui="neon-glass"] .card {
+  background: rgba(20, 62, 152, 0.3);
+  backdrop-filter: blur(22px) saturate(170%);
+  border: 1px solid rgba(125, 211, 252, 0.32);
+  border-radius: 20px;
+  box-shadow:
+    0 16px 40px rgba(2, 12, 42, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+
+.app-frame[data-admin-ui="neon-glass"] .card:not(.mab-card):not(.dm-section)
+  > .card-header:not(.mb-section-head):not(.bg-danger):not(.bg-warning):not(.bg-info):not(.bg-success):not(.bg-dark):not(.bg-light):not(.text-danger):not(.p-0):not([style*="background"]),
+.app-frame[data-admin-ui="neon-glass"] .card-header-dark,
+.app-frame[data-admin-ui="neon-glass"] .card-header-primary {
+  background: rgba(56, 189, 248, 0.14) !important;
+  color: #ffffff !important;
+  border-bottom: 1px solid rgba(125, 211, 252, 0.24) !important;
+}
+
+.app-frame[data-admin-ui="neon-glass"] .app-sidebar .sidebar-nav .nav-link.active {
+  background: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%);
+  box-shadow: 0 6px 20px rgba(56, 189, 248, 0.45);
+}
+
+/* 5. Floating Dock Crisp */
+.app-frame[data-admin-ui="floating"] .sidebar.app-sidebar {
+  border: 1px solid var(--brand-sidebar-border);
+  box-shadow: 0 16px 36px rgba(var(--brand-dark-rgb), 0.14);
+}
+
+.app-frame[data-admin-ui="floating"] .app-header {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 12px 30px rgba(var(--brand-dark-rgb), 0.1);
+}
+
+.app-frame[data-admin-ui="floating"] .card {
+  border-radius: 18px;
+  box-shadow: 0 8px 26px rgba(var(--brand-dark-rgb), 0.06);
+}
+
+.app-frame[data-admin-ui="floating"] .offcanvas.settings-drawer,
+.app-frame[data-admin-ui="nordic-soft"] .offcanvas.settings-drawer {
+  border-radius: 22px 0 0 22px;
+}
+
+.app-frame[data-admin-ui="nordic-soft"] .settings-drawer .settings-menu-item {
+  border-radius: 999px;
+}
+
+.app-frame[data-admin-ui="minimal-line"] .offcanvas.settings-drawer {
+  border-top: 0;
+  border-inline-start: 1px solid #e2e8f0;
+  box-shadow: none;
+}
+
+.app-frame[data-admin-ui="minimal-line"] .settings-drawer .settings-menu-item {
+  border-radius: 6px;
+}
+
+.app-frame[data-admin-ui="neo-brutal"] .offcanvas.settings-drawer {
+  border-top: 0;
+  border-inline-start: 2px solid #0f172a;
+  box-shadow: -6px 0 0 #0f172a;
+}
+
+.app-frame[data-admin-ui="neo-brutal"] .settings-drawer .settings-menu-item {
+  border-radius: 6px;
+}
+
+.app-frame[data-admin-ui="compact-pro"] .settings-drawer .settings-menu-item {
+  padding: 5px 12px;
+  font-size: 0.86rem;
+}
+
+/* 6. Minimal Wireframe (Non-Glassy) */
+.app-frame[data-admin-ui="minimal-line"] {
+  background: #ffffff;
+}
+
+.app-frame[data-admin-ui="minimal-line"] .sidebar.app-sidebar {
+  background: #f8fafc;
+  border-inline-end: 1px solid #e2e8f0;
+  --brand-sidebar-ink: #0f172a;
+  --brand-sidebar-link: #334155;
+  --brand-sidebar-muted: #64748b;
+  --brand-sidebar-title: #475569;
+  --brand-sidebar-hover-bg: #eef2f6;
+  --brand-sidebar-group-bg: #f1f5f9;
+  --brand-sidebar-search-bg: #ffffff;
+  --brand-sidebar-search-border: #cbd5e1;
+  --brand-sidebar-border: #e2e8f0;
+}
+
+.app-frame[data-admin-ui="minimal-line"] .app-sidebar .sidebar-nav .nav-link.active {
+  background: var(--brand-600);
+  box-shadow: none;
+  border-radius: 6px;
+}
+
+.app-frame[data-admin-ui="minimal-line"] .app-header {
+  background: #ffffff;
+  backdrop-filter: none;
+  box-shadow: none;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.app-frame[data-admin-ui="minimal-line"] .card {
+  border-radius: 8px;
+  box-shadow: none;
+  border: 1px solid #e2e8f0;
+}
+
+.app-frame[data-admin-ui="minimal-line"] :is(.btn, .form-control, .form-select, .choice-card) {
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+.app-frame[data-admin-ui="minimal-line"] .card:not(.mab-card):not(.dm-section)
+  > .card-header:not(.mb-section-head):not(.bg-danger):not(.bg-warning):not(.bg-info):not(.bg-success):not(.bg-dark):not(.bg-light):not(.text-danger):not(.p-0):not([style*="background"]),
+.app-frame[data-admin-ui="minimal-line"] .card-header-dark,
+.app-frame[data-admin-ui="minimal-line"] .card-header-primary {
+  background: #f8fafc !important;
+  color: #0f172a !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+
+.app-frame[data-admin-ui="minimal-line"] .card-header-primary :is(.text-body-secondary, .text-muted, .opacity-75) {
+  color: #475569 !important;
+  opacity: 1 !important;
+}
+
+/* 7. Bento Accent Grid (Non-Glassy) */
+.app-frame[data-admin-ui="bento-studio"] {
+  background: #eef2f6;
+}
+
+.app-frame[data-admin-ui="bento-studio"] .app-header {
+  background: #ffffff;
+  backdrop-filter: none;
+  border-bottom: 2px solid #e2e8f0;
+}
+
+.app-frame[data-admin-ui="bento-studio"] .card {
+  border-radius: 10px;
+  border-top: 3px solid var(--brand-600);
+  box-shadow: 0 3px 14px rgba(15, 23, 42, 0.05);
+  overflow: hidden;
+}
+
+.app-frame[data-admin-ui="bento-studio"] .card:not(.mab-card):not(.dm-section)
+  > .card-header:not(.mb-section-head):not(.bg-danger):not(.bg-warning):not(.bg-info):not(.bg-success):not(.bg-dark):not(.bg-light):not(.text-danger):not(.p-0):not([style*="background"]),
+.app-frame[data-admin-ui="bento-studio"] .card-header-dark,
+.app-frame[data-admin-ui="bento-studio"] .card-header-primary {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-bottom: 2px solid #e2e8f0 !important;
+}
+
+.app-frame[data-admin-ui="bento-studio"] .card-header-primary :is(.text-body-secondary, .text-muted, .opacity-75) {
+  color: #475569 !important;
+  opacity: 1 !important;
+}
+
+/* 8. Soft Pill Rounded (Non-Glassy) */
+.app-frame[data-admin-ui="nordic-soft"] {
+  background: #f4f7fb;
+}
+
+.app-frame[data-admin-ui="nordic-soft"] .app-header {
+  background: #ffffff;
+  backdrop-filter: none;
+}
+
+.app-frame[data-admin-ui="nordic-soft"] .card {
+  border-radius: 22px;
+  box-shadow: 0 10px 28px rgba(var(--brand-dark-rgb), 0.06);
+}
+
+.app-frame[data-admin-ui="nordic-soft"] .btn {
+  border-radius: 999px;
+  padding-inline: 1.2rem;
+}
+
+.app-frame[data-admin-ui="nordic-soft"] :is(.form-control, .form-select, .input-group-text, .choice-card) {
+  border-radius: 14px;
+}
+
+.app-frame[data-admin-ui="nordic-soft"] .app-sidebar .sidebar-nav :is(.nav-link, .nav-group-toggle) {
+  border-radius: 999px;
+}
+
+/* 9. Midnight Carbon Pro (Solid Non-Glassy Dark) */
+.app-frame[data-admin-ui="dark-pro"] {
+  background: #0d1117;
+}
+
+.app-frame[data-admin-ui="dark-pro"] .sidebar.app-sidebar {
+  background: #090c10;
+  border-inline-end: 1px solid #21262d;
+  backdrop-filter: none;
+}
+
+.app-frame[data-admin-ui="dark-pro"] .app-header {
+  background: #161b22;
+  backdrop-filter: none;
+  border-bottom: 1px solid #21262d;
+  box-shadow: none;
+}
+
+.app-frame[data-admin-ui="dark-pro"] .card {
+  background: #161b22;
+  backdrop-filter: none;
+  border: 1px solid #21262d;
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+.app-frame[data-admin-ui="dark-pro"] .card-footer.bg-white,
+.app-frame[data-admin-ui="dark-pro"] .choice-card.bg-white {
+  background-color: #1c2129 !important;
+  border-color: #30363d !important;
+}
+
+.app-frame[data-admin-ui="dark-pro"] .card:not(.mab-card):not(.dm-section)
+  > .card-header:not(.mb-section-head):not(.bg-danger):not(.bg-warning):not(.bg-info):not(.bg-success):not(.bg-dark):not(.bg-light):not(.text-danger):not(.p-0):not([style*="background"]),
+.app-frame[data-admin-ui="dark-pro"] .card-header-dark,
+.app-frame[data-admin-ui="dark-pro"] .card-header-primary {
+  background: #1c2129 !important;
+  color: #ffffff !important;
+  border-bottom: 1px solid #21262d !important;
+}
+
+/* 10. Bold Geometric (Neo-Brutalist Crisp, Non-Glassy) */
+.app-frame[data-admin-ui="neo-brutal"] {
+  background: #f8fafc;
+}
+
+.app-frame[data-admin-ui="neo-brutal"] .app-header {
+  background: #ffffff;
+  backdrop-filter: none;
+  border-bottom: 2px solid #0f172a;
+  box-shadow: none;
+}
+
+.app-frame[data-admin-ui="neo-brutal"] .card {
+  border-radius: 10px;
+  border: 2px solid #0f172a;
+  box-shadow: 4px 4px 0 #0f172a;
+}
+
+.app-frame[data-admin-ui="neo-brutal"] .choice-card {
+  border: 1.5px solid #0f172a;
+  border-radius: 8px;
+}
+
+.app-frame[data-admin-ui="neo-brutal"] .choice-card.is-selected {
+  box-shadow: 3px 3px 0 var(--brand-600);
+}
+
+.app-frame[data-admin-ui="neo-brutal"] .btn {
+  border-radius: 8px;
+  border: 1.5px solid #0f172a;
+  box-shadow: 2px 2px 0 #0f172a;
+}
+
+/* 11. Compact Power Pro (High-Density Solid) */
+.app-frame[data-admin-ui="compact-pro"] .app-header {
+  min-height: 3.35rem;
+  height: 3.35rem;
+  background: #ffffff;
+  backdrop-filter: none;
+}
+
+.app-frame[data-admin-ui="compact-pro"] .app-sidebar .sidebar-nav .nav-link,
+.app-frame[data-admin-ui="compact-pro"] .app-sidebar .sidebar-nav .nav-group-toggle {
+  padding-block: 0.42rem;
+  font-size: 0.86rem;
+  border-radius: 6px;
+}
+
+.app-frame[data-admin-ui="compact-pro"] .card {
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+}
+
+.app-frame[data-admin-ui="compact-pro"] .card-header {
+  padding: 0.55rem 0.9rem;
+}
+
+.app-frame[data-admin-ui="compact-pro"] .card-body {
+  padding: 0.85rem 1rem;
+}
+
+.app-frame[data-admin-ui="compact-pro"] .table :is(td, th) {
+  padding-top: 0.45rem;
+  padding-bottom: 0.45rem;
+}

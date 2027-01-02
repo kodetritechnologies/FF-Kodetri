@@ -1579,3 +1579,49 @@ h1, h2, h3, h4, h5, h6 {
   background: #fef2f2;
   color: #b91c1c !important;
 }
+
+@media (max-width: 991.98px) {
+  .site-acct-nav {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 0.45rem;
+    padding: 0.65rem 0.75rem;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .site-acct-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .site-acct-nav > *,
+  .site-acct-link {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .site-acct-link {
+    padding: 0.48rem 0.8rem;
+    font-size: 0.84rem;
+    border-radius: 999px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+  }
+
+  .site-acct-link.is-active {
+    border-color: transparent;
+  }
+
+  .site-acct-nav > form.mt-2 {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+    border-top: 0 !important;
+  }
+
+  .site-profile-menu {
+    min-width: 210px;
+    max-width: calc(100vw - 24px);
+  }
+}

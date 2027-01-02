@@ -5,29 +5,35 @@
       <span aria-hidden="true"> / </span>
       <span>Product</span>
       <span aria-hidden="true"> / </span>
-      <strong id="pdp-breadcrumb-name">Magic Teeth Cleaner – 50ml</strong>
+      <strong id="pdp-breadcrumb-name">Magic Teeth Cleaner – 2ml (1 Bottle + Brush)</strong>
     </nav>
 
     <div class="pdp-grid">
       <!-- Left: Gallery -->
       <div class="pdp-gallery">
         <div class="pdp-main-frame">
-          <img id="pdp-main-img" src="assets/images/bottle-main.webp" alt="Magic Teeth Cleaner 50ml Glass Bottle" data-edit-img="main_image">
+          <img id="pdp-main-img" src="assets/images/bottle-main.webp" alt="Magic Teeth Cleaner 2ml Bottle + Bamboo Brush (₹999)" data-edit-img="main_image">
           <button type="button" class="pdp-zoom-badge" id="pdp-zoom-btn">Enlarge Image</button>
         </div>
 
         <div class="pdp-thumbs" id="pdp-thumbs" role="group" aria-label="Product photo gallery thumbnails">
-          <button type="button" class="pdp-thumb is-active" data-src="assets/images/bottle-main.webp" data-alt="Magic Teeth Cleaner 50ml Glass Bottle">
-            <img src="assets/images/bottle-main.webp" alt="Bottle front view">
+          <button type="button" class="pdp-thumb is-active" data-src="assets/images/bottle-main.webp" data-alt="Pack of 1: 2ml Bottle + Bamboo Brush (₹999)">
+            <img src="assets/images/bottle-main.webp" alt="Single 2ml bottle + brush">
           </button>
-          <button type="button" class="pdp-thumb" data-src="assets/images/box-packaging.webp" data-alt="Magic Teeth Cleaner 50ml Retail Box Packaging">
-            <img src="assets/images/box-packaging.webp" alt="Retail box packaging">
+          <button type="button" class="pdp-thumb" data-src="assets/images/combo-2-pack.webp" data-alt="Combo of 2: Two 2ml Bottles + Brush (₹1,799)">
+            <img src="assets/images/combo-2-pack.webp" alt="Combo of 2 bottles + brush">
+          </button>
+          <button type="button" class="pdp-thumb" data-src="assets/images/combo-3-pack.webp" data-alt="Combo of 3: Three 2ml Bottles + Brush (₹2,499)">
+            <img src="assets/images/combo-3-pack.webp" alt="Combo of 3 bottles + brush">
+          </button>
+          <button type="button" class="pdp-thumb" data-src="assets/images/bamboo-brush.webp" data-alt="Bamboo Toothbrush Only (₹199)">
+            <img src="assets/images/bamboo-brush.webp" alt="Bamboo toothbrush only">
+          </button>
+          <button type="button" class="pdp-thumb" data-src="assets/images/box-packaging.webp" data-alt="Magic Teeth Cleaner 2ml Retail Box Packaging">
+            <img src="assets/images/box-packaging.webp" alt="Retail box 2ml packaging">
           </button>
           <button type="button" class="pdp-thumb" data-src="assets/images/bottle-label-detail.webp" data-alt="Magic Teeth Cleaner Bottle Label Close-up">
             <img src="assets/images/bottle-label-detail.webp" alt="Bottle label close-up">
-          </button>
-          <button type="button" class="pdp-thumb" data-src="assets/images/box-side-panel.webp" data-alt="Magic Teeth Cleaner Packaging Feature Panel">
-            <img src="assets/images/box-side-panel.webp" alt="Box side panel features">
           </button>
         </div>
       </div>
@@ -35,25 +41,66 @@
       <!-- Right: Purchase & Details -->
       <div>
         <span class="eyebrow eyebrow--green" data-edit="eyebrow">A Cleaner Smile Every Day</span>
-        <h1 class="pdp-title" id="pdp-title" data-edit="headline">Magic Teeth Cleaner – 50ml</h1>
+        <h1 class="pdp-title" id="pdp-title" data-edit="headline">Magic Teeth Cleaner – 2ml (1 Bottle + Brush)</h1>
         <p class="pdp-tagline" id="pdp-tagline" data-edit="tagline">Whiter Teeth • Fresher Breath • Better Smile</p>
 
         <div class="pdp-price-card">
           <div>
-            <div style="font-size:0.78rem;color:var(--color-muted);font-weight:700;text-transform:uppercase;" data-edit="price_label">Maximum Retail Price (Incl. of all taxes)</div>
-            <div class="pdp-price-val" id="pdp-price-val" data-edit="price_text">₹999</div>
+            <div style="font-size:0.78rem;color:var(--color-muted);font-weight:700;text-transform:uppercase;" data-edit="price_label">Price (Incl. of all taxes)</div>
+            <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;">
+              <span class="pdp-price-val" id="pdp-price-val" data-edit="price_text">₹999</span>
+              <span class="price-compare" id="pdp-price-compare" style="display:none;"></span>
+            </div>
           </div>
-          <span class="pdp-size-pill" id="pdp-size-pill" data-edit="net_weight">Net Wt. 50 ml</span>
+          <span class="pdp-size-pill" id="pdp-size-pill" data-edit="net_weight">NET WT. 2 ml (+ Bamboo Brush)</span>
+        </div>
+
+        <div class="pack-selector" id="pdp-pack-selector">
+          <span class="pack-selector__label">Choose Your Pack / Combo</span>
+          <div class="pack-grid" id="pdp-pack-grid">
+            <button type="button" class="pack-option is-active" data-select-pack="magic-teeth-cleaner-2ml" aria-pressed="true">
+              <img class="pack-option__thumb" src="assets/images/bottle-main.webp" alt="Pack of 1">
+              <div class="pack-option__body">
+                <div class="pack-option__top"><span class="pack-option__name">Pack of 1</span><span class="pack-option__badge">Starter Pack</span></div>
+                <div class="pack-option__sub">1 × 2ml Bottle + Brush</div>
+                <div class="pack-option__prices"><span class="pack-option__price">₹999</span></div>
+              </div>
+            </button>
+            <button type="button" class="pack-option" data-select-pack="magic-teeth-cleaner-2ml-combo-2" aria-pressed="false">
+              <img class="pack-option__thumb" src="assets/images/combo-2-pack.webp" alt="Combo of 2">
+              <div class="pack-option__body">
+                <div class="pack-option__top"><span class="pack-option__name">Combo of 2</span><span class="pack-option__badge">Save ₹199</span></div>
+                <div class="pack-option__sub">2 × 2ml Bottles + Brush</div>
+                <div class="pack-option__prices"><span class="pack-option__price">₹1,799</span><span class="pack-option__mrp">₹1,998</span></div>
+              </div>
+            </button>
+            <button type="button" class="pack-option" data-select-pack="magic-teeth-cleaner-2ml-combo-3" aria-pressed="false">
+              <img class="pack-option__thumb" src="assets/images/combo-3-pack.webp" alt="Combo of 3">
+              <div class="pack-option__body">
+                <div class="pack-option__top"><span class="pack-option__name">Combo of 3</span><span class="pack-option__badge">Best Value</span></div>
+                <div class="pack-option__sub">3 × 2ml Bottles + Brush</div>
+                <div class="pack-option__prices"><span class="pack-option__price">₹2,499</span><span class="pack-option__mrp">₹2,997</span></div>
+              </div>
+            </button>
+            <button type="button" class="pack-option" data-select-pack="magic-teeth-cleaner-bamboo-brush" aria-pressed="false">
+              <img class="pack-option__thumb" src="assets/images/bamboo-brush.webp" alt="Brush Only">
+              <div class="pack-option__body">
+                <div class="pack-option__top"><span class="pack-option__name">Brush Only</span><span class="pack-option__badge">₹199 Only</span></div>
+                <div class="pack-option__sub">1 × Engraved Bamboo Brush</div>
+                <div class="pack-option__prices"><span class="pack-option__price">₹199</span></div>
+              </div>
+            </button>
+          </div>
         </div>
 
         <p id="pdp-desc" style="margin:0 0 18px;color:var(--color-muted);font-size:1rem;" data-edit-rich="description">
-          <strong>Magic Teeth Cleaner (50ml)</strong> is a gentle daily dental-care solution packaged in a clear 50ml glass bottle. Formulated to support everyday smile care, it helps gently remove surface stains from daily food and beverages while promoting fresh breath.
+          <strong>Magic Teeth Cleaner (2ml)</strong> is a concentrated gentle dental-care solution packaged in a clear 2ml glass bottle with an engraved Bamboo Toothbrush. Choose Pack of 1 (₹999), Combo of 2 (₹1,799), Combo of 3 (₹2,499), or Bamboo Brush Only (₹199).
         </p>
 
         <ul class="checklist">
           <li><span class="checklist__icon" aria-hidden="true">✓</span><span data-edit-rich="bullet_1"><strong>Removes Surface Stains:</strong> Helps restore natural tooth cleanliness</span></li>
           <li><span class="checklist__icon" aria-hidden="true">✓</span><span data-edit-rich="bullet_2"><strong>Fights Bad Breath:</strong> Supports long-lasting daily oral freshness</span></li>
-          <li><span class="checklist__icon" aria-hidden="true">✓</span><span data-edit-rich="bullet_3"><strong>Safe &amp; Gentle:</strong> Packaged for comfortable everyday personal care</span></li>
+          <li><span class="checklist__icon" aria-hidden="true">✓</span><span data-edit-rich="bullet_3"><strong>Bamboo Brush Pairing:</strong> Soft eco-friendly bamboo brush included with bottle packs</span></li>
           <li><span class="checklist__icon" aria-hidden="true">✓</span><span data-edit-rich="bullet_4"><strong>100% Natural Formula:</strong> As clearly indicated on official product packaging</span></li>
         </ul>
 
@@ -86,7 +133,7 @@
         </div>
 
         <div class="disclaimer-note" data-edit-rich="dispatch_note">
-          <strong>Dispatch &amp; Checkout:</strong> Complimentary standard delivery indicator across India. Supports Cash on Delivery, WhatsApp-assisted UPI confirmation, and pre-configured Razorpay payment readiness.
+          <strong>Dispatch &amp; Checkout:</strong> Complimentary standard delivery indicator across India. Supports Cash on Delivery, WhatsApp-assisted UPI confirmation, and online checkout.
         </div>
       </div>
     </div>
@@ -95,7 +142,7 @@
   <!-- Mobile Sticky Purchase Bar -->
   <div class="sticky-buy-bar" aria-label="Quick purchase actions">
     <div>
-      <strong id="sticky-product-name" style="display:block;font-size:0.9rem;color:var(--color-navy);">Magic Teeth Cleaner (50ml)</strong>
+      <strong id="sticky-product-name" style="display:block;font-size:0.9rem;color:var(--color-navy);">Pack of 1 (2ml)</strong>
       <span id="sticky-product-price" style="font-size:0.95rem;font-weight:800;color:var(--color-royal);">₹999</span>
     </div>
     <div style="display:flex;gap:8px;">

@@ -1432,8 +1432,12 @@ async function seedMagicTeethCleaner(): Promise<void> {
     module: "products",
     fields: [
       { label: "Tagline", name: "tagline", type: "text", defaultValue: "Whiter Teeth • Fresher Breath • Better Smile" },
-      { label: "Net Weight", name: "net_weight", type: "text", defaultValue: "50ml" },
-      { label: "SKU Code", name: "sku", type: "text", defaultValue: "MTC-50ML-001" },
+      { label: "Short Label", name: "short_label", type: "text", defaultValue: "Pack of 1" },
+      { label: "Pack Subtitle", name: "pack_subtitle", type: "text", defaultValue: "1 × 2ml Bottle + Bamboo Brush" },
+      { label: "Pack Badge", name: "pack_badge", type: "text", defaultValue: "Starter Pack" },
+      { label: "Net Weight", name: "net_weight", type: "text", defaultValue: "2ml" },
+      { label: "Net Weight Display", name: "net_wt_label", type: "text", defaultValue: "NET WT. 2 ml (+ Bamboo Brush)" },
+      { label: "SKU Code", name: "sku", type: "text", defaultValue: "MTC-2ML-P1" },
       {
         label: "Formula Label Statement",
         name: "formula_statement",
@@ -1489,7 +1493,7 @@ async function seedMagicTeethCleaner(): Promise<void> {
         name: "verified_directions_note",
         type: "textarea",
         defaultValue:
-          "Always follow the verified usage instructions printed on your delivered Magic Teeth Cleaner 50ml packaging or insert. Need assistance before ordering? Reach out to our customer care team via WhatsApp or phone.",
+          "Always follow the verified usage instructions printed on your delivered Magic Teeth Cleaner 2ml packaging or insert. Need assistance before ordering? Reach out to our customer care team via WhatsApp or phone.",
       },
       { label: "Razorpay Key ID (optional)", name: "razorpay_key_id", type: "text", defaultValue: "" },
     ],
@@ -1504,9 +1508,9 @@ async function seedMagicTeethCleaner(): Promise<void> {
   await ensureProducts(
     [
       {
-        name: "Magic Teeth Cleaner – 50ml",
-        slug: "magic-teeth-cleaner-50ml",
-        sku: "MTC-50ML-001",
+        name: "Magic Teeth Cleaner – 2ml (Pack of 1)",
+        slug: "magic-teeth-cleaner-2ml",
+        sku: "MTC-2ML-P1",
         price: 999,
         mrp: 999,
         featured: true,
@@ -1518,17 +1522,24 @@ async function seedMagicTeethCleaner(): Promise<void> {
         galleryPaths: [
           "assets/images/bottle-main.webp",
           "assets/images/box-packaging.webp",
+          "assets/images/combo-2-pack.webp",
+          "assets/images/combo-3-pack.webp",
+          "assets/images/bamboo-brush.webp",
           "assets/images/bottle-label-detail.webp",
           "assets/images/box-side-panel.webp",
         ],
         shortDescription:
-          "Preserve a confident daily routine with the sealed 50ml glass bottle of Magic Teeth Cleaner. Easy to order online with transparent pricing, Cash on Delivery, or direct WhatsApp assistance.",
+          "Sealed 2ml glass bottle of Magic Teeth Cleaner paired with an engraved Bamboo Toothbrush. Ideal for gentle daily oral care and stain control.",
         description:
-          "Magic Teeth Cleaner (50ml) is a gentle daily dental-care solution packaged in a clear 50ml glass bottle. Formulated to support everyday smile care, it helps gently remove surface stains from daily food and beverages while promoting fresh breath.",
+          "Magic Teeth Cleaner (2ml) is a concentrated gentle dental-care solution packaged in a clear 2ml glass bottle with 1 engraved Bamboo Toothbrush. Formulated to support everyday smile care, it helps lift surface stains while promoting fresh breath.",
         customFields: {
           tagline: "Whiter Teeth • Fresher Breath • Better Smile",
-          net_weight: "50ml",
-          sku: "MTC-50ML-001",
+          short_label: "Pack of 1",
+          pack_subtitle: "1 × 2ml Bottle + Bamboo Brush",
+          pack_badge: "Starter Pack",
+          net_weight: "2ml",
+          net_wt_label: "NET WT. 2 ml (+ Bamboo Brush)",
+          sku: "MTC-2ML-P1",
           formula_statement: "100% Natural Formula (as printed on product packaging)",
           contact_person: "Manish Patidar",
           support_phone: "+91 83052 23355",
@@ -1546,8 +1557,97 @@ async function seedMagicTeethCleaner(): Promise<void> {
           directions_label_guidance: "Safe & Gentle — For daily use (printed on packaging).",
           verified_directions: "",
           verified_directions_note:
-            "Always follow the verified usage instructions printed on your delivered Magic Teeth Cleaner 50ml packaging or insert. Need assistance before ordering? Reach out to our customer care team via WhatsApp or phone.",
+            "Always follow the verified usage instructions printed on your delivered Magic Teeth Cleaner 2ml packaging or insert. Need assistance before ordering? Reach out to our customer care team via WhatsApp or phone.",
           razorpay_key_id: "",
+        },
+      },
+      {
+        name: "Magic Teeth Cleaner – 2ml Combo of 2 (+ Brush)",
+        slug: "magic-teeth-cleaner-2ml-combo-2",
+        sku: "MTC-2ML-P2",
+        price: 1799,
+        mrp: 1998,
+        featured: true,
+        hot: true,
+        trending: true,
+        recommended: true,
+        categorySlugs: ["oral-care"],
+        imagePath: "assets/images/combo-2-pack.webp",
+        galleryPaths: [
+          "assets/images/combo-2-pack.webp",
+          "assets/images/bottle-main.webp",
+          "assets/images/box-packaging.webp",
+        ],
+        shortDescription:
+          "Two sealed 2ml Magic Teeth Cleaner bottles bundled with a Bamboo Toothbrush at ₹1,799 — save ₹199.",
+        description:
+          "Combo Pack of 2 sealed 2ml Magic Teeth Cleaner bottles paired with an engraved Bamboo Toothbrush. Great for couples or extended daily care with ₹199 instant savings.",
+        customFields: {
+          tagline: "Whiter Teeth • Fresher Breath • Better Smile",
+          short_label: "Combo of 2",
+          pack_subtitle: "2 × 2ml Bottles + Bamboo Brush",
+          pack_badge: "Save ₹199",
+          net_weight: "2 × 2ml",
+          net_wt_label: "2 × 2 ml Bottles (+ Bamboo Brush)",
+          sku: "MTC-2ML-P2",
+        },
+      },
+      {
+        name: "Magic Teeth Cleaner – 2ml Combo of 3 (+ Brush)",
+        slug: "magic-teeth-cleaner-2ml-combo-3",
+        sku: "MTC-2ML-P3",
+        price: 2499,
+        mrp: 2997,
+        featured: true,
+        hot: true,
+        trending: true,
+        recommended: true,
+        categorySlugs: ["oral-care"],
+        imagePath: "assets/images/combo-3-pack.webp",
+        galleryPaths: [
+          "assets/images/combo-3-pack.webp",
+          "assets/images/bottle-main.webp",
+          "assets/images/box-packaging.webp",
+        ],
+        shortDescription:
+          "Three sealed 2ml Magic Teeth Cleaner bottles bundled with a Bamboo Toothbrush at ₹2,499 — save ₹498 (Best Value Family Combo).",
+        description:
+          "Best-value family Combo Pack of 3 sealed 2ml Magic Teeth Cleaner bottles with 1 engraved Bamboo Toothbrush at ₹2,499 — enjoy ₹498 savings compared to buying single bottles.",
+        customFields: {
+          tagline: "Whiter Teeth • Fresher Breath • Better Smile",
+          short_label: "Combo of 3",
+          pack_subtitle: "3 × 2ml Bottles + Bamboo Brush",
+          pack_badge: "Best Value",
+          net_weight: "3 × 2ml",
+          net_wt_label: "3 × 2 ml Bottles (+ Bamboo Brush)",
+          sku: "MTC-2ML-P3",
+        },
+      },
+      {
+        name: "Magic Teeth Cleaner Bamboo Toothbrush",
+        slug: "magic-teeth-cleaner-bamboo-brush",
+        sku: "MTC-BRUSH-001",
+        price: 199,
+        mrp: 199,
+        featured: true,
+        hot: false,
+        trending: true,
+        recommended: true,
+        categorySlugs: ["oral-care"],
+        imagePath: "assets/images/bamboo-brush.webp",
+        galleryPaths: ["assets/images/bamboo-brush.webp"],
+        shortDescription:
+          "Engraved eco-friendly bamboo toothbrush with charcoal-infused soft bristles — ₹199 only.",
+        description:
+          "Ergonomic natural bamboo toothbrush featuring soft dual-tone bristles and custom 'Magic Teeth Cleaner' handle engraving. Ideal as an extra or replacement toothbrush.",
+        customFields: {
+          tagline: "Eco-Friendly Soft Bristles • Ergonomic Bamboo Grip",
+          short_label: "Brush Only",
+          pack_subtitle: "1 × Engraved Bamboo Brush",
+          pack_badge: "₹199 Only",
+          net_weight: "1 Brush",
+          net_wt_label: "Bamboo Toothbrush Only",
+          sku: "MTC-BRUSH-001",
         },
       },
     ],
@@ -1562,7 +1662,12 @@ async function seedMagicTeethCleaner(): Promise<void> {
       {
         question: "What is Magic Teeth Cleaner and what size does it come in?",
         answer:
-          "Magic Teeth Cleaner is an everyday oral-care liquid formula designed for gentle daily use to help remove surface stains and support fresh breath. Each bottle contains 50ml (NET WT. 50 ml) in sealed retail box packaging priced at MRP ₹999.",
+          "Magic Teeth Cleaner is an everyday oral-care liquid formula designed for gentle daily use to help remove surface stains and support fresh breath. Each bottle contains 2ml (NET WT. 2 ml) in sealed retail box packaging priced at ₹999 (with Bamboo Toothbrush).",
+      },
+      {
+        question: "What combo packs and bamboo toothbrush options are available?",
+        answer:
+          "You can choose Pack of 1 (2ml + brush) at ₹999, Combo of 2 (two 2ml bottles + brush) at ₹1,799 (Save ₹199), Combo of 3 (three 2ml bottles + brush) at ₹2,499 (Save ₹498), or Bamboo Toothbrush Only for ₹199.",
       },
       {
         question: "Is Magic Teeth Cleaner designed for daily use?",
@@ -1572,12 +1677,12 @@ async function seedMagicTeethCleaner(): Promise<void> {
       {
         question: "How can I place an order for Magic Teeth Cleaner?",
         answer:
-          "You can add the 50ml pack directly to your shopping cart on this website and complete checkout, use the 'Buy Now' button for immediate checkout, or click 'Order on WhatsApp' to send a pre-filled order message straight to our official support desk (+91 83052 23355).",
+          "Select Pack of 1 (₹999), Combo of 2 (₹1,799), Combo of 3 (₹2,499), or Bamboo Brush Only (₹199), add to cart to complete checkout, click 'Buy Now', or click 'Order on WhatsApp' (+91 83052 23355).",
       },
       {
         question: "Are online payments like Razorpay supported?",
         answer:
-          "Cash on Delivery and WhatsApp-assisted UPI/order confirmation are ready immediately, and the checkout architecture is pre-configured for Razorpay online payments whenever your merchant key is activated.",
+          "Cash on Delivery and WhatsApp-assisted UPI/order confirmation are ready immediately, and the checkout architecture supports online payments whenever enabled in Website Admin.",
       },
       {
         question: "Where can I view detailed ingredients and usage instructions?",
@@ -1627,7 +1732,7 @@ async function seedMagicTeethCleaner(): Promise<void> {
       ],
       records: [
         { values: { title: "Gentle Daily Formula", subtitle: "Designed for comfortable everyday care", icon_key: "shield", sort_order: "1" } },
-        { values: { title: "50ml Sealed Glass Bottle", subtitle: "Authentic Alpha Lifestyle packaging", icon_key: "bottle", sort_order: "2" } },
+        { values: { title: "2ml Bottle + Brush", subtitle: "Combos & Brush Only from ₹199", icon_key: "bottle", sort_order: "2" } },
         { values: { title: "WhatsApp Order Desk", subtitle: "Direct guidance at +91 83052 23355", icon_key: "whatsapp", sort_order: "3" } },
         { values: { title: "Pan-India Dispatch", subtitle: "COD & WhatsApp-assisted checkout", icon_key: "truck", sort_order: "4" } },
       ],
@@ -1685,7 +1790,7 @@ async function seedMagicTeethCleaner(): Promise<void> {
         {
           values: {
             title: "Easy Daily-Use Experience",
-            description: "Clean 50ml glass bottle format fits effortlessly on your bathroom shelf or inside a travel pouch.",
+            description: "Clean 2ml glass bottle and engraved Bamboo Toothbrush fit effortlessly on your bathroom shelf or inside a travel pouch.",
             icon_class: "card__icon card__icon--green",
             icon_key: "clock",
             sort_order: "4",
@@ -1738,8 +1843,8 @@ async function seedMagicTeethCleaner(): Promise<void> {
         },
         {
           values: {
-            title: "Sealed 50ml Glass Bottle",
-            description: "Transparent glass container with wide top and crisp wrap-around waterproof-style label inside a protective box.",
+            title: "Sealed 2ml Glass Bottle + Brush",
+            description: "Transparent 2ml glass container with crisp label inside a protective box, available with our engraved Bamboo Toothbrush.",
             section_group: "home",
             icon_class: "card__icon",
             icon_key: "label",
@@ -1769,7 +1874,7 @@ async function seedMagicTeethCleaner(): Promise<void> {
         {
           values: {
             title: "Gentle Daily Packaging",
-            description: "Sturdy 50ml transparent bottle enclosed in a labelled protective carton for safe storage.",
+            description: "Sturdy 2ml transparent bottle enclosed in a labelled protective carton with engraved Bamboo Toothbrush.",
             section_group: "product",
             icon_class: "card__icon",
             icon_key: "shield",
@@ -1788,8 +1893,8 @@ async function seedMagicTeethCleaner(): Promise<void> {
         },
         {
           values: {
-            title: "Clear ₹999 Pricing",
-            description: "One transparent MRP of ₹999 for the full 50ml sealed pack with zero hidden charges.",
+            title: "Clear Pack & Combo Pricing",
+            description: "Single 2ml pack at ₹999, save ₹199 on Combo of 2 (₹1,799), save ₹498 on Combo of 3 (₹2,499), or Bamboo Brush at ₹199.",
             section_group: "why-choose",
             icon_class: "card__icon card__icon--green",
             icon_key: "tag",
@@ -1836,11 +1941,11 @@ async function seedMagicTeethCleaner(): Promise<void> {
       ],
       records: [
         { values: { spec_label: "Product Name", spec_value: "Magic Teeth Cleaner", sort_order: "1" } },
-        { values: { spec_label: "Net Volume / Size", spec_value: "50ml (NET WT. 50 ml)", sort_order: "2" } },
-        { values: { spec_label: "Maximum Retail Price (MRP)", spec_value: "₹999 (Inclusive of applicable taxes)", sort_order: "3" } },
+        { values: { spec_label: "Net Volume / Size", spec_value: "2ml (NET WT. 2 ml)", sort_order: "2" } },
+        { values: { spec_label: "Packs & Combo Pricing", spec_value: "1 Bottle + Brush: ₹999 • Combo of 2: ₹1,799 • Combo of 3: ₹2,499 • Brush Only: ₹199", sort_order: "3" } },
         { values: { spec_label: "Brand Tagline", spec_value: "A Cleaner Smile Every Day", sort_order: "4" } },
         { values: { spec_label: "Packaging Statement", spec_value: "100% Natural Formula • Removes Stains • Fights Bad Breath • Safe & Gentle", sort_order: "5" } },
-        { values: { spec_label: "Container & Carton", spec_value: "Clear Glass Bottle (50ml) inside Sealed Printed Retail Box", sort_order: "6" } },
+        { values: { spec_label: "Container & Accessory", spec_value: "Clear Glass Bottle (2ml) inside Sealed Box + Engraved Bamboo Toothbrush", sort_order: "6" } },
         { values: { spec_label: "Brand / Support House", spec_value: "Alpha Lifestyle (+91 83052 23355)", sort_order: "7" } },
       ],
     },
@@ -1873,7 +1978,7 @@ async function seedMagicTeethCleaner(): Promise<void> {
             title: "Clean & Refreshing Daily Feel",
             badge: "Sample Review Placeholder",
             quote:
-              "Sample placeholder review: Really appreciate the clean 50ml glass bottle packaging and gentle daily experience without harsh aftertaste.",
+              "Sample placeholder review: Really appreciate the compact 2ml glass bottle packaging, matching bamboo brush, and gentle daily experience without harsh aftertaste.",
             author_name: "Aarav S.",
             location: "Indore, MP • Sample Preview Entry",
             rating: "5",

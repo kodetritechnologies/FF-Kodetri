@@ -66,7 +66,7 @@
       "items": [
         { "text": "Home", "link": "/" },
         { "text": "About Us", "link": "/about" },
-        { "text": "Product (50ml)", "link": "/product" },
+        { "text": "Product (2ml & Combos)", "link": "/product" },
         { "text": "Contact Us", "link": "/contact" }
       ]
     }

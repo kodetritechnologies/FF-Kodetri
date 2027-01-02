@@ -24,10 +24,11 @@
     return Boolean(global.__THEME_DATA__ && global.__THEME_DATA__.preview === true);
   }
 
-  function isRealStore() {
+  function isRealStore(packId) {
     if (isPreviewMode()) return false;
     var cfg = getCfg();
-    if (!cfg || !cfg.product || !cfg.product.variantId) return false;
+    var targetPack = cfg && typeof cfg.getPack === "function" ? cfg.getPack(packId) : cfg && cfg.product;
+    if (!targetPack || !targetPack.variantId) return false;
     if (storeState.loaded) return Boolean(storeState.isStore);
     return Boolean(cfg.store && cfg.store.enabled);
   }
@@ -250,16 +251,17 @@
     }
   }
 
-  function handleAddToCart(qtyToAdd, triggerEl) {
+  function handleAddToCart(qtyToAdd, triggerEl, packId) {
     var cfg = getCfg();
+    var pack = typeof cfg.getPack === "function" ? cfg.getPack(packId) : cfg.product;
     var qty = Math.max(1, Math.min(20, parseInt(qtyToAdd, 10) || 1));
-    if (isRealStore()) {
+    if (isRealStore(pack.id)) {
       if (triggerEl && triggerEl.tagName === "BUTTON") triggerEl.disabled = true;
-      serverCartMutate("add", cfg.product.variantId, qty)
+      serverCartMutate("add", pack.variantId, qty)
         .then(function (data) {
           if (data) {
             openDrawer("cart");
-            showToast("Added " + qty + " × " + cfg.product.fullName + " to your cart.");
+            showToast("Added " + qty + " × " + pack.fullName + " to your cart.");
           }
         })
         .finally(function () {
@@ -268,21 +270,22 @@
       return;
     }
 
-    addProductToCart(qty, false);
+    addProductToCart(qty, false, pack.id);
     openDrawer("cart");
-    showToast("Added " + qty + " × " + cfg.product.fullName + " to cart.");
+    showToast("Added " + qty + " × " + pack.fullName + " to cart.");
   }
 
-  function handleBuyNow(qtyToAdd, triggerEl) {
+  function handleBuyNow(qtyToAdd, triggerEl, packId) {
     var cfg = getCfg();
+    var pack = typeof cfg.getPack === "function" ? cfg.getPack(packId) : cfg.product;
     var qty = Math.max(1, Math.min(20, parseInt(qtyToAdd, 10) || 1));
-    if (isRealStore()) {
+    if (isRealStore(pack.id)) {
       var prevText = triggerEl ? triggerEl.textContent : "";
       if (triggerEl && triggerEl.tagName === "BUTTON") {
         triggerEl.disabled = true;
         triggerEl.textContent = "Opening Checkout...";
       }
-      serverCartMutate("replace", cfg.product.variantId, qty).then(function (data) {
+      serverCartMutate("replace", pack.variantId, qty).then(function (data) {
         if (triggerEl && triggerEl.tagName === "BUTTON") {
           triggerEl.disabled = false;
           triggerEl.textContent = prevText;
@@ -301,7 +304,7 @@
       return;
     }
 
-    addProductToCart(qty, true);
+    addProductToCart(qty, true, pack.id);
     openDrawer("checkout");
   }
 
@@ -872,27 +875,29 @@
     }
   }
 
-  function addProductToCart(qtyToAdd, replaceQty) {
+  function addProductToCart(qtyToAdd, replaceQty, packId) {
     var cfg = getCfg();
+    var pack = typeof cfg.getPack === "function" ? cfg.getPack(packId) : cfg.product;
     var qty = Math.max(1, Math.min(20, parseInt(qtyToAdd, 10) || 1));
     var cart = readCart();
     var existing = cart.find(function (item) {
-      return item.id === cfg.product.id;
+      return item.id === pack.id;
     });
 
     if (existing) {
       existing.qty = replaceQty ? qty : Math.min(20, existing.qty + qty);
-      existing.price = cfg.product.price;
-      existing.image = cfg.product.images.bottleMain;
-      existing.name = cfg.product.fullName;
+      existing.price = pack.price;
+      existing.image = pack.image;
+      existing.name = pack.fullName;
+      existing.size = pack.size;
     } else {
       cart.push({
-        id: cfg.product.id,
-        sku: cfg.product.sku,
-        name: cfg.product.fullName,
-        size: cfg.product.size,
-        price: cfg.product.price,
-        image: cfg.product.images.bottleMain,
+        id: pack.id,
+        sku: pack.sku,
+        name: pack.fullName,
+        size: pack.size,
+        price: pack.price,
+        image: pack.image,
         qty: qty
       });
     }
@@ -1168,31 +1173,32 @@
     /* Default: Cart View */
     heading.textContent = "Your Shopping Cart (" + getCartCount() + ")";
     if (totals.items.length === 0) {
+      var activePack = typeof cfg.getPack === "function" ? cfg.getPack() : cfg.product;
       body.innerHTML =
         '<div style="text-align:center;padding:36px 12px;">' +
         '  <img src="' +
-        UI.escapeHtml(cfg.product.images.bottleMain) +
+        UI.escapeHtml(activePack.image || cfg.product.images.bottleMain) +
         '" alt="' +
-        UI.escapeHtml(cfg.product.fullName) +
+        UI.escapeHtml(activePack.fullName) +
         '" style="width:120px;height:150px;object-fit:cover;border-radius:18px;margin:0 auto 18px;border:1px solid var(--color-border);">' +
         '  <h3 style="margin:0 0 8px;">Your Cart is Empty</h3>' +
         '  <p style="margin:0 0 20px;color:var(--color-muted);font-size:0.94rem;">Add ' +
-        UI.escapeHtml(cfg.product.fullName) +
+        UI.escapeHtml(activePack.fullName) +
         " (" +
-        UI.formatINR(cfg.product.mrp) +
+        UI.formatINR(activePack.price) +
         ") to start your order.</p>" +
         '  <button type="button" class="btn btn--primary" id="empty-quick-add">Add to Cart — ' +
-        UI.formatINR(cfg.product.mrp) +
+        UI.formatINR(activePack.price) +
         "</button>" +
         "</div>";
 
       footer.innerHTML =
-        '<a class="btn btn--outline btn--block" href="/product">View Product Details</a>';
+        '<a class="btn btn--outline btn--block" href="/product">View Product Details &amp; Combos</a>';
 
       var quickAdd = document.getElementById("empty-quick-add");
       if (quickAdd) {
         quickAdd.addEventListener("click", function () {
-          handleAddToCart(1, quickAdd);
+          handleAddToCart(1, quickAdd, activePack.id);
         });
       }
       return;
@@ -1595,14 +1601,44 @@
         }
 
         var trigger = e.target.closest("[data-action]");
-        if (!trigger) return;
-        var action = trigger.getAttribute("data-action");
-        if (action === "quick-add-cart") {
+        if (trigger) {
+          var action = trigger.getAttribute("data-action");
+          var explicitPack = trigger.getAttribute("data-pack-id") || "";
+          if (action === "quick-add-cart") {
+            e.preventDefault();
+            handleAddToCart(1, trigger, explicitPack);
+          } else if (action === "quick-buy-now") {
+            e.preventDefault();
+            handleBuyNow(1, trigger, explicitPack);
+          }
+          return;
+        }
+
+        var packBtn = e.target.closest("[data-select-pack]");
+        if (packBtn) {
           e.preventDefault();
-          handleAddToCart(1, trigger);
-        } else if (action === "quick-buy-now") {
-          e.preventDefault();
-          handleBuyNow(1, trigger);
+          var pickedId = packBtn.getAttribute("data-select-pack");
+          var uiHelper = getUI();
+          if (uiHelper && typeof uiHelper.applySelectedPackUi === "function") {
+            uiHelper.applySelectedPackUi(pickedId);
+          }
+          return;
+        }
+
+        var pdpThumb = e.target.closest("#pdp-thumbs .pdp-thumb");
+        if (pdpThumb) {
+          document.querySelectorAll("#pdp-thumbs .pdp-thumb").forEach(function (t) {
+            t.classList.remove("is-active");
+          });
+          pdpThumb.classList.add("is-active");
+          var imgChildThumb = pdpThumb.querySelector("img");
+          var srcThumb = pdpThumb.getAttribute("data-src") || (imgChildThumb ? imgChildThumb.getAttribute("src") : "");
+          var altThumb = pdpThumb.getAttribute("data-alt") || (imgChildThumb ? imgChildThumb.getAttribute("alt") : "");
+          var mainEl = document.getElementById("pdp-main-img");
+          if (mainEl && srcThumb) {
+            mainEl.src = srcThumb;
+            mainEl.alt = altThumb || getCfg().product.fullName;
+          }
         }
       });
     }
@@ -1675,7 +1711,6 @@
     var UI = getUI();
     var mainImg = document.getElementById("pdp-main-img");
     var zoomBtn = document.getElementById("pdp-zoom-btn");
-    var thumbs = document.querySelectorAll(".pdp-thumb");
     var qtyValEl = document.getElementById("pdp-qty-value");
     var qtyMinus = document.getElementById("pdp-qty-minus");
     var qtyPlus = document.getElementById("pdp-qty-plus");
@@ -1689,14 +1724,19 @@
 
     var selectedQty = 1;
 
+    function getActivePack() {
+      return typeof cfg.getPack === "function" ? cfg.getPack() : cfg.product;
+    }
+
     function syncQtyUI() {
+      var activePack = getActivePack();
       if (qtyValEl) qtyValEl.textContent = String(selectedQty);
-      var totalAmount = selectedQty * cfg.product.price;
+      var totalAmount = selectedQty * activePack.price;
       if (totalEl) totalEl.textContent = UI.formatINR(totalAmount);
       if (waBtn) {
         var waMsg =
           "Hello! I want to order " +
-          cfg.product.fullName +
+          activePack.fullName +
           ".\nQuantity: " +
           selectedQty +
           "\nTotal: " +
@@ -1706,28 +1746,10 @@
       }
       if (multiPackWaBtn) {
         multiPackWaBtn.href = UI.buildWhatsAppUrl(
-          "Hello! I would like to inquire about ordering multiple packs of " + cfg.product.fullName + "."
+          "Hello! I would like to inquire about Magic Teeth Cleaner 2ml combo packs or bulk orders."
         );
       }
     }
-
-    thumbs.forEach(function (thumb) {
-      if (thumb.dataset.mtcBound) return;
-      thumb.dataset.mtcBound = "1";
-      thumb.addEventListener("click", function () {
-        document.querySelectorAll(".pdp-thumb").forEach(function (t) {
-          t.classList.remove("is-active");
-        });
-        thumb.classList.add("is-active");
-        var imgChild = thumb.querySelector("img");
-        var src = thumb.getAttribute("data-src") || (imgChild ? imgChild.getAttribute("src") : "");
-        var alt = thumb.getAttribute("data-alt") || (imgChild ? imgChild.getAttribute("alt") : "");
-        if (mainImg && src) {
-          mainImg.src = src;
-          mainImg.alt = alt || cfg.product.fullName;
-        }
-      });
-    });
 
     if (zoomBtn && mainImg && !zoomBtn.dataset.mtcBound) {
       zoomBtn.dataset.mtcBound = "1";
@@ -1793,13 +1815,14 @@
     var waBtn = document.getElementById("home-whatsapp-btn");
     var cfg = getCfg();
     var UI = getUI();
+    var activePack = typeof cfg.getPack === "function" ? cfg.getPack() : cfg.product;
 
     if (waBtn) {
       waBtn.href = UI.buildWhatsAppUrl(
         "Hello! I would like to order " +
-          cfg.product.fullName +
+          activePack.fullName +
           " (" +
-          UI.formatINR(cfg.product.mrp) +
+          UI.formatINR(activePack.price) +
           ")."
       );
     }

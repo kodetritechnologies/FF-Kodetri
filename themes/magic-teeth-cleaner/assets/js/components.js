@@ -158,63 +158,199 @@
     document.body.appendChild(container);
   }
 
-  function renderProductDbHydration() {
+  function buildPackOptionsHtml(selectedId) {
     var cfg = global.SITE_CONFIG;
-    var td = global.__THEME_DATA__;
-    if (!td || !Array.isArray(td.products) || td.products.length === 0) return;
+    var items = Array.isArray(cfg.catalog) && cfg.catalog.length > 0 ? cfg.catalog : [cfg.product];
+    return items
+      .map(function (item) {
+        var isActive = item.id === selectedId;
+        var priceStr = formatINR(item.price);
+        var hasMrp = Number(item.mrp) > Number(item.price);
+        return (
+          '<button type="button" class="pack-option' +
+          (isActive ? " is-active" : "") +
+          '" data-select-pack="' +
+          escapeHtml(item.id) +
+          '" aria-pressed="' +
+          (isActive ? "true" : "false") +
+          '">' +
+          '  <img class="pack-option__thumb" src="' +
+          escapeHtml(item.image || cfg.product.images.bottleMain) +
+          '" alt="' +
+          escapeHtml(item.fullName || item.name) +
+          '">' +
+          '  <div class="pack-option__body">' +
+          '    <div class="pack-option__top">' +
+          '      <span class="pack-option__name">' +
+          escapeHtml(item.shortLabel || item.name) +
+          "</span>" +
+          (item.badge
+            ? '<span class="pack-option__badge">' + escapeHtml(item.badge) + "</span>"
+            : "") +
+          "    </div>" +
+          '    <div class="pack-option__sub">' +
+          escapeHtml(item.subtitle || item.size || "") +
+          "</div>" +
+          '    <div class="pack-option__prices">' +
+          '      <span class="pack-option__price">' +
+          priceStr +
+          "</span>" +
+          (hasMrp
+            ? '<span class="pack-option__mrp">' + formatINR(item.mrp) + "</span>"
+            : "") +
+          "    </div>" +
+          "  </div>" +
+          "</button>"
+        );
+      })
+      .join("");
+  }
 
-    var priceFormatted = formatINR(cfg.product.price);
-    var mrpFormatted = formatINR(cfg.product.mrp);
+  function applySelectedPackUi(packId) {
+    var cfg = global.SITE_CONFIG;
+    if (!cfg || typeof cfg.getPack !== "function") return;
+    var pack = cfg.getPack(packId);
+    if (!pack) return;
+    cfg.activePackId = pack.id;
 
+    var priceFormatted = formatINR(pack.price);
+    var mrpFormatted = formatINR(pack.mrp);
+    var savings = Math.max(0, Number(pack.mrp || 0) - Number(pack.price || 0));
+
+    document.querySelectorAll("[data-select-pack]").forEach(function (btn) {
+      var active = btn.getAttribute("data-select-pack") === pack.id;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+
+    // Home Showcase
     var showcaseTitle = document.getElementById("home-showcase-title");
-    if (showcaseTitle) showcaseTitle.textContent = cfg.product.fullName;
+    if (showcaseTitle) showcaseTitle.textContent = pack.fullName;
     var showcaseTag = document.getElementById("home-showcase-tagline");
-    if (showcaseTag && cfg.product.tagline) showcaseTag.textContent = cfg.product.tagline;
+    if (showcaseTag && pack.tagline) showcaseTag.textContent = pack.tagline;
     var showcasePrice = document.getElementById("home-showcase-price");
     if (showcasePrice) showcasePrice.textContent = priceFormatted;
     var showcaseMeta = document.getElementById("home-showcase-meta");
-    if (showcaseMeta) showcaseMeta.textContent = "MRP " + mrpFormatted + " • " + cfg.product.netWtLabel;
+    if (showcaseMeta) {
+      showcaseMeta.textContent =
+        savings > 0
+          ? "MRP " + mrpFormatted + " • Save " + formatINR(savings)
+          : "MRP " + mrpFormatted + " • " + (pack.netWtLabel || pack.size);
+    }
     var showcaseDesc = document.getElementById("home-showcase-desc");
-    if (showcaseDesc && cfg.product.shortDescription) showcaseDesc.textContent = cfg.product.shortDescription;
+    if (showcaseDesc && pack.shortDescription) showcaseDesc.textContent = pack.shortDescription;
     var homeAddBtn = document.getElementById("home-add-cart-btn");
     if (homeAddBtn) homeAddBtn.textContent = "Add to Cart — " + priceFormatted;
+    var homeWaBtn = document.getElementById("home-whatsapp-btn");
+    if (homeWaBtn) {
+      homeWaBtn.href = buildWhatsAppUrl(
+        "Hello! I would like to order " + pack.fullName + " (" + priceFormatted + ")."
+      );
+    }
     var homeImg1 = document.getElementById("home-showcase-img-1");
-    if (homeImg1 && cfg.product.images.bottleMain) homeImg1.src = cfg.product.images.bottleMain;
-    var homeImg2 = document.getElementById("home-showcase-img-2");
-    if (homeImg2 && cfg.product.images.boxPackaging) homeImg2.src = cfg.product.images.boxPackaging;
+    if (homeImg1 && pack.image) {
+      homeImg1.src = pack.image;
+      homeImg1.alt = pack.fullName;
+    }
 
+    // Product Detail Page
     var pdpTitle = document.getElementById("pdp-title");
-    if (pdpTitle) pdpTitle.textContent = cfg.product.fullName;
+    if (pdpTitle) pdpTitle.textContent = pack.fullName;
     var pdpCrumb = document.getElementById("pdp-breadcrumb-name");
-    if (pdpCrumb) pdpCrumb.textContent = cfg.product.fullName;
+    if (pdpCrumb) pdpCrumb.textContent = pack.fullName;
     var pdpTag = document.getElementById("pdp-tagline");
-    if (pdpTag && cfg.product.tagline) pdpTag.textContent = cfg.product.tagline;
+    if (pdpTag && pack.tagline) pdpTag.textContent = pack.tagline;
     var pdpPrice = document.getElementById("pdp-price-val");
     if (pdpPrice) pdpPrice.textContent = priceFormatted;
+    var pdpCompare = document.getElementById("pdp-price-compare");
+    if (pdpCompare) {
+      if (savings > 0) {
+        pdpCompare.innerHTML =
+          '<span class="price-mrp">' +
+          mrpFormatted +
+          '</span><span class="price-save-pill">Save ' +
+          formatINR(savings) +
+          "</span>";
+        pdpCompare.style.display = "inline-flex";
+      } else {
+        pdpCompare.innerHTML = "";
+        pdpCompare.style.display = "none";
+      }
+    }
     var pdpSize = document.getElementById("pdp-size-pill");
-    if (pdpSize) pdpSize.textContent = cfg.product.netWtLabel;
+    if (pdpSize) pdpSize.textContent = pack.netWtLabel || pack.size;
     var pdpDesc = document.getElementById("pdp-desc");
-    if (pdpDesc && cfg.product.description) pdpDesc.textContent = cfg.product.description;
+    if (pdpDesc && pack.description) pdpDesc.textContent = pack.description;
     var pdpWaLabel = document.getElementById("pdp-whatsapp-label");
     if (pdpWaLabel) pdpWaLabel.textContent = "Order on WhatsApp (" + cfg.contact.whatsappDisplay + ")";
 
+    var qtyValEl = document.getElementById("pdp-qty-value");
+    var qty = Math.max(1, parseInt((qtyValEl && qtyValEl.textContent) || "1", 10) || 1);
+    var totalAmount = qty * pack.price;
+    var totalEl = document.getElementById("pdp-calculated-total");
+    if (totalEl) totalEl.textContent = formatINR(totalAmount);
+    var pdpWaBtn = document.getElementById("pdp-whatsapp-btn");
+    if (pdpWaBtn) {
+      pdpWaBtn.href = buildWhatsAppUrl(
+        "Hello! I want to order " +
+          pack.fullName +
+          ".\nQuantity: " +
+          qty +
+          "\nTotal: " +
+          formatINR(totalAmount) +
+          "\nPlease assist with order confirmation."
+      );
+    }
+
     var stickyName = document.getElementById("sticky-product-name");
-    if (stickyName) stickyName.textContent = cfg.product.fullName;
+    if (stickyName) stickyName.textContent = pack.shortLabel + " (" + pack.size + ")";
     var stickyPrice = document.getElementById("sticky-product-price");
     if (stickyPrice) stickyPrice.textContent = priceFormatted;
 
     var mainImg = document.getElementById("pdp-main-img");
+    if (mainImg && pack.image) {
+      mainImg.src = pack.image;
+      mainImg.alt = pack.fullName;
+      document.querySelectorAll(".pdp-thumb").forEach(function (thumb) {
+        var tSrc = thumb.getAttribute("data-src") || "";
+        var normalizedPack = pack.image.split("?")[0];
+        var normalizedThumb = tSrc.split("?")[0];
+        thumb.classList.toggle("is-active", normalizedThumb === normalizedPack);
+      });
+    }
+  }
+
+  function renderProductDbHydration() {
+    var cfg = global.SITE_CONFIG;
+    if (!cfg) return;
+
+    var homePackGrid = document.getElementById("home-pack-grid");
+    if (homePackGrid) {
+      homePackGrid.innerHTML = buildPackOptionsHtml(cfg.activePackId);
+    }
+    var pdpPackGrid = document.getElementById("pdp-pack-grid");
+    if (pdpPackGrid) {
+      pdpPackGrid.innerHTML = buildPackOptionsHtml(cfg.activePackId);
+    }
+
+    // Support URL ?pack=<slug> deep link to pre-select a combo or brush
+    try {
+      var params = new URLSearchParams(global.location.search || "");
+      var urlPack = params.get("pack");
+      if (urlPack && Array.isArray(cfg.catalog) && cfg.catalog.some(function (p) { return p.id === urlPack; })) {
+        cfg.activePackId = urlPack;
+      }
+    } catch (e) {}
+
     var thumbsWrap = document.getElementById("pdp-thumbs");
     if (thumbsWrap && Array.isArray(cfg.product.gallery) && cfg.product.gallery.length > 0) {
-      if (mainImg) {
-        mainImg.src = cfg.product.gallery[0].src;
-        mainImg.alt = cfg.product.gallery[0].alt;
-      }
+      var activePack = cfg.getPack(cfg.activePackId);
       thumbsWrap.innerHTML = cfg.product.gallery
         .map(function (item, idx) {
+          var isMatch = activePack && activePack.image ? item.src === activePack.image : idx === 0;
           return (
             '<button type="button" class="pdp-thumb' +
-            (idx === 0 ? " is-active" : "") +
+            (isMatch ? " is-active" : "") +
             '" data-src="' +
             escapeHtml(item.src) +
             '" data-alt="' +
@@ -231,21 +367,33 @@
         .join("");
     }
 
-    // If a pre-imported Home gallery still holds duplicate placeholder rows, hydrate distinct product gallery photos
+    var homeImg2 = document.getElementById("home-showcase-img-2");
+    if (homeImg2 && cfg.product.images.boxPackaging) {
+      homeImg2.src = cfg.product.images.boxPackaging;
+    }
+
+    applySelectedPackUi(cfg.activePackId);
+
+    // If a pre-imported Home gallery still holds duplicate or 50ml placeholder rows, hydrate with 2ml + combo + brush photos
     var galleryGrid = document.querySelector(".gallery-grid");
     if (galleryGrid && Array.isArray(cfg.product.gallery) && cfg.product.gallery.length > 1) {
       var galImgs = Array.prototype.slice.call(galleryGrid.querySelectorAll(".gallery-item img"));
       var uniqueSrcs = {};
+      var hasStale50ml = false;
       galImgs.forEach(function (im) {
         var s = im.getAttribute("src") || "";
+        var a = im.getAttribute("alt") || "";
+        if (/50\s*ml/i.test(a) || /50ml/i.test(s)) hasStale50ml = true;
         if (s) uniqueSrcs[s] = true;
       });
-      if (galImgs.length > 1 && Object.keys(uniqueSrcs).length <= 1) {
+      if ((galImgs.length > 1 && Object.keys(uniqueSrcs).length <= 1) || hasStale50ml) {
         var defaultCaptions = [
-          "50ml Glass Bottle",
-          "Retail Box Packaging",
-          "Front Label Close-up",
-          "Box Highlights & Tagline"
+          "Pack of 1 (2ml + Brush) — ₹999",
+          "Combo of 2 (2 × 2ml + Brush) — ₹1,799",
+          "Combo of 3 (3 × 2ml + Brush) — ₹2,499",
+          "Bamboo Toothbrush Only — ₹199",
+          "2ml Retail Box Packaging",
+          "Front Label Close-up"
         ];
         galleryGrid.querySelectorAll(".gallery-item").forEach(function (btn, idx) {
           var gItem = cfg.product.gallery[idx];
@@ -522,6 +670,7 @@
     renderHeader: renderHeader,
     renderFooter: renderFooter,
     renderOverlays: renderOverlays,
+    applySelectedPackUi: applySelectedPackUi,
     renderProductDbHydration: renderProductDbHydration,
     renderTestimonials: renderTestimonials,
     renderFaqs: renderFaqs,

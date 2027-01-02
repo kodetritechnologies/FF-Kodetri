@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { RegisterWebsiteWizard, type ThemeChoice } from "@/components/admin/register-wizard";
-import { VyapaarShell } from "@/components/vyapaar/vyapaar-chrome";
 import { ensurePlatformBootstrapped } from "@/lib/platform/bootstrap";
 import { platformOrigin, platformRootDomain } from "@/lib/platform/hosts";
 import {
@@ -114,29 +113,27 @@ export default async function AdminRegisterPage() {
   }));
 
   return (
-    <VyapaarShell currentPath="/admin/register">
-      <div className="vy-section" style={{ paddingBlock: "36px 56px" }}>
-        <div className="container" style={{ maxWidth: 960 }}>
-          <div className="text-center mb-4">
-            <h1 className="h2 fw-bold mb-2">Create Your Business Website or Online Store</h1>
-            <p className="mb-0" style={{ color: "#334155" }}>
-              Follow these 6 simple steps to launch your website and sign in to your Admin dashboard.
-            </p>
-          </div>
-
-          <RegisterWebsiteWizard
-            themes={themes}
-            themeCategories={themeCategories}
-            timezones={timezones}
-            currencies={currencies}
-            languages={languages}
-            regions={regions}
-            rootDomain={rootDomain}
-            port={port}
-            scheme={scheme}
-          />
+    <main className="setup-screen">
+      <div className="container" style={{ maxWidth: 960 }}>
+        <div className="text-center mb-4">
+          <h1 className="h2 fw-bold mb-2">Create Your Business Website or Online Store</h1>
+          <p className="mb-0" style={{ color: "#334155" }}>
+            Follow these 6 simple steps to launch your website and sign in to your Admin dashboard.
+          </p>
         </div>
+
+        <RegisterWebsiteWizard
+          themes={themes}
+          themeCategories={themeCategories}
+          timezones={timezones}
+          currencies={currencies}
+          languages={languages}
+          regions={regions}
+          rootDomain={rootDomain}
+          port={port}
+          scheme={scheme}
+        />
       </div>
-    </VyapaarShell>
+    </main>
   );
 }

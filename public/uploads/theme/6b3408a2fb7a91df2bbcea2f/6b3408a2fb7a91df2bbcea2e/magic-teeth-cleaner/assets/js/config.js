@@ -2,7 +2,7 @@
  * Central Configuration & DB Hydration for Magic Teeth Cleaner
  * -----------------------------------------------------------------
  * Merges static theme defaults with live MongoDB payload injected into
- * window.__THEME_DATA__ (Product, Custom Fields, Module Records, FAQ, Site).
+ * window.__THEME_DATA__ (Products, Custom Fields, Module Records, FAQ, Site).
  */
 (function (global) {
   "use strict";
@@ -38,6 +38,93 @@
     return { line1: str, line2: "" };
   }
 
+  var DEFAULT_CATALOG = [
+    {
+      id: "magic-teeth-cleaner-2ml",
+      productId: "",
+      variantId: "",
+      sku: "MTC-2ML-P1",
+      shortLabel: "Pack of 1",
+      name: "Magic Teeth Cleaner – 2ml (Pack of 1)",
+      fullName: "Magic Teeth Cleaner – 2ml (1 Bottle + Brush)",
+      subtitle: "1 × 2ml Glass Bottle + Bamboo Brush",
+      size: "2ml",
+      netWtLabel: "NET WT. 2 ml (+ Bamboo Brush)",
+      badge: "Starter Pack",
+      price: 999,
+      mrp: 999,
+      image: assetUrl("images/bottle-main.webp"),
+      tagline: "Whiter Teeth • Fresher Breath • Better Smile",
+      shortDescription:
+        "Sealed 2ml glass bottle of Magic Teeth Cleaner paired with an engraved Bamboo Toothbrush. Ideal for gentle daily oral care and stain control.",
+      description:
+        "Magic Teeth Cleaner (2ml) is a concentrated gentle dental-care solution in a clear glass bottle paired with 1 engraved Bamboo Toothbrush. Crafted to support everyday smile care, it helps lift daily surface stains and promotes lasting fresh breath."
+    },
+    {
+      id: "magic-teeth-cleaner-2ml-combo-2",
+      productId: "",
+      variantId: "",
+      sku: "MTC-2ML-P2",
+      shortLabel: "Combo of 2",
+      name: "Magic Teeth Cleaner – 2ml Combo of 2",
+      fullName: "Magic Teeth Cleaner – 2ml Combo of 2 (+ Brush)",
+      subtitle: "2 × 2ml Bottles + Bamboo Brush",
+      size: "2 × 2ml",
+      netWtLabel: "2 × 2 ml Bottles (+ Bamboo Brush)",
+      badge: "Save ₹199",
+      price: 1799,
+      mrp: 1998,
+      image: assetUrl("images/combo-2-pack.webp"),
+      tagline: "Whiter Teeth • Fresher Breath • Better Smile",
+      shortDescription:
+        "Two sealed 2ml Magic Teeth Cleaner bottles bundled with a Bamboo Toothbrush at ₹1,799 — save ₹199 on the combo.",
+      description:
+        "Combo Pack of 2 sealed 2ml Magic Teeth Cleaner glass bottles with 1 engraved Bamboo Toothbrush. Great for couples or multi-month daily oral-care continuity with ₹199 instant combo savings."
+    },
+    {
+      id: "magic-teeth-cleaner-2ml-combo-3",
+      productId: "",
+      variantId: "",
+      sku: "MTC-2ML-P3",
+      shortLabel: "Combo of 3",
+      name: "Magic Teeth Cleaner – 2ml Combo of 3",
+      fullName: "Magic Teeth Cleaner – 2ml Combo of 3 (+ Brush)",
+      subtitle: "3 × 2ml Bottles + Bamboo Brush",
+      size: "3 × 2ml",
+      netWtLabel: "3 × 2 ml Bottles (+ Bamboo Brush)",
+      badge: "Best Value",
+      price: 2499,
+      mrp: 2997,
+      image: assetUrl("images/combo-3-pack.webp"),
+      tagline: "Whiter Teeth • Fresher Breath • Better Smile",
+      shortDescription:
+        "Three sealed 2ml Magic Teeth Cleaner bottles bundled with a Bamboo Toothbrush at ₹2,499 — save ₹498 (Best Value Family Combo).",
+      description:
+        "Family Value Combo of 3 sealed 2ml Magic Teeth Cleaner glass bottles plus 1 engraved Bamboo Toothbrush at ₹2,499 — enjoy ₹498 savings compared to buying single bottles."
+    },
+    {
+      id: "magic-teeth-cleaner-bamboo-brush",
+      productId: "",
+      variantId: "",
+      sku: "MTC-BRUSH-001",
+      shortLabel: "Brush Only",
+      name: "Magic Teeth Cleaner Bamboo Toothbrush",
+      fullName: "Magic Teeth Cleaner Bamboo Toothbrush (Only)",
+      subtitle: "1 × Engraved Bamboo Toothbrush",
+      size: "1 Brush",
+      netWtLabel: "Bamboo Toothbrush Only",
+      badge: "₹199 Only",
+      price: 199,
+      mrp: 199,
+      image: assetUrl("images/bamboo-brush.webp"),
+      tagline: "Eco-Friendly Soft Bristles • Ergonomic Bamboo Grip",
+      shortDescription:
+        "Dedicated Magic Teeth Cleaner engraved bamboo toothbrush with gentle charcoal-infused soft bristles — perfect as an extra brush or standalone essential.",
+      description:
+        "Ergonomic natural bamboo toothbrush featuring soft dual-tone bristles and custom 'Magic Teeth Cleaner' handle engraving. Suitable as a gentle daily brush or family replacement brush."
+    }
+  ];
+
   var SITE_CONFIG = {
     assetUrl: assetUrl,
 
@@ -56,34 +143,43 @@
       enabled: false
     },
 
+    activePackId: DEFAULT_CATALOG[0].id,
+    catalog: DEFAULT_CATALOG.map(function (p) { return Object.assign({}, p); }),
+
     product: {
-      id: "magic-teeth-cleaner-50ml",
+      id: DEFAULT_CATALOG[0].id,
+      productId: "",
       variantId: "",
-      sku: "MTC-50ML-001",
+      sku: DEFAULT_CATALOG[0].sku,
       name: "Magic Teeth Cleaner",
-      fullName: "Magic Teeth Cleaner – 50ml",
-      tagline: "Whiter Teeth • Fresher Breath • Better Smile",
-      size: "50ml",
-      netWtLabel: "NET WT. 50 ml",
+      fullName: DEFAULT_CATALOG[0].fullName,
+      tagline: DEFAULT_CATALOG[0].tagline,
+      size: "2ml",
+      netWtLabel: "NET WT. 2 ml",
       price: 999,
       mrp: 999,
       currencySymbol: "₹",
       currencyCode: "INR",
-      shortDescription: "",
-      description: "",
+      shortDescription: DEFAULT_CATALOG[0].shortDescription,
+      description: DEFAULT_CATALOG[0].description,
       labelFormulaStatement: "100% Natural Formula (as printed on product packaging)",
       images: {
         bottleMain: assetUrl("images/bottle-main.webp"),
+        combo2Pack: assetUrl("images/combo-2-pack.webp"),
+        combo3Pack: assetUrl("images/combo-3-pack.webp"),
+        bambooBrush: assetUrl("images/bamboo-brush.webp"),
         boxPackaging: assetUrl("images/box-packaging.webp"),
         bottleLabelDetail: assetUrl("images/bottle-label-detail.webp"),
         boxSidePanel: assetUrl("images/box-side-panel.webp"),
         companyLogo: assetUrl("images/alpha-lifestyle-logo.webp")
       },
       gallery: [
-        { src: assetUrl("images/bottle-main.webp"), alt: "Magic Teeth Cleaner 50ml Glass Bottle" },
-        { src: assetUrl("images/box-packaging.webp"), alt: "Magic Teeth Cleaner 50ml Retail Box Packaging" },
-        { src: assetUrl("images/bottle-label-detail.webp"), alt: "Magic Teeth Cleaner Bottle Label Close-up" },
-        { src: assetUrl("images/box-side-panel.webp"), alt: "Magic Teeth Cleaner Packaging Feature Panel" }
+        { src: assetUrl("images/bottle-main.webp"), alt: "Magic Teeth Cleaner 2ml Bottle + Bamboo Brush (₹999)" },
+        { src: assetUrl("images/combo-2-pack.webp"), alt: "Magic Teeth Cleaner 2ml Combo of 2 + Brush (₹1,799)" },
+        { src: assetUrl("images/combo-3-pack.webp"), alt: "Magic Teeth Cleaner 2ml Combo of 3 + Brush (₹2,499)" },
+        { src: assetUrl("images/bamboo-brush.webp"), alt: "Magic Teeth Cleaner Bamboo Toothbrush Only (₹199)" },
+        { src: assetUrl("images/box-packaging.webp"), alt: "Magic Teeth Cleaner 2ml Retail Box Packaging (MRP ₹999)" },
+        { src: assetUrl("images/bottle-label-detail.webp"), alt: "Magic Teeth Cleaner Bottle Label Close-up" }
       ],
       verifiedIngredients: {
         isVerified: false,
@@ -93,9 +189,19 @@
       verifiedDirections: {
         isVerified: false,
         labelGuidance: "Safe & Gentle — For daily use (printed on packaging).",
-        note: "Always follow the verified usage instructions printed on your delivered Magic Teeth Cleaner 50ml packaging or insert. Need assistance before ordering? Reach out to our customer care team via WhatsApp or phone.",
+        note: "Always follow the verified usage instructions printed on your delivered Magic Teeth Cleaner 2ml packaging or insert. Need assistance before ordering? Reach out to our customer care team via WhatsApp or phone.",
         steps: []
       }
+    },
+
+    getPack: function (packId) {
+      var list = SITE_CONFIG.catalog || [];
+      if (packId) {
+        var hit = list.find(function (p) { return p.id === packId; });
+        if (hit) return hit;
+      }
+      var activeHit = list.find(function (p) { return p.id === SITE_CONFIG.activePackId; });
+      return activeHit || list[0] || SITE_CONFIG.product;
     },
 
     shipping: {
@@ -130,7 +236,7 @@
         enabled: false,
         keyId: "rzp_test_CONFIGURE_YOUR_KEY_ID",
         merchantName: "Magic Teeth Cleaner | Alpha Lifestyle",
-        description: "Magic Teeth Cleaner – 50ml",
+        description: "Magic Teeth Cleaner – 2ml",
         themeColor: "#092D87"
       }
     },
@@ -148,7 +254,7 @@
           rating: 5,
           title: "Clean & Refreshing Daily Feel",
           quote:
-            "Sample placeholder review: Really appreciate the clean 50ml glass bottle packaging and gentle daily experience without harsh aftertaste."
+            "Sample placeholder review: Really appreciate the compact 2ml glass bottle packaging, matching bamboo brush, and gentle daily experience without harsh aftertaste."
         },
         {
           id: "sample-2",
@@ -156,9 +262,9 @@
           location: "Pune, MH",
           badge: "Sample Review Placeholder",
           rating: 5,
-          title: "Easy Addition to Morning Routine",
+          title: "Great Value in the Combo Pack",
           quote:
-            "Sample placeholder review: Breath feels noticeably fresher and ordering directly through WhatsApp support was quick and transparent."
+            "Sample placeholder review: Breath feels noticeably fresher and ordering the 2-bottle combo through checkout was quick and transparent."
         },
         {
           id: "sample-3",
@@ -166,9 +272,9 @@
           location: "Jaipur, RJ",
           badge: "Sample Review Placeholder",
           rating: 5,
-          title: "Well Packaged & Simple to Use",
+          title: "Well Packaged & Soft Bamboo Brush",
           quote:
-            "Sample placeholder review: Neat packaging with clear branding and helpful customer care when checking delivery timelines."
+            "Sample placeholder review: Neat 2ml bottle packaging with the engraved bamboo brush and helpful customer care when checking delivery timelines."
         }
       ]
     },
@@ -177,7 +283,12 @@
       {
         question: "What is Magic Teeth Cleaner and what size does it come in?",
         answer:
-          "Magic Teeth Cleaner is an everyday oral-care liquid formula designed for gentle daily use to help remove surface stains and support fresh breath. Each bottle contains 50ml (NET WT. 50 ml) in sealed retail box packaging priced at MRP ₹999."
+          "Magic Teeth Cleaner is a concentrated everyday oral-care liquid formula designed for gentle daily use to help remove surface stains and support fresh breath. Each bottle contains 2ml (NET WT. 2 ml) in sealed retail box packaging priced at ₹999 (includes 1 bamboo toothbrush)."
+      },
+      {
+        question: "What combo packs and bamboo toothbrush options are available?",
+        answer:
+          "You can choose from Pack of 1 (2ml bottle + brush) at ₹999, Combo of 2 (two 2ml bottles + brush) at ₹1,799 (Save ₹199), Combo of 3 (three 2ml bottles + brush) at ₹2,499 (Save ₹498), or the engraved Magic Teeth Cleaner Bamboo Toothbrush alone for ₹199."
       },
       {
         question: "Is Magic Teeth Cleaner designed for daily use?",
@@ -187,20 +298,49 @@
       {
         question: "How can I place an order for Magic Teeth Cleaner?",
         answer:
-          "You can add the 50ml pack directly to your shopping cart on this website and complete checkout, use the 'Buy Now' button for immediate checkout, or click 'Order on WhatsApp' to send a pre-filled order message straight to our official support desk (+91 83052 23355)."
+          "Select your preferred pack (1-bottle ₹999, 2-bottle combo ₹1,799, 3-bottle combo ₹2,499, or Bamboo Brush ₹199), add it to your cart to complete checkout, click 'Buy Now' for instant checkout, or order on WhatsApp (+91 83052 23355)."
       },
       {
         question: "Are online payments like Razorpay supported?",
         answer:
-          "Cash on Delivery and WhatsApp-assisted UPI/order confirmation are ready immediately, and the checkout architecture is pre-configured for Razorpay online payments whenever your merchant key is activated."
+          "Cash on Delivery and WhatsApp-assisted UPI/order confirmation are ready immediately, and the checkout architecture supports Razorpay, PhonePe, or Stripe whenever enabled in Website Admin."
       },
       {
         question: "Where can I view detailed ingredients and usage instructions?",
         answer:
-          "Verified product details appear on the Product page and on the physical retail packaging. Only verified manufacturer-provided ingredients and usage directions are published on our site. Feel free to contact our support team at +91 83052 23355 if you have product questions before ordering."
+          "Verified product details appear on the Product page and on the physical retail packaging. Only verified manufacturer-provided ingredients and usage directions are published on our site. Contact our support team at +91 83052 23355 with any product questions."
       }
     ]
   };
+
+  function hydratePackFromDb(targetPack, prod) {
+    if (!prod) return;
+    var cf = prod.customFields && typeof prod.customFields === "object" ? prod.customFields : {};
+    if (prod.id) targetPack.productId = String(prod.id);
+    if (prod.slug) targetPack.id = String(prod.slug);
+    if (Array.isArray(prod.variants) && prod.variants.length > 0) {
+      targetPack.variantId = String(prod.variants[0].id || "");
+      if (Number(prod.variants[0].price) > 0) targetPack.price = Number(prod.variants[0].price);
+      if (Number(prod.variants[0].mrp) > 0) targetPack.mrp = Number(prod.variants[0].mrp);
+      if (prod.variants[0].sku) targetPack.sku = String(prod.variants[0].sku);
+    }
+    if (Number(prod.priceMin) > 0) targetPack.price = Number(prod.priceMin);
+    if (Number(prod.mrp) > 0) targetPack.mrp = Number(prod.mrp);
+    if (targetPack.mrp < targetPack.price) targetPack.mrp = targetPack.price;
+    if (prod.name) targetPack.fullName = String(prod.name);
+    if (cf.short_label) targetPack.shortLabel = String(cf.short_label);
+    if (cf.pack_subtitle) targetPack.subtitle = String(cf.pack_subtitle);
+    if (cf.pack_badge) targetPack.badge = String(cf.pack_badge);
+    if (cf.net_weight) {
+      targetPack.size = String(cf.net_weight);
+      targetPack.netWtLabel = String(cf.net_wt_label || ("NET WT. " + cf.net_weight));
+    }
+    if (cf.sku) targetPack.sku = String(cf.sku);
+    if (cf.tagline) targetPack.tagline = String(cf.tagline);
+    if (prod.shortDescription) targetPack.shortDescription = String(prod.shortDescription);
+    if (prod.description) targetPack.description = String(prod.description);
+    if (prod.image) targetPack.image = assetUrl(String(prod.image));
+  }
 
   function hydrateFromThemeData() {
     var td = global.__THEME_DATA__;
@@ -217,64 +357,84 @@
     }
 
     if (Array.isArray(td.products) && td.products.length > 0) {
-      var prod =
-        td.products.find(function (p) {
-          return p && p.slug === "magic-teeth-cleaner-50ml";
-        }) || td.products[0];
+      // Merge DB products into catalog preserving the 4 curated slots (plus any extra DB products added in Admin)
+      var matchedDbIds = {};
+      SITE_CONFIG.catalog.forEach(function (slot, slotIdx) {
+        var match =
+          td.products.find(function (p) {
+            return p && p.slug === slot.id;
+          }) || (slotIdx === 0 ? td.products[0] : null);
+        if (match) {
+          matchedDbIds[String(match.id || match.slug)] = true;
+          hydratePackFromDb(slot, match);
+        }
+      });
 
-      if (prod) {
-        var cf = prod.customFields && typeof prod.customFields === "object" ? prod.customFields : {};
-        if (prod.id) SITE_CONFIG.product.productId = String(prod.id);
-        if (prod.slug) SITE_CONFIG.product.id = String(prod.slug);
-        if (Array.isArray(prod.variants) && prod.variants.length > 0) {
-          SITE_CONFIG.product.variantId = String(prod.variants[0].id || "");
-          if (Number(prod.variants[0].price) > 0) {
-            SITE_CONFIG.product.price = Number(prod.variants[0].price);
-          }
-          if (Number(prod.variants[0].mrp) > 0) {
-            SITE_CONFIG.product.mrp = Number(prod.variants[0].mrp);
-          }
+      td.products.forEach(function (p) {
+        if (!p) return;
+        var key = String(p.id || p.slug);
+        if (matchedDbIds[key]) return;
+        var extra = {
+          id: String(p.slug || key),
+          productId: String(p.id || ""),
+          variantId: Array.isArray(p.variants) && p.variants[0] ? String(p.variants[0].id || "") : "",
+          sku: (p.variants && p.variants[0] && p.variants[0].sku) || "",
+          shortLabel: String(p.name || "Product"),
+          name: String(p.name || "Product"),
+          fullName: String(p.name || "Product"),
+          subtitle: String(p.shortDescription || ""),
+          size: "2ml",
+          netWtLabel: "2ml Pack",
+          badge: "",
+          price: Number(p.priceMin) || 0,
+          mrp: Number(p.mrp) || Number(p.priceMin) || 0,
+          image: p.image ? assetUrl(String(p.image)) : SITE_CONFIG.product.images.bottleMain,
+          tagline: SITE_CONFIG.brand.marketingLine,
+          shortDescription: String(p.shortDescription || ""),
+          description: String(p.description || "")
+        };
+        hydratePackFromDb(extra, p);
+        SITE_CONFIG.catalog.push(extra);
+      });
+
+      var primaryProd =
+        td.products.find(function (p) { return p && p.slug === "magic-teeth-cleaner-2ml"; }) ||
+        td.products[0];
+
+      if (primaryProd) {
+        var cf = primaryProd.customFields && typeof primaryProd.customFields === "object" ? primaryProd.customFields : {};
+        var firstPack = SITE_CONFIG.catalog[0];
+        if (firstPack) {
+          SITE_CONFIG.product.id = firstPack.id;
+          SITE_CONFIG.product.productId = firstPack.productId;
+          SITE_CONFIG.product.variantId = firstPack.variantId;
+          SITE_CONFIG.product.sku = firstPack.sku;
+          SITE_CONFIG.product.fullName = firstPack.fullName;
+          SITE_CONFIG.product.tagline = firstPack.tagline;
+          SITE_CONFIG.product.size = firstPack.size;
+          SITE_CONFIG.product.netWtLabel = firstPack.netWtLabel;
+          SITE_CONFIG.product.price = firstPack.price;
+          SITE_CONFIG.product.mrp = firstPack.mrp;
+          SITE_CONFIG.product.shortDescription = firstPack.shortDescription;
+          SITE_CONFIG.product.description = firstPack.description;
+          SITE_CONFIG.product.images.bottleMain = firstPack.image;
         }
-        if (prod.name) {
-          SITE_CONFIG.product.name = String(prod.name);
-          SITE_CONFIG.product.fullName = String(prod.name);
-        }
-        if (cf.full_name) SITE_CONFIG.product.fullName = String(cf.full_name);
-        if (cf.tagline) SITE_CONFIG.product.tagline = String(cf.tagline);
-        if (cf.net_weight) {
-          SITE_CONFIG.product.size = String(cf.net_weight);
-          SITE_CONFIG.product.netWtLabel = "NET WT. " + String(cf.net_weight);
-        }
-        if (cf.sku) SITE_CONFIG.product.sku = String(cf.sku);
-        if (Number(prod.priceMin) > 0) {
-          SITE_CONFIG.product.price = Number(prod.priceMin);
-        }
-        if (Number(prod.mrp) > 0) {
-          SITE_CONFIG.product.mrp = Number(prod.mrp);
-        } else {
-          SITE_CONFIG.product.mrp = SITE_CONFIG.product.price;
-        }
-        if (prod.shortDescription) SITE_CONFIG.product.shortDescription = String(prod.shortDescription);
-        if (prod.description) SITE_CONFIG.product.description = String(prod.description);
         if (cf.formula_statement) SITE_CONFIG.product.labelFormulaStatement = String(cf.formula_statement);
 
-        if (prod.image) {
-          SITE_CONFIG.product.images.bottleMain = assetUrl(String(prod.image));
-        }
-
-        if (Array.isArray(prod.gallery) && prod.gallery.length > 0) {
-          var cleanGallery = prod.gallery.filter(Boolean).map(function (src, i) {
+        if (Array.isArray(primaryProd.gallery) && primaryProd.gallery.length > 0) {
+          var cleanGallery = primaryProd.gallery.filter(Boolean).map(function (src, i) {
             return {
               src: assetUrl(String(src)),
-              alt: (SITE_CONFIG.product.fullName || "Product") + " — View " + (i + 1)
+              alt: "Magic Teeth Cleaner — View " + (i + 1)
             };
           });
           if (cleanGallery.length > 0) {
             SITE_CONFIG.product.gallery = cleanGallery;
-            if (!prod.image) SITE_CONFIG.product.images.bottleMain = cleanGallery[0].src;
             if (cleanGallery[1]) SITE_CONFIG.product.images.boxPackaging = cleanGallery[1].src;
-            if (cleanGallery[2]) SITE_CONFIG.product.images.bottleLabelDetail = cleanGallery[2].src;
-            if (cleanGallery[3]) SITE_CONFIG.product.images.boxSidePanel = cleanGallery[3].src;
+            if (cleanGallery[2]) SITE_CONFIG.product.images.combo2Pack = cleanGallery[2].src;
+            if (cleanGallery[3]) SITE_CONFIG.product.images.combo3Pack = cleanGallery[3].src;
+            if (cleanGallery[4]) SITE_CONFIG.product.images.bambooBrush = cleanGallery[4].src;
+            if (cleanGallery[5]) SITE_CONFIG.product.images.bottleLabelDetail = cleanGallery[5].src;
           }
         }
 

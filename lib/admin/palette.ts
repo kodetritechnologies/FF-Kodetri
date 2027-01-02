@@ -1,3 +1,99 @@
+export type AdminUiStyleId =
+  | "classic"
+  | "ios-glass"
+  | "liquid-glass"
+  | "dark-glass"
+  | "neon-glass"
+  | "floating"
+  | "minimal-line"
+  | "bento-studio"
+  | "nordic-soft"
+  | "dark-pro"
+  | "neo-brutal"
+  | "compact-pro";
+
+export interface AdminUiDesignPreset {
+  id: AdminUiStyleId;
+  name: string;
+  description: string;
+  image: string;
+}
+
+export const ADMIN_UI_DESIGNS: AdminUiDesignPreset[] = [
+  {
+    id: "classic",
+    name: "Classic Crisp",
+    description: "Structured solid cards, crisp dark sidebar, and clean everyday contrast.",
+    image: "/images/admin-ui/classic.webp",
+  },
+  {
+    id: "ios-glass",
+    name: "iOS Frost Glass",
+    description: "Airy ice-blue frosted glass sidebar, pastel gradient backdrop, and soft blur cards.",
+    image: "/images/admin-ui/ios-glass.webp",
+  },
+  {
+    id: "liquid-glass",
+    name: "Liquid Warm Glass",
+    description: "Warm studio frosted glass with detached pill sidebar, header, and glowing edges.",
+    image: "/images/admin-ui/liquid-glass.webp",
+  },
+  {
+    id: "dark-glass",
+    name: "Obsidian Dark Glass",
+    description: "Smoked translucent dark glass panels over soft ambient glow with crisp white rims.",
+    image: "/images/admin-ui/dark-glass.webp",
+  },
+  {
+    id: "neon-glass",
+    name: "Azure Cobalt Glass",
+    description: "Deep sapphire glassmorphic wave theme with glowing blue frosted cards and pills.",
+    image: "/images/admin-ui/neon-glass.webp",
+  },
+  {
+    id: "floating",
+    name: "Floating Dock",
+    description: "Detached rounded sidebar and floating top bar with elevated modern SaaS cards.",
+    image: "/images/admin-ui/floating.webp",
+  },
+  {
+    id: "minimal-line",
+    name: "Minimal Wireframe",
+    description: "Shadow-free flat light canvas with crisp hairline borders and Notion-style headers.",
+    image: "/images/admin-ui/minimal-line.webp",
+  },
+  {
+    id: "bento-studio",
+    name: "Bento Accent Grid",
+    description: "Sharp structured bento cards topped with bold accent bars and light crisp headers.",
+    image: "/images/admin-ui/bento-studio.webp",
+  },
+  {
+    id: "nordic-soft",
+    name: "Soft Pill Rounded",
+    description: "Extra-rounded card corners, full pill buttons, and calm airy modern shadows.",
+    image: "/images/admin-ui/nordic-soft.webp",
+  },
+  {
+    id: "dark-pro",
+    name: "Midnight Carbon Pro",
+    description: "Solid matte dark developer workspace with sharp borders and zero blur.",
+    image: "/images/admin-ui/dark-pro.webp",
+  },
+  {
+    id: "neo-brutal",
+    name: "Bold Geometric",
+    description: "High-contrast framed cards with crisp dark outlines and sharp offset shadows.",
+    image: "/images/admin-ui/neo-brutal.webp",
+  },
+  {
+    id: "compact-pro",
+    name: "Compact Power Pro",
+    description: "Tighter spacing and high-density rows built for fast store and catalog management.",
+    image: "/images/admin-ui/compact-pro.webp",
+  },
+];
+
 export interface AdminThemePreset {
   id: string;
   name: string;
@@ -10,6 +106,7 @@ export interface AdminThemePreset {
 
 export interface AdminThemeSettings {
   preset: string;
+  design: AdminUiStyleId;
   primary: string;
   sidebar: string;
   background: string;
@@ -242,15 +339,125 @@ export const ADMIN_THEME_PRESETS: AdminThemePreset[] = [
     background: "#ffffff",
     accent: "#fbbf24",
   },
+  {
+    id: "skyfrost",
+    name: "Sky Frost",
+    description: "Airy glacier blue background with deep ocean sky sidebar.",
+    primary: "#0284c7",
+    sidebar: "#0c4a6e",
+    background: "#f0f9ff",
+    accent: "#38bdf8",
+  },
+  {
+    id: "lavender",
+    name: "Soft Lavender",
+    description: "Light frosted lavender sidebar with rich purple-violet actions.",
+    primary: "#6d28d9",
+    sidebar: "#f5f3ff",
+    background: "#faf8ff",
+    accent: "#a78bfa",
+  },
+  {
+    id: "rosewood",
+    name: "Blush Rosewood",
+    description: "Warm plum-rosewood sidebar with vibrant berry controls.",
+    primary: "#be185d",
+    sidebar: "#500724",
+    background: "#fff8fb",
+    accent: "#f472b6",
+  },
+  {
+    id: "mintpaper",
+    name: "Mint Paper",
+    description: "Fresh light mint sidebar with deep jade green buttons.",
+    primary: "#047857",
+    sidebar: "#ecfdf5",
+    background: "#f7fefa",
+    accent: "#34d399",
+  },
+  {
+    id: "cobaltglass",
+    name: "Cobalt Mist",
+    description: "Deep navy sidebar over cool ice-mist background and cobalt buttons.",
+    primary: "#2563eb",
+    sidebar: "#0f172a",
+    background: "#f1f5f9",
+    accent: "#60a5fa",
+  },
+  {
+    id: "terracotta",
+    name: "Terracotta Clay",
+    description: "Warm sandstone backdrop with burnt orange-terracotta buttons.",
+    primary: "#ea580c",
+    sidebar: "#431407",
+    background: "#fffaf5",
+    accent: "#fb923c",
+  },
+  {
+    id: "peacock",
+    name: "Peacock Petrol",
+    description: "Deep petrol-cyan sidebar with crisp lagoon-teal actions.",
+    primary: "#0d9488",
+    sidebar: "#083344",
+    background: "#f4fbfc",
+    accent: "#2dd4bf",
+  },
+  {
+    id: "nordic",
+    name: "Nordic Glacier",
+    description: "Cool slate sidebar paired with clear frosted teal controls.",
+    primary: "#0891b2",
+    sidebar: "#1e293b",
+    background: "#f0fdfa",
+    accent: "#67e8f9",
+  },
+  {
+    id: "sagecream",
+    name: "Sage & Cream",
+    description: "Botanical forest green over soft cream canvas with citrus highlight.",
+    primary: "#2d6a4f",
+    sidebar: "#1b4332",
+    background: "#fafdf7",
+    accent: "#a3e635",
+  },
+  {
+    id: "graphite",
+    name: "Graphite Indigo",
+    description: "Dark charcoal carbon sidebar paired with crisp indigo actions.",
+    primary: "#4f46e5",
+    sidebar: "#111827",
+    background: "#f8fafc",
+    accent: "#818cf8",
+  },
+  {
+    id: "sandstone",
+    name: "Champagne Ivory",
+    description: "Light warm ivory sidebar paired with classic bronze-gold buttons.",
+    primary: "#92400e",
+    sidebar: "#fdfbf7",
+    background: "#faf8f5",
+    accent: "#f59e0b",
+  },
 ];
 
 export const DEFAULT_ADMIN_THEME: AdminThemeSettings = {
   preset: ADMIN_THEME_PRESETS[0].id,
+  design: "classic",
   primary: ADMIN_THEME_PRESETS[0].primary,
   sidebar: ADMIN_THEME_PRESETS[0].sidebar,
   background: ADMIN_THEME_PRESETS[0].background,
   accent: ADMIN_THEME_PRESETS[0].accent,
 };
+
+export function normalizeAdminUiDesign(value: unknown): AdminUiStyleId {
+  if (typeof value !== "string") return "classic";
+  const v = value.trim().toLowerCase();
+  if (v === "glassy") return "ios-glass";
+  if (v === "rounded") return "nordic-soft";
+  if (v === "executive") return "bento-studio";
+  if (v === "minimal") return "minimal-line";
+  return ADMIN_UI_DESIGNS.some((d) => d.id === v) ? (v as AdminUiStyleId) : "classic";
+}
 
 export const HEX_COLOR_RE = /^#[0-9a-f]{6}$/i;
 
@@ -263,11 +470,13 @@ function safeHex(value: unknown, fallback: string): string {
 export function normalizeAdminTheme(
   input?: Partial<AdminThemeSettings> | null,
 ): AdminThemeSettings {
+  const design = normalizeAdminUiDesign(input?.design);
   const presetId = typeof input?.preset === "string" ? input.preset.trim().toLowerCase() : "";
   const preset = ADMIN_THEME_PRESETS.find((p) => p.id === presetId);
   if (preset) {
     return {
       preset: preset.id,
+      design,
       primary: preset.primary,
       sidebar: preset.sidebar,
       background: preset.background,
@@ -287,6 +496,7 @@ export function normalizeAdminTheme(
   );
   return {
     preset: matched ? matched.id : "custom",
+    design,
     primary,
     sidebar,
     background,
@@ -296,6 +506,7 @@ export function normalizeAdminTheme(
 
 export function isDefaultAdminTheme(theme: AdminThemeSettings): boolean {
   return (
+    theme.design === DEFAULT_ADMIN_THEME.design &&
     theme.primary === DEFAULT_ADMIN_THEME.primary &&
     theme.sidebar === DEFAULT_ADMIN_THEME.sidebar &&
     theme.background === DEFAULT_ADMIN_THEME.background &&
@@ -485,7 +696,7 @@ export function deriveAdminThemeVars(raw: AdminThemeSettings): Record<string, st
   };
 }
 
-/** Picks the best website logo for the admin sidebar header based on sidebar brightness. */
+/** Picks the best website logo for the admin sidebar header based on sidebar brightness and UI style. */
 export function resolveAdminLogo(
   logos: {
     admin_logo?: string;
@@ -494,9 +705,14 @@ export function resolveAdminLogo(
     header_logo_dark?: string;
   },
   sidebarHex: string,
+  design: AdminUiStyleId = "classic",
 ): string {
   if (logos.admin_logo) return logos.admin_logo;
-  const sidebarLight = relativeLuminance(safeHex(sidebarHex, DEFAULT_ADMIN_THEME.sidebar)) > 0.45;
+  const darkSurfaceDesign = design === "dark-glass" || design === "neon-glass" || design === "dark-pro";
+  const lightSurfaceDesign = design === "ios-glass" || design === "liquid-glass" || design === "minimal-line";
+  const sidebarLight =
+    lightSurfaceDesign ||
+    (!darkSurfaceDesign && relativeLuminance(safeHex(sidebarHex, DEFAULT_ADMIN_THEME.sidebar)) > 0.45);
   if (sidebarLight) {
     return logos.header_logo_dark || logos.primary_logo || logos.header_logo_light || "";
   }

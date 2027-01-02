@@ -59,7 +59,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     getWebsiteSettings(),
     getAdminThemeSettings(),
   ]);
-  const siteLogo = resolveAdminLogo(websiteSettings.store_logo, adminTheme.sidebar);
+  const siteLogo = resolveAdminLogo(websiteSettings.store_logo, adminTheme.sidebar, adminTheme.design);
   const themeCss = isDefaultAdminTheme(adminTheme) ? undefined : buildAdminThemeCss(adminTheme);
   const now = requestTime();
 
@@ -74,6 +74,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         adminEmail={admin.email}
         adminAvatar={admin.avatar}
         roleName={admin.roleName}
+        uiDesign={adminTheme.design}
         impersonated={admin.isImpersonated}
         impersonatedBy={admin.impersonatedBy}
         allowed={allowed}

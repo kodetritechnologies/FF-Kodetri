@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CuiIcon, Icon } from "@/components/ui/icon";
 import { NAV, allNavLinks, allSettingsLinks, type ModuleNavItem, type NavSection } from "@/lib/admin/nav";
+import type { AdminUiStyleId } from "@/lib/admin/palette";
 import { searchContentAction, type SearchHit } from "@/lib/admin/search-action";
 import { SettingsPanel } from "./settings-panel";
 import { NotificationBell } from "./notification-bell";
@@ -100,6 +101,7 @@ export function AdminShell({
   adminEmail,
   adminAvatar = "",
   roleName,
+  uiDesign = "classic",
   impersonated = false,
   impersonatedBy = "",
   allowed,
@@ -118,6 +120,7 @@ export function AdminShell({
   /** Profile photo address, or empty for initials. */
   adminAvatar?: string;
   roleName: string;
+  uiDesign?: AdminUiStyleId;
   /** True when opened from Super Admin impersonation/SSO. */
   impersonated?: boolean;
   /** Super Admin email that started the impersonation session. */
@@ -211,7 +214,7 @@ export function AdminShell({
   }
 
   return (
-    <div className={`app-frame ${collapsed ? "is-collapsed" : ""}`}>
+    <div className={`app-frame ${collapsed ? "is-collapsed" : ""}`} data-admin-ui={uiDesign}>
       <div
         className={`sidebar sidebar-fixed border-end app-sidebar ${mobileOpen ? "show" : ""}`}
         id="sidebar"
